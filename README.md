@@ -51,9 +51,11 @@ The second call returns after all TMS writes are finished. After STOP it returns
 
 ## Deploy
 
-The app is one Docker container. It needs `APP_SECRET`, `OPS_PASSWORD`, `EVAL_HOOKS=1`, and storage that survives restarts: a disk mounted at `/data`, or `DATABASE_URL` for any Postgres.
+The app is one Docker container plus Postgres. It needs `APP_SECRET`, `OPS_PASSWORD`, `EVAL_HOOKS=1` and `DATABASE_URL`.
 
-**Render:** *New → Blueprint*, choose this repo, fill in `OPS_PASSWORD` and optionally `OPENAI_API_KEY`. [render.yaml](render.yaml) sets the rest: the *Starter* plan and a 1 GB disk. The free plan is not enough: it sleeps after 15 idle minutes, loses local files, and its database expires after 30 days.
+**Render:** *New → Blueprint*, choose this repo, fill in `OPS_PASSWORD` and optionally `OPENAI_API_KEY`. [render.yaml](render.yaml) creates the app and its database, about $13 a month. The free plans are not enough: the app sleeps after 15 idle minutes and the database expires after 30 days.
+
+**Without a Postgres server** the app uses an embedded one, stored in `/data`. Mount a disk there and allow 1 GB of memory: it needs about 600 MB while starting, against about 70 MB with a separate Postgres.
 
 Then run `npm run smoke -- https://your-url`.
 

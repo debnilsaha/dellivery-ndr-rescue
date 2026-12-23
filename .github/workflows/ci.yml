@@ -15,21 +15,36 @@ jobs:
   image:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { db: postgres, memory: 512m }   # what render.yaml deploys
+          - { db: embedded, memory: 1g }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - run: npm ci
       - run: docker build -t app .
-      - name: Start with a disk owned by root, as hosts mount them
+      - name: Start under the memory limit, with a data disk owned by root
         run: |
+          docker network create net
+          if [ ${{ matrix.db }} = postgres ]; then
+            docker run -d --name pg --network net --memory 256m -e POSTGRES_PASSWORD=ci postgres:17-alpine
+            timeout 40 sh -c 'until docker exec pg pg_isready -h 127.0.0.1; do sleep 1; done'
+            DB="-e DATABASE_URL=postgres://postgres:ci@pg:5432/postgres"
+          fi
           sudo mkdir -m 755 /srv/data
-          docker run -d --name app -p 3000:3000 -v /srv/data:/data -e EVAL_HOOKS=1 -e APP_SECRET=ci -e OPS_PASSWORD=ci -e BACKGROUND_JOBS=0 app
+          docker run -d --name app --network net --memory ${{ matrix.memory }} --memory-swap ${{ matrix.memory }} -p 3000:3000 -v /srv/data:/data $DB \
+            -e DEMO_SEED=60 -e EVAL_HOOKS=1 -e APP_SECRET=ci -e OPS_PASSWORD=ci app
           curl --retry 20 --retry-delay 2 --retry-all-errors -fsS http://localhost:3000/healthz
           test "$(docker exec app stat -c %U /proc/1)" = node
       - name: Play customers against the image and the real TMS sandbox
         run: node eval/live-smoke.ts http://localhost:3000
       - name: A conversation survives a restart
         run: node eval/restart-check.ts http://localhost:3000 docker restart app
+      - name: Peak memory
+        run: docker exec app cat /sys/fs/cgroup/memory.peak
       - if: failure()
         run: docker logs app
