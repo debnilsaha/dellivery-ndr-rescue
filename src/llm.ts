@@ -12,6 +12,7 @@ export const Reading = z.object({
   day_offset: z.union([z.number(), z.null()]),
   slot: z.union([z.enum(['morning', 'afternoon', 'evening']), z.null()]),
 });
+const { $schema: _, ...SCHEMA } = z.toJSONSchema(Reading);
 export type Reading = z.infer<typeof Reading>;
 export interface LlmResult { reading: Reading | null; costInr: number; tokensIn: number; tokensOut: number; model: string }
 
@@ -44,11 +45,16 @@ export async function readWithLlm(masked: string, lastAgentMessage: string, now 
       result.tokensOut = res.usage.output_tokens;
       if (res.stop_reason === 'end_turn') result.reading = res.parsed_output ?? null;
     } else {
-      // Any OpenAI-compatible server (local Ollama, Groq, ...), so the pilot is not tied to one vendor.
+      // OpenAI, or any server that speaks its chat completions format (Ollama, Groq, ...).
+      const own = config.llmProvider === 'openai';
+      const options = own
+        ? { max_completion_tokens: 2000, reasoning_effort: 'low', store: false, response_format: { type: 'json_schema', json_schema: { name: 'reading', strict: true, schema: SCHEMA } } }
+        : { max_tokens: 200, temperature: 0, response_format: { type: 'json_object' } };
+      const system = own ? SYSTEM : `${SYSTEM}\nAllowed intents: ${Reading.shape.intent.options.join(', ')}.\nReply with only the JSON object.`;
       const res = await fetch(`${config.llmBaseUrl}/chat/completions`, {
         method: 'POST', signal: AbortSignal.timeout(config.llmTimeoutMs),
         headers: { 'content-type': 'application/json', ...(config.llmApiKey && { authorization: `Bearer ${config.llmApiKey}` }) },
-        body: JSON.stringify({ model: config.llmModel, temperature: 0, max_tokens: 200, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: `${SYSTEM}\nAllowed intents: ${Reading.shape.intent.options.join(', ')}.\nReply with only the JSON object.` }, { role: 'user', content: user }] }),
+        body: JSON.stringify({ model: config.llmModel, ...options, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }),
       });
       if (!res.ok) throw new Error(`LLM HTTP ${res.status}`);
       const body = (await res.json()) as { choices: { message: { content: string } }[]; usage?: { prompt_tokens: number; completion_tokens: number } };

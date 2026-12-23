@@ -8,6 +8,10 @@ const num = (name: string, fallback: number) => {
 const flag = (name: string, fallback = false) =>
   process.env[name] === undefined ? fallback : ['1', 'true', 'yes', 'on'].includes(process.env[name]!.toLowerCase());
 
+type Provider = 'openai' | 'anthropic' | 'compatible' | 'none';
+const llmProvider = (process.env.LLM_PROVIDER
+  || (process.env.OPENAI_API_KEY ? 'openai' : process.env.ANTHROPIC_API_KEY ? 'anthropic' : process.env.LLM_BASE_URL ? 'compatible' : 'none')) as Provider;
+
 export const config = {
   port: num('PORT', 3000),
   publicUrl: (process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/$/, ''),
@@ -35,13 +39,14 @@ export const config = {
   handoffAfterMin: num('HANDOFF_AFTER_MIN', 60),
   demoSeed: num('DEMO_SEED', 0),
 
-  llmProvider: process.env.LLM_PROVIDER || (process.env.ANTHROPIC_API_KEY ? 'anthropic' : process.env.LLM_BASE_URL ? 'openai' : 'none'),
-  llmModel: process.env.LLM_MODEL || 'claude-opus-5-6',
-  llmBaseUrl: (process.env.LLM_BASE_URL || '').replace(/\/$/, ''),
-  llmApiKey: process.env.LLM_API_KEY || '',
+  llmProvider,
+  llmModel: process.env.LLM_MODEL || { anthropic: 'claude-opus-5-6', openai: 'gpt-6-luna', compatible: '', none: '' }[llmProvider],
+  llmBaseUrl: (process.env.LLM_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, ''),
+  llmApiKey: process.env.OPENAI_API_KEY || process.env.LLM_API_KEY || '',
   llmTimeoutMs: num('LLM_TIMEOUT_MS', 12_000),
-  llmUsdPerMIn: num('LLM_USD_PER_M_INPUT', 4),
-  llmUsdPerMOut: num('LLM_USD_PER_M_OUTPUT', 20),
+  // USD per million tokens, for the cost metric. Defaults match the default model of each provider.
+  llmUsdPerMIn: num('LLM_USD_PER_M_INPUT', llmProvider === 'anthropic' ? 4 : llmProvider === 'openai' ? 0.1 : 0),
+  llmUsdPerMOut: num('LLM_USD_PER_M_OUTPUT', llmProvider === 'anthropic' ? 20 : llmProvider === 'openai' ? 0.5 : 0),
   usdInr: num('USD_INR', 90),
   // Assumption: charge every outbound message at a utility-template rate of Rs 0.145 + 18% GST.
   messageCostInr: num('MESSAGE_COST_INR', 0.171),

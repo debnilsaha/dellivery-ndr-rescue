@@ -11,7 +11,7 @@ const children: ReturnType<typeof spawn>[] = [];
 after(() => { children.forEach((c) => c.kill('SIGKILL')); mock.stop(); });
 async function boot(env: Record<string, string>): Promise<{ url: string; output: () => string }> {
   const port = await freePort();
-  const child = spawn(process.execPath, ['src/server.ts'], { env: { ...process.env, PORT: String(port), DATABASE_URL: '', DATA_DIR: 'memory://', TMS_BASE_URL: mock.url, TMS_API_KEY: 'tms_secretkey', BACKGROUND_JOBS: '0', OPS_PASSWORD: 'pw', APP_SECRET: 's', ANTHROPIC_API_KEY: '', LOG_LEVEL: 'info', ...env } });
+  const child = spawn(process.execPath, ['src/server.ts'], { env: { ...process.env, PORT: String(port), DATABASE_URL: '', DATA_DIR: 'memory://', TMS_BASE_URL: mock.url, TMS_API_KEY: 'tms_secretkey', BACKGROUND_JOBS: '0', OPS_PASSWORD: 'pw', APP_SECRET: 's', ANTHROPIC_API_KEY: '', OPENAI_API_KEY: '', LLM_BASE_URL: '', LLM_PROVIDER: '', LOG_LEVEL: 'info', ...env } });
   children.push(child);
   let out = '';
   child.stdout!.on('data', (d) => (out += d)); child.stderr!.on('data', (d) => (out += d));

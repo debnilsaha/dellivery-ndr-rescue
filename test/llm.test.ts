@@ -20,13 +20,13 @@ const stub = createServer((req, res) => {
 });
 await new Promise<void>((r) => stub.listen(0, '127.0.0.1', r));
 const url = `http://127.0.0.1:${(stub.address() as AddressInfo).port}`;
-Object.assign(process.env, { ANTHROPIC_API_KEY: 'test', ANTHROPIC_BASE_URL: url, LLM_PROVIDER: 'anthropic' });
+Object.assign(process.env, { ANTHROPIC_API_KEY: 'test', ANTHROPIC_BASE_URL: url, LLM_PROVIDER: 'anthropic', LLM_USD_PER_M_INPUT: '4', LLM_USD_PER_M_OUTPUT: '20' });
 const { world } = await import('./helpers.ts');
 const { config } = await import('../src/config.ts');
 const w = await world();
 after(async () => { stub.closeAllConnections(); stub.close(); await w.close(); });
 
-for (const provider of ['anthropic', 'openai']) {
+for (const provider of ['anthropic', 'openai', 'compatible'] as const) {
   test(`${provider}: an unusual phrasing is read by the LLM, confirmed, then booked; cost is recorded`, async () => {
     config.llmProvider = provider;
     config.llmBaseUrl = `${url}/v1`;
@@ -39,6 +39,7 @@ for (const provider of ['anthropic', 'openai']) {
     assert.equal(c.count('REATTEMPT_SCHEDULED'), 0, 'the LLM alone can never cause a write');
     await c.say('yes');
     assert.deepEqual(c.tms().next_attempt, { date: '2026-12-23', slot: 'evening' });
+    if (provider === 'openai') assert.equal(JSON.parse(seen[0]!).store, false, 'OpenAI is told not to keep the request');
     const row = await c.row();
     assert.equal(row.llm_calls, 1);
     assert.ok(row.cost_inr > 0.25, 'LLM cost is added');
