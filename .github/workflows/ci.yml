@@ -5,8 +5,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run typecheck
@@ -16,8 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - run: npm ci
       - run: docker build -t app .
@@ -26,7 +26,6 @@ jobs:
           sudo mkdir -m 755 /srv/data
           docker run -d --name app -p 3000:3000 -v /srv/data:/data -e EVAL_HOOKS=1 -e APP_SECRET=ci -e OPS_PASSWORD=ci -e BACKGROUND_JOBS=0 app
           curl --retry 20 --retry-delay 2 --retry-all-errors -fsS http://localhost:3000/healthz
-          docker top app -eo user,args
           test "$(docker exec app stat -c %U /proc/1)" = node
       - name: Play customers against the image and the real TMS sandbox
         run: node eval/live-smoke.ts http://localhost:3000
