@@ -7,8 +7,7 @@ COPY src ./src
 COPY public ./public
 COPY config ./config
 COPY data ./data
-RUN mkdir -p /data && chown node:node /data
 VOLUME /data
-USER node
 EXPOSE 3000
-CMD ["node", "src/server.ts"]
+# Hosted disks are mounted owned by root: hand /data to the node user, then drop root before starting.
+CMD ["sh", "-c", "mkdir -p /data && chown node:node /data && exec setpriv --reuid=node --regid=node --init-groups node src/server.ts"]

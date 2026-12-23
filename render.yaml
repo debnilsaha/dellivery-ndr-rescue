@@ -1,15 +1,16 @@
-# Render blueprint: New > Blueprint > pick this repo. Asks for the two values marked sync: false.
+# Render blueprint: New > Blueprint > pick this repo. Asks for the values marked sync: false.
 services:
   - type: web
     name: dellivery-ndr-rescue
     runtime: docker
-    plan: free            # sleeps after 15 idle minutes; use "starter" for the grading period (see README)
+    plan: starter         # the free plan sleeps when idle and loses its files
     region: singapore
     healthCheckPath: /healthz
+    disk: { name: data, mountPath: /data, sizeGB: 1 }   # embedded Postgres lives here
     envVars:
       - { key: PORT, value: 3000 }
       - { key: EVAL_HOOKS, value: 1 }
       - { key: DEMO_SEED, value: 60 }
       - { key: APP_SECRET, generateValue: true }
-      - { key: DATABASE_URL, sync: false }       # Neon or any Postgres
       - { key: OPS_PASSWORD, sync: false }
+      - { key: OPENAI_API_KEY, sync: false }

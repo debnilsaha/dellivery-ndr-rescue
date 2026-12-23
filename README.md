@@ -51,13 +51,13 @@ The second call returns after all TMS writes are finished. After STOP it returns
 
 ## Deploy
 
-The app is one Docker container. It needs `APP_SECRET`, `OPS_PASSWORD`, `EVAL_HOOKS=1`, and storage that survives restarts: either `DATABASE_URL` (any Postgres) or a disk mounted at `/data`.
+The app is one Docker container. It needs `APP_SECRET`, `OPS_PASSWORD`, `EVAL_HOOKS=1`, and storage that survives restarts: a disk mounted at `/data`, or `DATABASE_URL` for any Postgres.
 
-**Render:** *New → Blueprint*, choose this repo ([render.yaml](render.yaml)), fill in `DATABASE_URL` and `OPS_PASSWORD`. The free plan sleeps after 15 idle minutes, which stops polling and makes the first request slow. Use the *Starter* plan, or an uptime monitor that calls `/healthz` every 10 minutes. The app talks to its database every few seconds, so avoid database plans that bill or cap active hours.
+**Render:** *New → Blueprint*, choose this repo, fill in `OPS_PASSWORD` and optionally `OPENAI_API_KEY`. [render.yaml](render.yaml) sets the rest: the *Starter* plan and a 1 GB disk. The free plan is not enough: it sleeps after 15 idle minutes, loses local files, and its database expires after 30 days.
 
 Then run `npm run smoke -- https://your-url`.
 
-An LLM is optional: set `ANTHROPIC_API_KEY`, or any OpenAI-compatible server (see [.env.example](.env.example)). Without it, messages the rules cannot read get a clarifying question, and go to the desk after three.
+An LLM is optional: set `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`, or point to any OpenAI-compatible server (see [.env.example](.env.example)). Without it, messages the rules cannot read get a clarifying question, and go to the desk after three.
 
 ## Feature status
 
