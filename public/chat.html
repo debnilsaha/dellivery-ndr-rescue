@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dellivery chat</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/static/base.css">
+<style>
+body{background:var(--wall)}.app{max-width:560px;margin:0 auto;height:100dvh;display:flex;flex-direction:column}
+header{background:var(--accent);color:var(--accent-ink);padding:12px 16px;display:flex;align-items:center;gap:12px}
+.dp{width:38px;height:38px;border-radius:50%;background:var(--accent-ink);color:var(--accent);display:grid;place-items:center;font-weight:700}
+header b{display:block;line-height:1.2}header small{opacity:.85}
+#log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:82%;padding:8px 11px 5px;border-radius:12px;background:var(--surface);white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start;box-shadow:0 1px 1px #0002}
+.m.customer{align-self:flex-end;background:var(--mine)}.m small{display:block;text-align:right;font-size:11px;color:var(--ink2);margin-top:2px}
+.m .who{display:block;text-align:left;font-weight:600;color:var(--accent)}
+.sys{align-self:center;font-size:13px;color:var(--ink2);background:var(--surface);padding:4px 12px;border-radius:8px}
+form{display:flex;gap:8px;padding:10px 12px;background:var(--bg)}form input{flex:1;border-radius:20px;padding:10px 16px;min-width:0}form button{border-radius:20px}
+#call{position:fixed;inset:0;background:#0b1f1b;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+#call .big{font-size:24px;font-weight:600}#call .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}#call button{border:0;border-radius:28px;padding:13px 24px;color:#fff;background:#2c4a44}
+#call .yes{background:#0a8a3a}#call .no{background:#c0352b}#cap{max-width:440px;min-height:70px;white-space:pre-wrap}#call .keys{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style></head><body><div class="app">
+<header><div class="dp">D</div><div><b id="title">Dellivery</b><small>Automated delivery assistant</small></div></header>
+<div id="log" aria-live="polite"></div>
+<form id="f"><input name="text" autocomplete="off" placeholder="Type a message" aria-label="Message" maxlength="1000"><button class="primary">Send</button></form></div>
+<div id="call" hidden role="dialog" aria-label="Voice call"></div>
+<script type="module">
+import { api, h, time } from '/static/ui.js';
+const base = '/api/chat/' + location.pathname.split('/')[2], log = document.querySelector('#log'), f = document.querySelector('#f'), box = document.querySelector('#call');
+let shown = 0, busy = false, lang = 'en', call = null;
+
+async function refresh() {
+  if (busy) return;
+  let c;
+  try { c = await api(base); } catch (e) { if (e.status === 404) { log.replaceChildren(h('div', { class: 'sys' }, 'This chat does not exist.')); f.hidden = true; clearInterval(timer); } return; }
+  if (busy) return;
+  lang = c.lang;
+  document.querySelector('#title').textContent = `Dellivery · ${c.brand}`;
+  if (c.messages.length !== shown) {
+    log.replaceChildren(...c.messages.map(bubble), c.opted_out && h('div', { class: 'sys' }, 'You opted out. No more messages will be sent.') || '');
+    shown = c.messages.length; log.scrollTop = log.scrollHeight;
+  }
+  if (c.call === 'ringing' && !call) ring();
+  if (!c.call && call === 'ringing') hangup(false);
+}
+const bubble = (m) => h('div', { class: 'm ' + m.author }, m.author === 'ops' && h('span', { class: 'who' }, 'Support team'), m.text, h('small', {}, (m.channel === 'voice' ? '📞 ' : '') + time(m.at)));
+
+async function send(text, channel) {
+  busy = true; shown++;
+  log.append(bubble({ author: 'customer', text, at: new Date(), channel }), h('div', { class: 'sys', id: 'typing' }, 'typing…')); log.scrollTop = log.scrollHeight;
+  try { return (await api(base + '/messages', { text, channel })).messages.map((m) => m.text).join('\n'); }
+  catch (e) { log.append(h('div', { class: 'sys' }, `Not sent: ${e.message}`)); return ''; }
+  finally { document.querySelector('#typing')?.remove(); busy = false; shown = -1; refresh(); }
+}
+f.onsubmit = (e) => { e.preventDefault(); const t = f.text.value.trim(); if (t && !busy) { f.text.value = ''; send(t); } };
+
+// ---- voice call in the browser: speech out, speech or keypad in, same agent behind it ----
+const VOICE = { en: 'en-IN', hinglish: 'hi-IN', hi: 'hi-IN', ta: 'ta-IN' };
+const KEYS = {
+  en: [['1', 'Tomorrow morning'], ['2', 'Tomorrow evening'], ['3', 'Yes'], ['4', 'No'], ['5', 'Return the parcel, I do not want it'], ['6', 'I want to talk to a person']],
+  hinglish: [['1', 'Kal subah'], ['2', 'Kal shaam'], ['3', 'Haan'], ['4', 'Nahi'], ['5', 'Nahi chahiye, wapas le jao'], ['6', 'Kisi se baat karni hai']],
+  hi: [['1', 'कल सुबह'], ['2', 'कल शाम'], ['3', 'हाँ'], ['4', 'नहीं'], ['5', 'नहीं चाहिए, वापस ले जाइए'], ['6', 'किसी से बात करनी है']],
+  ta: [['1', 'நாளை காலை'], ['2', 'நாளை மாலை'], ['3', 'ஆம்'], ['4', 'இல்லை'], ['5', 'வேண்டாம், திருப்பி அனுப்புங்கள்'], ['6', 'ஒருவரிடம் பேச வேண்டும்']],
+};
+const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+function ring() {
+  call = 'ringing'; box.hidden = false;
+  box.replaceChildren(h('div', { class: 'big' }, '📞 Dellivery is calling'), h('div', {}, 'About your parcel'), h('div', { class: 'row' },
+    h('button', { class: 'no', onclick: () => hangup(true, 'decline') }, 'Decline'), h('button', { class: 'yes', onclick: answer }, 'Answer')));
+}
+async function answer() { call = 'live'; const { speak } = await api(base + '/call', { action: 'answer' }); talk(speak || ''); }
+function talk(text) {
+  if (call !== 'live') return;
+  const cap = h('div', { id: 'cap' }, text), status = h('div', {}, 'Speaking…');
+  const reply = async (t) => { window.speechSynthesis?.cancel(); status.textContent = `You: ${t}`; talk((await send(t, 'voice')) || '…'); };
+  box.replaceChildren(h('div', { class: 'big' }, 'Dellivery'), cap, status, h('div', { class: 'keys' }, KEYS[lang].map(([k, t]) => h('button', { onclick: () => reply(t) }, `${k}  ${t}`))),
+    h('div', { class: 'row' }, Rec && h('button', { onclick: listen }, '🎤 Speak'), h('button', { class: 'no', onclick: () => hangup(true, 'end') }, 'Hang up')));
+  function listen() {
+    window.speechSynthesis?.cancel();
+    const r = new Rec(); r.lang = VOICE[lang]; status.textContent = 'Listening…';
+    r.onresult = (e) => reply(e.results[0][0].transcript); r.onerror = () => { status.textContent = 'I could not hear you. Use the buttons, or try again.'; }; r.start();
+  }
+  if (window.speechSynthesis) {
+    const u = new SpeechSynthesisUtterance(text.replace(/https?:\S+/g, '').replace(/[^\p{L}\p{M}\p{N}\s.,?!₹:/-]/gu, ' ')); u.lang = VOICE[lang];
+    u.onend = u.onerror = () => { if (status.textContent === 'Speaking…') status.textContent = 'Press a button or speak.'; }; speechSynthesis.speak(u);
+  } else status.textContent = 'Press a button.';
+}
+function hangup(tell, action) { window.speechSynthesis?.cancel(); box.hidden = true; if (tell) api(base + '/call', { action }).catch(() => {}).finally(() => { call = null; }); else call = null; }
+
+const timer = setInterval(refresh, 2500); refresh();
+</script></body></html>

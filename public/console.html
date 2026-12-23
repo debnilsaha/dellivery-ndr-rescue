@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NDR desk · Dellivery</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/static/base.css"><link rel="stylesheet" href="/static/console.css"></head>
+<body>
+<form id="login" hidden><h1>NDR desk</h1><label>User name<input name="user" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="primary">Log in</button><div class="err" role="alert"></div></form>
+<div id="app" hidden>
+<header><b>NDR desk</b><nav><button data-tab="inbox" class="on">Conversations</button><button data-tab="brands">Brand rules</button></nav><span class="grow"></span><span id="backlog"></span><button id="logout">Log out</button></header>
+<div id="tab-inbox">
+<div class="filters" id="filters"></div>
+<div class="kpis" id="kpis"></div>
+<details class="more"><summary>Outcomes and rescue rate by reason</summary><div id="breakdown"></div></details>
+<div class="split"><div id="list" role="list"></div><section id="chat"><div class="empty">Select a conversation.</div></section><aside id="side"></aside></div>
+</div>
+<div id="tab-brands" hidden></div>
+</div><div id="toast" role="status" hidden></div>
+<script type="module" src="/static/console.js"></script></body></html>

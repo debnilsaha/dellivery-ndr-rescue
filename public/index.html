@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dellivery NDR Rescue</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/static/base.css">
+<style>
+main{max-width:920px;margin:0 auto;padding:40px 20px}h1{font-size:28px;margin:0 0 6px}p.lead{color:var(--ink2);margin:0 0 28px;max-width:62ch}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}section{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+h2{margin:0 0 4px;font-size:18px}section p{color:var(--ink2);margin:0 0 16px}label{display:block;margin:0 0 12px;font-size:13px;color:var(--ink2)}label>*{display:block;width:100%;margin-top:4px;font-size:15px;color:var(--ink)}
+.err{color:var(--bad);min-height:1.4em;margin:10px 0 0}ul{padding-left:18px;color:var(--ink2);margin:0}li{margin:4px 0}
+a.btn{display:inline-block;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:7px 14px;margin-bottom:18px;color:var(--ink)}
+</style></head><body><main>
+<h1>Dellivery NDR Rescue</h1>
+<p class="lead">When a cash-on-delivery parcel fails, an automated assistant chats with the customer in their language, fixes the problem and writes the result to the transport system.</p>
+<div class="cols">
+<section><h2>Try it as a customer</h2><p>Creates a fresh failed delivery in the TMS sandbox and opens the chat.</p>
+<form id="f"><label>Why did the delivery fail?<select name="reason_code"></select></label>
+<label>Preferred language<select name="language"></select></label>
+<label>First name<input name="name" value="Asha Rao" maxlength="40"></label>
+<button class="primary">Start chat</button><div class="err" role="alert"></div></form></section>
+<section><h2>See it as the NDR desk</h2><p>Live conversations, takeover, timeline and metrics. The login is in the README.</p>
+<a class="btn" href="/console">Open ops console</a>
+<ul><li>“kal nahi, parso shaam ko aana”</li><li>“நாளை காலை வாருங்கள்”</li><li>“Flat 302, Shanti Apartments, near SBI ATM, 40002”</li><li>“Give me 20% off”</li><li>“STOP”</li></ul></section>
+</div></main>
+<script type="module">
+import { api, h, LANG, REASON } from '/static/ui.js';
+const f = document.querySelector('#f'), err = document.querySelector('.err');
+f.reason_code.append(...Object.entries(REASON).map(([value, t]) => h('option', { value }, t)));
+f.language.append(...Object.entries(LANG).map(([value, t]) => h('option', { value }, t)));
+f.onsubmit = async (e) => {
+  e.preventDefault(); const b = f.querySelector('button'); b.disabled = true; err.textContent = ''; b.textContent = 'Creating shipment…';
+  try { location.href = (await api('/api/demo/start', Object.fromEntries(new FormData(f)))).chat_url; }
+  catch (x) { err.textContent = x.message; b.disabled = false; b.textContent = 'Start chat'; }
+};
+</script></body></html>

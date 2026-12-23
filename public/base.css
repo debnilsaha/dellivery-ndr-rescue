@@ -1,0 +1,13 @@
+:root { color-scheme: light; --bg:#f4f5f7; --surface:#fff; --ink:#191919; --ink2:#5f6368; --line:#e2e4e8; --accent:#0b6b5d; --accent-ink:#fff; --soft:#e7f3f0; --s1:#257de0; --track:#e8ebef; --good:#0a7d2c; --warn:#8a5a00; --bad:#b3261e; --warnbg:#fff3dc; --badbg:#fdeceb; --goodbg:#e5f5e9; --bluebg:#e6f0fc; --blueink:#1a5fb0; --mine:#d9fdd3; --wall:#efe7dd; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --bg:#121314; --surface:#191919; --ink:#efefef; --ink2:#a3a7ad; --line:#2f3236; --accent:#37b39d; --accent-ink:#06231e; --soft:#17302b; --s1:#338ced; --track:#2a2d31; --good:#6fd58a; --warn:#f0bd5a; --bad:#ff8f87; --warnbg:#35290f; --badbg:#3a1c1a; --goodbg:#14301c; --bluebg:#142a42; --blueink:#8fc0f7; --mine:#0d4a3a; --wall:#0e1512; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari","Noto Sans Tamil",sans-serif; }
+button,input,select,textarea { font:inherit; color:inherit; }
+button { cursor:pointer; border:1px solid var(--line); background:var(--surface); border-radius:8px; padding:7px 12px; }
+button.primary { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:600; }
+button.danger { color:var(--bad); }
+button:disabled { opacity:.5; cursor:default; }
+input,select,textarea { border:1px solid var(--line); background:var(--surface); border-radius:8px; padding:7px 10px; }
+:focus-visible { outline:2px solid var(--s1); outline-offset:1px; }
+a { color:var(--accent); }
+[hidden] { display:none !important; }
