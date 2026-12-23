@@ -1,0 +1,79 @@
+import test, { after, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { world } from './helpers.ts';
+import { Tms, TmsError } from '../src/tms.ts';
+
+let w: Awaited<ReturnType<typeof world>>;
+before(async () => { w = await world(); });
+after(() => w.close());
+const reset = () => { w.mock.faults = { error500: 0, loseResponse: 0, lostAs: 'drop', rateLimit: Infinity, down: false }; };
+
+for (const lostAs of ['drop', '500'] as const) {
+  test(`lost responses (${lostAs}) plus random 500s never double-book, over 40 shipments`, async () => {
+    const chats = await Promise.all(Array.from({ length: 40 }, () => w.chat()));
+    w.mock.faults = { error500: 0.15, loseResponse: 0.4, lostAs, rateLimit: Infinity, down: false };
+    await Promise.all(chats.map(async (c) => { await c.say('tomorrow evening'); await c.say('yes'); }));
+    reset();
+    await w.db.q(`UPDATE writes SET created_at = now() - interval '1 minute' WHERE status = 'pending'`);
+    for (let i = 0; i < 4; i++) await w.svc.drainOutbox();
+    for (const c of chats) assert.equal(c.count('REATTEMPT_SCHEDULED'), 1, c.awb);
+  });
+}
+
+test('TMS down at confirmation: customer is told the truth, the outbox finishes the job with the same key', async () => {
+  const c = await w.chat();
+  await c.say('tomorrow evening');
+  w.mock.faults.down = true;
+  const r = await c.say('yes');
+  assert.match(r, /system is slow/);
+  assert.doesNotMatch(r, /Done/);
+  assert.equal(c.count('REATTEMPT_SCHEDULED'), 0);
+  reset();
+  await w.db.q(`UPDATE writes SET created_at = now() - interval '1 minute' WHERE status = 'pending'`);
+  await w.svc.drainOutbox(); await w.svc.drainOutbox();
+  assert.equal(c.count('REATTEMPT_SCHEDULED'), 1);
+  const last = (await w.db.q(`SELECT text FROM messages WHERE conv_id = $1 ORDER BY id DESC LIMIT 1`, [c.id]))[0]!;
+  assert.match(last.text, /We will deliver/);
+});
+
+test('an unsent booking is dropped when the customer decides otherwise', async () => {
+  const c = await w.chat();
+  await c.say('tomorrow evening');
+  w.mock.faults.down = true;
+  await c.say('yes');
+  reset();
+  await c.say('I do not want it any more, return it'); await c.say('yes');
+  await w.db.q(`UPDATE writes SET created_at = now() - interval '1 minute' WHERE status = 'pending'`);
+  await w.svc.drainOutbox();
+  assert.equal(c.tms().status, 'RTO_CONFIRMED');
+  assert.equal(c.count('REATTEMPT_SCHEDULED'), 0);
+});
+
+test('STOP works while the TMS is down, and reaches the TMS later', async () => {
+  const c = await w.chat();
+  w.mock.faults.down = true;
+  assert.match(await c.say('STOP'), /will not message/);
+  assert.equal(await c.say('hi'), '');
+  reset();
+  await w.db.q(`UPDATE writes SET created_at = now() - interval '1 minute' WHERE status = 'pending'`);
+  await w.svc.drainOutbox();
+  assert.equal(c.tms().opted_out, true);
+});
+
+test('429 is waited out using Retry-After; 4xx is not retried', async () => {
+  const awb = w.mock.addNdr({ awb: 'DLVRATE' }).awb;
+  const tms = new Tms('tms_rate', { baseUrl: w.mock.url, baseDelayMs: 2 });
+  w.mock.faults.rateLimit = 5;
+  const results = await Promise.all(Array.from({ length: 8 }, () => tms.getShipment(awb)));
+  assert.equal(results.length, 8);
+  reset();
+  const before = w.mock.requests.length;
+  await assert.rejects(tms.getShipment('NOPE'), (e) => e instanceof TmsError && e.status === 404 && e.definite);
+  assert.equal(w.mock.requests.length, before + 1);
+});
+
+test('every TMS write carries an idempotency key', async () => {
+  const c = await w.chat();
+  await c.say('tomorrow evening'); await c.say('yes');
+  assert.ok(w.mock.requests.filter((r) => r.method === 'POST').every((r) => r.key));
+});
