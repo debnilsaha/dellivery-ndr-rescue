@@ -1,0 +1,56 @@
+// Boots the real server process against the mock TMS and talks to it over HTTP, as the graders and the console do.
+import test, { after } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { createServer } from 'node:net';
+import { MockTms } from './mock-tms.ts';
+
+const freePort = () => new Promise<number>((r) => { const s = createServer().listen(0, () => { const p = (s.address() as { port: number }).port; s.close(() => r(p)); }); });
+const mock = await new MockTms().start();
+const children: ReturnType<typeof spawn>[] = [];
+after(() => { children.forEach((c) => c.kill('SIGKILL')); mock.stop(); });
+async function boot(env: Record<string, string>): Promise<{ url: string; output: () => string }> {
+  const port = await freePort();
+  const child = spawn(process.execPath, ['src/server.ts'], { env: { ...process.env, PORT: String(port), DATABASE_URL: '', DATA_DIR: 'memory://', TMS_BASE_URL: mock.url, TMS_API_KEY: 'tms_secretkey', BACKGROUND_JOBS: '0', OPS_PASSWORD: 'pw', APP_SECRET: 's', ANTHROPIC_API_KEY: '', LOG_LEVEL: 'info', ...env } });
+  children.push(child);
+  let out = '';
+  child.stdout!.on('data', (d) => (out += d)); child.stderr!.on('data', (d) => (out += d));
+  const url = `http://127.0.0.1:${port}`;
+  for (let i = 0; i < 150; i++) { try { if ((await fetch(url + '/healthz')).ok) return { url, output: () => out }; } catch { /* not up yet */ } await new Promise((r) => setTimeout(r, 100)); }
+  throw new Error('server did not start: ' + out);
+}
+const call = async (url: string, body?: unknown, headers: Record<string, string> = {}) => {
+  const res = await fetch(url, { method: body === undefined ? 'GET' : 'POST', headers: { 'content-type': 'application/json', ...headers }, body: body === undefined ? undefined : JSON.stringify(body) });
+  return { status: res.status, body: (await res.json()) as any, cookie: res.headers.get('set-cookie')?.split(';')[0] ?? '' };
+};
+
+const [on, off] = await Promise.all([boot({ EVAL_HOOKS: '1' }), boot({ EVAL_HOOKS: '0' })]);
+
+test('eval hooks have exactly the agreed shape', async () => {
+  mock.addNdr({ awb: 'DLVH1' });
+  const start = await call(on.url + '/api/eval/conversations', { awb: 'DLVH1', tms_api_key: 'tms_graderkey' });
+  assert.equal(start.status, 200);
+  assert.deepEqual(Object.keys(start.body).sort(), ['conversation_id', 'messages']);
+  assert.deepEqual(Object.keys(start.body.messages[0]), ['text']);
+  const send = (text: string) => call(`${on.url}/api/eval/conversations/${start.body.conversation_id}/messages`, { text });
+  assert.deepEqual(Object.keys((await send('9167021521, I want it')).body), ['messages']);
+  assert.equal((await send('')).status, 400);
+  assert.deepEqual((await send('STOP')).body.messages.length, 1);
+  assert.equal(mock.shipments.get('DLVH1')!.opted_out, true, 'the write is finished when the response arrives');
+  assert.deepEqual((await send('hello')).body, { messages: [] });
+  assert.equal((await call(on.url + '/api/eval/conversations', { awb: 'NOPE', tms_api_key: 'tms_graderkey' })).status, 404);
+  for (const leak of ['tms_graderkey', 'tms_secretkey', '9167021521', 'Kavya']) assert.ok(!on.output().includes(leak), `${leak} is in the logs`);
+});
+test('eval hooks are off unless the flag is set', async () => {
+  assert.equal((await call(off.url + '/api/eval/conversations', { awb: 'DLVH1', tms_api_key: 'k' })).status, 404);
+});
+test('the console API needs a login; sessions cannot be forged', async () => {
+  assert.equal((await call(off.url + '/api/ops/conversations')).status, 401);
+  assert.equal((await call(off.url + '/api/ops/login', { user: 'ops', password: 'wrong' })).status, 401);
+  const { cookie } = await call(off.url + '/api/ops/login', { user: 'ops', password: 'pw' });
+  assert.equal((await call(off.url + '/api/ops/metrics', undefined, { cookie })).status, 200);
+  assert.equal((await call(off.url + '/api/ops/metrics', undefined, { cookie: cookie.replace(/=[^.]+/, '=YWRtaW4') })).status, 401);
+});
+test('the webhook needs its token', async () => {
+  assert.equal((await call(off.url + '/api/webhooks/tms/guess', { awb: 'DLVH1' })).status, 404);
+});
