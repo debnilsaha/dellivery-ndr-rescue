@@ -83,5 +83,6 @@ function talk(text) {
 }
 function hangup(tell, action) { window.speechSynthesis?.cancel(); box.hidden = true; if (tell) api(base + '/call', { action }).catch(() => {}).finally(() => { call = null; }); else call = null; }
 
-const timer = setInterval(refresh, 2500); refresh();
+const timer = setInterval(() => { if (!document.hidden) refresh(); }, 2500); refresh();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 </script></body></html>

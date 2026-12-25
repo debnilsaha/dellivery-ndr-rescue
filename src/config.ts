@@ -14,8 +14,9 @@ const llmProvider = (process.env.LLM_PROVIDER
 
 export const config = {
   port: num('PORT', 3000),
-  publicUrl: (process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/$/, ''),
+  publicUrl: (process.env.PUBLIC_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) || '').replace(/\/$/, ''),
   databaseUrl: process.env.DATABASE_URL || '',
+  databaseCa: (process.env.DATABASE_CA || '').replace(/\\n/g, '\n'), // PEM, when the server uses its own certificate authority
   dataDir: process.env.DATA_DIR || '.data/pg',
   // Signs sessions and encrypts TMS keys at rest. Random per boot if unset (logs everyone out on restart).
   appSecret: process.env.APP_SECRET || randomBytes(32).toString('hex'),
@@ -32,6 +33,8 @@ export const config = {
 
   evalHooks: flag('EVAL_HOOKS'),
   background: flag('BACKGROUND_JOBS', true),
+  // Serverless hosts stop the process between requests, so timers do not run: a scheduler calls /api/jobs/tick instead.
+  externalJobs: flag('EXTERNAL_JOBS', Boolean(process.env.VERCEL)),
   pollIntervalMs: num('POLL_INTERVAL_MS', 60_000),
   fullSyncEveryMin: num('FULL_SYNC_EVERY_MIN', 180),
   autoContactMaxAgeMin: num('AUTO_CONTACT_MAX_AGE_MIN', 60),

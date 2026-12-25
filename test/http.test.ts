@@ -2,6 +2,7 @@
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { createHmac } from 'node:crypto';
 import { createServer } from 'node:net';
 import { MockTms } from './mock-tms.ts';
 
@@ -11,7 +12,7 @@ const children: ReturnType<typeof spawn>[] = [];
 after(() => { children.forEach((c) => c.kill('SIGKILL')); mock.stop(); });
 async function boot(env: Record<string, string>): Promise<{ url: string; output: () => string }> {
   const port = await freePort();
-  const child = spawn(process.execPath, ['src/server.ts'], { env: { ...process.env, PORT: String(port), DATABASE_URL: '', DATA_DIR: 'memory://', TMS_BASE_URL: mock.url, TMS_API_KEY: 'tms_secretkey', BACKGROUND_JOBS: '0', OPS_PASSWORD: 'pw', APP_SECRET: 's', ANTHROPIC_API_KEY: '', OPENAI_API_KEY: '', LLM_BASE_URL: '', LLM_PROVIDER: '', LOG_LEVEL: 'info', ...env } });
+  const child = spawn(process.execPath, ['src/server.ts'], { env: { ...process.env, PORT: String(port), DATABASE_URL: '', DATA_DIR: 'memory://', TMS_BASE_URL: mock.url, TMS_API_KEY: 'tms_secretkey', BACKGROUND_JOBS: '0', EXTERNAL_JOBS: '0', OPS_PASSWORD: 'pw', APP_SECRET: 's', ANTHROPIC_API_KEY: '', OPENAI_API_KEY: '', LLM_BASE_URL: '', LLM_PROVIDER: '', LOG_LEVEL: 'info', ...env } });
   children.push(child);
   let out = '';
   child.stdout!.on('data', (d) => (out += d)); child.stderr!.on('data', (d) => (out += d));
@@ -53,4 +54,16 @@ test('the console API needs a login; sessions cannot be forged', async () => {
 });
 test('the webhook needs its token', async () => {
   assert.equal((await call(off.url + '/api/webhooks/tms/guess', { awb: 'DLVH1' })).status, 404);
+});
+
+test('serverless mode: only the scheduler can start the jobs, and a tick picks up new NDRs', async () => {
+  const app = await boot({ EVAL_HOOKS: '0', BACKGROUND_JOBS: '1', EXTERNAL_JOBS: '1' });
+  const token = createHmac('sha256', 's').update('jobs').digest('hex');
+  assert.equal((await call(app.url + '/api/jobs/tick', {})).status, 404);
+  assert.equal((await call(app.url + '/api/jobs/tick', {}, { authorization: 'Bearer nope' })).status, 404);
+  assert.equal((await call(off.url + '/api/jobs/tick', {}, { authorization: `Bearer ${token}` })).status, 404, 'closed on normal hosts');
+  assert.ok(!app.output().includes('poll_done'), 'no timers');
+  assert.equal((await call(app.url + '/api/jobs/tick', {}, { authorization: `Bearer ${token}` })).status, 202);
+  for (let i = 0; i < 80 && !app.output().includes('poll_done'); i++) await new Promise((r) => setTimeout(r, 100));
+  assert.match(app.output(), /poll_done.*"full":true/);
 });

@@ -1,5 +1,6 @@
 // Postgres everywhere: a real server when DATABASE_URL is set, embedded Postgres (PGlite) otherwise.
 import { mkdirSync } from 'node:fs';
+import { attachDatabasePool } from '@vercel/functions';
 import { config } from './config.ts';
 
 export type Row = Record<string, any>;
@@ -42,16 +43,20 @@ CREATE TABLE IF NOT EXISTS writes (
 CREATE INDEX IF NOT EXISTS writes_pending ON writes (status) WHERE status = 'pending';
 CREATE TABLE IF NOT EXISTS brands (brand TEXT PRIMARY KEY, config JSONB NOT NULL);
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+-- Leases: who is working on a shipment or a job right now. They expire, so a crashed process blocks nobody for long.
+CREATE TABLE IF NOT EXISTS leases (key TEXT PRIMARY KEY, owner TEXT NOT NULL, until TIMESTAMPTZ NOT NULL);
 `;
 
 export async function openDb(target = config.databaseUrl || config.dataDir): Promise<Db> {
   let db: Db;
   if (/^postgres(ql)?:/.test(target)) {
     const { default: pg } = await import('pg');
-    const pool = new pg.Pool({ connectionString: target, max: 5 });
+    const pool = new pg.Pool({ connectionString: target, max: 5, idleTimeoutMillis: 5000, ...(config.databaseCa && { ssl: { ca: config.databaseCa } }) });
+    attachDatabasePool(pool); // on Vercel: closes idle connections before the process is paused
     pool.on('error', () => {}); // idle connection dropped by the server; the pool reconnects
     db = { q: async (sql, params) => (await pool.query(sql, params as any[])).rows as any, close: () => pool.end() };
-    await pool.query(SCHEMA);
+    // Two instances starting at once can collide on CREATE TABLE; the second try then finds everything in place.
+    await pool.query(SCHEMA).catch(() => pool.query(SCHEMA));
   } else {
     const { PGlite } = await import('@electric-sql/pglite');
     if (target !== 'memory://') mkdirSync(target, { recursive: true });

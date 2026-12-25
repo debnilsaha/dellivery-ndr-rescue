@@ -1,11 +1,12 @@
 # Architecture
 
-One Node.js process and one Postgres database. TypeScript runs directly on Node 22, with no build step.
+One Node.js app and one Postgres database. It runs as a normal process, or on demand on Vercel, where the database's scheduler triggers the background jobs. TypeScript runs directly on Node 22; only Vercel compiles it.
 
 ```mermaid
 flowchart LR
   TMS[(Dellivery TMS)]
-  TMS -- "poll every 60 s" --> IN[Intake<br/>deduplicates by NDR id]
+  CRON[Scheduler<br/>timer or pg_cron] -- "poll, retry, remind" --> SVC
+  TMS -- "poll" --> IN[Intake<br/>deduplicates by NDR id]
   TMS -. "webhook (hint only)" .-> IN
   IN --> SVC[Orchestrator<br/>service.ts]
   CH[Customer web chat<br/>and browser voice call] <--> SVC
@@ -22,7 +23,7 @@ flowchart LR
 
 ## One customer message, step by step
 
-1. `service.receive` takes a lock for that shipment, so two quick "yes" messages are handled one after the other.
+1. `service.receive` takes a lock for that shipment, so two quick "yes" messages are handled one after the other. The lock is a row in the database, so this also holds across several app instances.
 2. `nlu.understand` reads the message with rules: language, day, slot, address, refusal, STOP, abuse and so on.
 3. If the rules find nothing, or a contradiction, the text is masked and an LLM classifies it into a fixed schema. Optional.
 4. `agent.decide` applies the policy. It is a function of (state, understanding) with no I/O except the pincode check. It either asks, reads back for confirmation, or says "commit".
@@ -59,7 +60,8 @@ flowchart LR
 | `messages` | Every message: customer, agent or desk; chat or voice |
 | `events` | Append-only timeline per shipment |
 | `writes` | Outbox: key, content, status, tries, who asked for it |
-| `brands`, `settings` | Rule overrides from the console; which tenant is ours |
+| `leases` | Who is working on a shipment or job right now. A lease expires after 30 s unless renewed, so a crash blocks nobody for long |
+| `brands`, `settings` | Rule overrides from the console; which tenant is ours, last full sync |
 
 Conversation status: `active` → `resolved`, `closed`, `opted_out` or `needs_ops` → `human` → back to `active`.
 
@@ -78,7 +80,9 @@ Conversation status: `active` → `resolved`, `closed`, `opted_out` or `needs_op
 | Rules first, LLM second | LLM for everything | Free, instant, testable, and most messages never leave our server | Rules need upkeep; unusual phrasing relies on the LLM or a second question |
 | Template replies | Generated replies | No false promises, correct Hindi and Tamil script | Less natural conversation |
 | Address parsing by rules only | LLM extraction | Legal does not allow addresses in third-party AI | Odd formats need an extra question; the read-back catches mistakes |
-| One process, in-memory locks and rate limiter | Queue + workers + Redis | Enough at 30 requests a minute | A second instance needs Postgres advisory locks and a shared limiter |
+| Locks as database rows | Postgres advisory locks, Redis | Works through a connection pooler and across instances, nothing extra to run | Two more queries per message |
+| Rate limiter in memory | Shared limiter | One instance serves this load | Two instances can exceed 30 requests a minute together; the TMS then answers 429 and we wait as told |
+| Serverless with a 2-minute scheduler | A server that is always on | Free, and no sleeping server to wake | New NDRs and retries can wait up to 2 minutes if the webhook does not arrive |
 | Polling in the browser (2.5 to 4 s) | WebSockets | Simple, and works behind any proxy | Small delay |
 | Voice call in the browser | Phone call through a telephony provider | No provider account in five days; same agent behind it | It rings only when the customer has the chat open |
 | Opt-out per shipment for sandbox-made NDRs and eval keys | Per phone everywhere | All sandbox-made NDRs share one fake phone number | None for real data, which is per phone |

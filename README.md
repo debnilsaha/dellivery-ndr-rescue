@@ -13,7 +13,7 @@ When a cash-on-delivery parcel fails, this agent chats with the customer in Engl
 
 ## Run it
 
-Needs Node 22.18 or newer. No database or API key needed: it uses embedded Postgres and creates its own TMS sandbox key.
+Needs Node 22 (22.18 or newer). No database or API key needed: it uses embedded Postgres and creates its own TMS sandbox key.
 
 ```bash
 npm install
@@ -51,13 +51,14 @@ The second call returns after all TMS writes are finished. After STOP it returns
 
 ## Deploy
 
-The app is one Docker container plus Postgres. It needs `APP_SECRET`, `OPS_PASSWORD`, `EVAL_HOOKS=1` and `DATABASE_URL`.
+**Free hosting: Vercel + Supabase.** The app starts on demand on Vercel; Supabase holds the data and triggers the background jobs.
 
-**Render:** *New → Blueprint*, choose this repo, fill in `OPS_PASSWORD` and optionally `OPENAI_API_KEY`. [render.yaml](render.yaml) creates the app and its database, about $13 a month. The free plans are not enough: the app sleeps after 15 idle minutes and the database expires after 30 days.
+1. Create a Supabase project and copy its *Transaction pooler* connection string.
+2. Import this repo in Vercel and set `DATABASE_URL`, `APP_SECRET` (any long random text), `OPS_PASSWORD`, `EVAL_HOOKS=1`, `DEMO_SEED=60` and optionally `OPENAI_API_KEY`. [vercel.json](vercel.json) holds the rest.
+3. Start the scheduler with the same `DATABASE_URL` and `APP_SECRET`: `node deploy/schedule.ts https://your-app.vercel.app`. Every two minutes it polls for new NDRs, retries unfinished writes and sends reminders.
+4. Check it: `npm run smoke -- https://your-app.vercel.app`.
 
-**Without a Postgres server** the app uses an embedded one, stored in `/data`. Mount a disk there and allow 1 GB of memory: it needs about 600 MB while starting, against about 70 MB with a separate Postgres.
-
-Then run `npm run smoke -- https://your-url`.
+**Any Docker host** works too, and needs no scheduler. Set the same variables. Without `DATABASE_URL` the app uses an embedded Postgres in `/data`: mount a disk there and allow 1 GB of memory, since it needs about 600 MB while starting, against about 70 MB with a separate Postgres.
 
 An LLM is optional: set `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`, or point to any OpenAI-compatible server (see [.env.example](.env.example)). Without it, messages the rules cannot read get a clarifying question, and go to the desk after three.
 

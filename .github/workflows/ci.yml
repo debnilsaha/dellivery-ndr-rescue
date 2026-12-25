@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { db: postgres, memory: 512m }   # what render.yaml deploys
+          - { db: postgres, memory: 512m }   # a small server with its own database
           - { db: embedded, memory: 1g }
     steps:
       - uses: actions/checkout@v7

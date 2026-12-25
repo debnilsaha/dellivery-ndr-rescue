@@ -51,10 +51,26 @@ export class Service {
   /** One turn at a time per shipment: a double-tapped "yes" is handled after, not alongside, the first one. */
   private async lock<T>(key: string, fn: () => Promise<T>): Promise<T> {
     const before = this.locks.get(key) ?? Promise.resolve();
-    const run = before.then(fn, fn);
+    const job = () => this.lease(key, fn) as Promise<T>;
+    const run = before.then(job, job);
     const tail = run.catch(() => {});
     this.locks.set(key, tail);
     try { return await run; } finally { if (this.locks.get(key) === tail) this.locks.delete(key); }
+  }
+  /** The same guarantee across several instances: a row in the database that expires unless its owner keeps renewing it. */
+  async lease<T>(key: string, fn: () => Promise<T>, wait = true): Promise<T | null> {
+    const owner = randomUUID();
+    const take = () => this.db.q(`INSERT INTO leases (key, owner, until) VALUES ($1, $2, now() + interval '30 seconds')
+      ON CONFLICT (key) DO UPDATE SET owner = excluded.owner, until = excluded.until WHERE leases.until < now() RETURNING key`, [key, owner]);
+    while (!(await take()).length) {
+      if (!wait) return null;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    const renew = setInterval(() => void this.db.q(`UPDATE leases SET until = now() + interval '30 seconds' WHERE key = $1 AND owner = $2`, [key, owner]).catch(() => {}), 10_000);
+    try { return await fn(); } finally {
+      clearInterval(renew);
+      await this.db.q(`DELETE FROM leases WHERE key = $1 AND owner = $2`, [key, owner]).catch(() => {});
+    }
   }
   async tenant(kind: 'main' | 'eval', apiKey: string): Promise<string> {
     const id = hash('tenant:' + apiKey).slice(0, 16);
@@ -382,6 +398,16 @@ export class Service {
     }
   }
 
+  /** A normal poll, or a full walk when the last one is too old. */
+  async sync(tenantId: string): Promise<void> {
+    const [last] = await this.db.q(`SELECT value FROM settings WHERE key = 'last_full_sync'`);
+    const full = !(Date.now() - Number(last?.value ?? 0) < config.fullSyncEveryMin * 60_000);
+    log('info', 'poll_done', { full, ...(await this.poll(tenantId, full)) });
+    if (full) await this.setting('last_full_sync', String(Date.now()));
+  }
+  async setting(key: string, value: string): Promise<void> {
+    await this.db.q(`INSERT INTO settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = excluded.value`, [key, value]);
+  }
   /**
    * Reads open NDRs. The TMS appends new events at the end of the feed, so a normal poll walks back from the last page
    * until a page holds nothing new (2-3 requests). A full walk (about 40 requests) runs at boot and then now and again.

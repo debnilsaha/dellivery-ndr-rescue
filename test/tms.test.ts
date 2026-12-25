@@ -20,6 +20,7 @@ for (const lostAs of ['drop', '500'] as const) {
   });
 }
 
+const { Service } = await import('../src/service.ts');
 test('TMS down at confirmation: customer is told the truth, the outbox finishes the job with the same key', async () => {
   const c = await w.chat();
   await c.say('tomorrow evening');
@@ -76,4 +77,27 @@ test('every TMS write carries an idempotency key', async () => {
   const c = await w.chat();
   await c.say('tomorrow evening'); await c.say('yes');
   assert.ok(w.mock.requests.filter((r) => r.method === 'POST').every((r) => r.key));
+});
+
+test('two app instances on one database: a double "yes" still books once', async () => {
+  const w = await world();
+  const other = new Service(w.db, { baseUrl: w.mock.url, baseDelayMs: 2, timeoutMs: 2000 });
+  other.now = w.svc.now;
+  await Promise.all(Array.from({ length: 8 }, async () => {
+    const c = await w.chat({ reason_code: 'CUSTOMER_NOT_REACHABLE' });
+    await c.say('tomorrow evening');
+    const [a, b] = await Promise.all([w.svc.receive(c.id, 'yes'), other.receive(c.id, 'yes')]);
+    assert.equal(c.count('REATTEMPT_SCHEDULED'), 1);
+    assert.ok(a.length + b.length >= 1);
+    assert.equal((await w.db.q(`SELECT 1 FROM writes WHERE conv_id = $1`, [c.id])).length, 1);
+  }));
+  assert.equal((await w.db.q('SELECT 1 FROM leases')).length, 0, 'every lease is given back');
+  await w.close();
+});
+test('a lease left by a crashed instance expires; a held one is respected', async () => {
+  const w = await world();
+  await w.db.q(`INSERT INTO leases VALUES ('dead', 'x', now() - interval '1 second'), ('held', 'x', now() + interval '1 minute')`);
+  assert.equal(await w.svc.lease('dead', async () => 'ran', false), 'ran');
+  assert.equal(await w.svc.lease('held', async () => 'ran', false), null);
+  await w.close();
 });

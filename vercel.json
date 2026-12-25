@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "express",
+  "regions": ["bom1"],
+  "functions": { "src/server.ts": { "maxDuration": 300, "includeFiles": "{config,data,public}/**" } },
+  "rewrites": [
+    { "source": "/", "destination": "/home.html" },
+    { "source": "/console", "destination": "/console.html" },
+    { "source": "/chat/:token", "destination": "/chat.html" },
+    { "source": "/static/:file", "destination": "/:file" }
+  ],
+  "headers": [
+    { "source": "/(.*)", "headers": [
+      { "key": "x-content-type-options", "value": "nosniff" },
+      { "key": "referrer-policy", "value": "no-referrer" },
+      { "key": "x-frame-options", "value": "DENY" }
+    ] }
+  ]
+}
