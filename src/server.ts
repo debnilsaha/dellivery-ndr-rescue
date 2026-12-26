@@ -78,6 +78,7 @@ app.post('/api/jobs/tick', async (req, res) => {
     await step('outbox', () => svc.drainOutbox());
     await step('chase', () => svc.chase());
     const tenant = await main(); // last: the steps above must run even while our own tenant cannot connect
+    await step('webhook', registerWebhook);
     await step('poll', () => svc.sync(tenant));
     if (config.demoSeed) await step('demo_seed', () => seedDemo(svc, tenant, config.demoSeed, until));
   }, false));
@@ -255,20 +256,30 @@ app.use((e: any, _req: Request, res: Response, _next: NextFunction) => {
 });
 
 // ---------- boot ----------
-/** Connects to the TMS with the configured key, or makes its own sandbox tenant once and remembers it. */
-async function boot(): Promise<void> {
-  let key = config.tmsApiKey;
-  if (!key) {
+/**
+ * Connects to the TMS with the configured key, or makes its own sandbox tenant once and remembers it.
+ * Only making one needs the lease: a fresh server instance must be able to answer at once, without waiting for others.
+ */
+async function connect(): Promise<string> {
+  if (config.tmsApiKey) return svc.tenant('main', config.tmsApiKey);
+  const known = async () => {
     const [saved] = await db.q(`SELECT t.id FROM settings s JOIN tenants t ON t.id = s.value WHERE s.key = 'main_tenant'`);
-    if (saved && config.appSecretIsSet) { await svc.tms(saved.id); mainTenant = saved.id; }
-    else key = (await Tms.createTenant('dellivery-ndr-rescue')).api_key;
-  }
-  const tenant = key ? await svc.tenant('main', key) : mainTenant!;
-  await svc.setting('main_tenant', tenant);
-  mainTenant = tenant;
-  if (!config.background) return;
-  await registerWebhook().catch((e) => log('warn', 'webhook_registration_failed', { error: e }));
-  if (config.externalJobs) return;
+    if (!saved || !config.appSecretIsSet) return null;
+    await svc.tms(saved.id); // throws when APP_SECRET no longer fits the stored key
+    return saved.id as string;
+  };
+  return await known() ?? (await svc.lease('boot', async () => {
+    const other = await known(); // another instance may have been faster
+    if (other) return other;
+    const id = await svc.tenant('main', (await Tms.createTenant('dellivery-ndr-rescue')).api_key);
+    await svc.setting('main_tenant', id);
+    return id;
+  }))!;
+}
+async function boot(): Promise<void> {
+  const tenant = mainTenant = await connect();
+  if (!config.background || config.externalJobs) return; // the scheduler does the rest, see /api/jobs/tick
+  void registerWebhook().catch((e) => log('warn', 'webhook_registration_failed', { error: e }));
   loop('poll', config.pollIntervalMs, () => svc.sync(tenant));
   if (config.demoSeed) void waitForNdrs().then(() => seedDemo(svc, tenant)).catch((e) => log('warn', 'demo_seed_failed', { error: e }));
 }
@@ -278,7 +289,7 @@ async function registerWebhook(): Promise<void> {
   const url = `${config.publicUrl}/api/webhooks/tms/${webhookToken}`, mark = createHash('sha256').update(mainTenant + url).digest('hex');
   const [known] = await db.q(`SELECT value FROM settings WHERE key = 'webhook'`);
   if (known?.value === mark) return;
-  await (await svc.tms(mainTenant!)).registerWebhook(url);
+  await (await svc.tms(mainTenant!, { urgent: false, maxAttempts: 2 })).registerWebhook(url);
   await svc.setting('webhook', mark);
 }
 async function waitForNdrs() {
@@ -304,7 +315,7 @@ if (config.background && !config.externalJobs) {
 const server = process.env.VERCEL ? null : app.listen(config.port, () => log('info', 'listening', { port: config.port, eval_hooks: config.evalHooks, llm: llmEnabled() ? config.llmModel : 'off' }));
 void (async () => {
   for (let wait = 2000; ; wait = Math.min(wait * 2, 60_000)) {
-    try { return void (await svc.lease('boot', boot)); } catch (e) { log('warn', 'tms_boot_failed', { error: e }); await new Promise((r) => setTimeout(r, wait)); }
+    try { return void (await boot()); } catch (e) { log('warn', 'tms_boot_failed', { error: e }); await new Promise((r) => setTimeout(r, wait)); }
   }
 })();
 for (const sig of ['SIGTERM', 'SIGINT'] as const) process.on(sig, () => { server?.close(); setTimeout(() => void db.close().finally(() => process.exit(0)), 1500); });
