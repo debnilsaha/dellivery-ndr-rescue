@@ -1,6 +1,7 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { world } from './helpers.ts';
+import { sharedBudget } from '../src/budget.ts';
 import { metrics } from '../src/metrics.ts';
 import { Tms, TmsError } from '../src/tms.ts';
 
@@ -98,6 +99,34 @@ test('429 is waited out using Retry-After; 4xx is not retried', async () => {
   assert.equal(w.mock.requests.length, before + 1);
 });
 
+test('the request budget is shared by all instances, and background work leaves room for customers', async () => {
+  const a = sharedBudget(w.db, 'k', 6), b = sharedBudget(w.db, 'k', 6);
+  const taken: string[] = [];
+  const take = (who: string, budget: typeof a, urgent: boolean) => void budget.take(urgent).then(() => taken.push(who));
+  for (let i = 0; i < 5; i++) { take('poll', a, false); take('poll', b, false); }
+  await new Promise((r) => setTimeout(r, 300));
+  assert.equal(taken.length, 4, 'background work gets 2/3 of 6');
+  for (let i = 0; i < 3; i++) take('customer', i % 2 ? a : b, true);
+  await new Promise((r) => setTimeout(r, 300));
+  assert.deepEqual(taken.slice(4), ['customer', 'customer'], 'six in total, whichever instance asked');
+  await sharedBudget(w.db, 'other', 6).take(true); // another key is not affected
+  // After a minute there is room again; a 429 stops everybody.
+  await w.db.q(`UPDATE tms_budget SET sent = ARRAY(SELECT x - interval '1 minute' FROM unnest(sent) x) WHERE key = 'k'`);
+  await b.pause(60_000);
+  await new Promise((r) => setTimeout(r, 1300));
+  assert.equal(taken.length, 6);
+  await w.db.q(`UPDATE tms_budget SET paused_until = now() WHERE key = 'k'`);
+  await new Promise((r) => setTimeout(r, 1300));
+  assert.ok(taken.filter((x) => x === 'customer').length === 3, 'the waiting customer goes');
+  while (taken.length < 13) { await w.db.q(`DELETE FROM tms_budget WHERE key = 'k'`); await new Promise((r) => setTimeout(r, 200)); } // let the others finish
+});
+test('errors may cost a customer only so much time, then the outbox takes over', async () => {
+  w.mock.faults.down = true;
+  const before = w.mock.requests.length;
+  await assert.rejects(new Tms('k', { baseUrl: w.mock.url, baseDelayMs: 30, patienceMs: 50, maxAttempts: 6 }).getShipment('X'));
+  assert.ok(w.mock.requests.length - before <= 3);
+  reset();
+});
 test('every TMS write carries an idempotency key', async () => {
   const c = await w.chat();
   await c.say('tomorrow evening'); await c.say('yes');

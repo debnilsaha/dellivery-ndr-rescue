@@ -5,7 +5,7 @@
 //   npm run eval:sim -- --write            also updates docs/simulation.md
 import { writeFileSync } from 'node:fs';
 process.env.LOG_LEVEL = 'silent';
-process.env.TMS_RATE_PER_MIN = '100000';
+process.env.TMS_RATE_PER_MIN = '0';
 const { openDb } = await import('../src/db.ts');
 const { Service } = await import('../src/service.ts');
 const { MockTms } = await import('../test/mock-tms.ts');

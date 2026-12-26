@@ -2,6 +2,7 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { config } from './config.ts';
+import { sharedBudget } from './budget.ts';
 import { checkDate, showDate } from './dates.ts';
 import { decide, opening, prompt, type Turn } from './agent.ts';
 import { hoursText, lastDate, SLOT_NAME, t, vars } from './i18n.ts';
@@ -81,7 +82,7 @@ export class Service {
   async tms(tenantId: string, options: TmsOptions = {}): Promise<Tms> {
     const [row] = await this.db.q(`SELECT key_enc FROM tenants WHERE id = $1`, [tenantId]);
     if (!row) throw new Error('unknown tenant');
-    return new Tms(decrypt(row.key_enc), { ...this.tmsOptions, ...options });
+    return new Tms(decrypt(row.key_enc), { budget: sharedBudget(this.db, tenantId, config.tmsRatePerMin), ...this.tmsOptions, ...options });
   }
   async brand(name: string): Promise<BrandConfig> {
     const [row] = await this.db.q(`SELECT config FROM brands WHERE brand = $1`, [name]);

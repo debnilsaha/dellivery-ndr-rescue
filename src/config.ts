@@ -26,9 +26,10 @@ export const config = {
 
   tmsBaseUrl: (process.env.TMS_BASE_URL || 'https://d2fx6o52qv8n2b.cloudfront.net').replace(/\/$/, ''),
   tmsApiKey: process.env.TMS_API_KEY || '',
-  tmsRatePerMin: num('TMS_RATE_PER_MIN', 28), // documented limit is 30; keep a margin
+  tmsRatePerMin: num('TMS_RATE_PER_MIN', 28), // documented limit is 30; keep a margin. 0 = no limit
   tmsTimeoutMs: num('TMS_TIMEOUT_MS', 8000),
   tmsMaxAttempts: num('TMS_MAX_ATTEMPTS', 6),
+  tmsPatienceMs: num('TMS_PATIENCE_MS', 45_000), // errors may cost a customer's turn this much time, then the outbox takes over
   webhookToken: process.env.WEBHOOK_TOKEN || '',
 
   evalHooks: flag('EVAL_HOOKS'),

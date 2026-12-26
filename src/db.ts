@@ -43,6 +43,8 @@ CREATE TABLE IF NOT EXISTS writes (
 CREATE INDEX IF NOT EXISTS writes_pending ON writes (status) WHERE status = 'pending';
 CREATE TABLE IF NOT EXISTS brands (brand TEXT PRIMARY KEY, config JSONB NOT NULL);
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+-- TMS requests of the last minute per API key, shared by all instances (see budget.ts).
+CREATE TABLE IF NOT EXISTS tms_budget (key TEXT PRIMARY KEY, sent TIMESTAMPTZ[] NOT NULL DEFAULT '{}', paused_until TIMESTAMPTZ NOT NULL DEFAULT 'epoch');
 -- Leases: who is working on a shipment or a job right now. They expire, so a crashed process blocks nobody for long.
 CREATE TABLE IF NOT EXISTS leases (key TEXT PRIMARY KEY, owner TEXT NOT NULL, until TIMESTAMPTZ NOT NULL);
 `;
