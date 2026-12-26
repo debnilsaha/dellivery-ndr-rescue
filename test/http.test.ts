@@ -57,6 +57,7 @@ test('the webhook needs its token', async () => {
 });
 
 test('serverless mode: only the scheduler can start the jobs, and a tick picks up new NDRs', async () => {
+  mock.addNdr({ awb: 'DLVH2', reason_code: 'CUSTOMER_NOT_REACHABLE', attempted_at: '2026-12-01T05:00:00Z' }); // too old to be contacted automatically
   const app = await boot({ EVAL_HOOKS: '0', BACKGROUND_JOBS: '1', EXTERNAL_JOBS: '1' });
   const token = createHmac('sha256', 's').update('jobs').digest('hex');
   assert.equal((await call(app.url + '/api/jobs/tick', {})).status, 404);
@@ -66,4 +67,9 @@ test('serverless mode: only the scheduler can start the jobs, and a tick picks u
   assert.equal((await call(app.url + '/api/jobs/tick', {}, { authorization: `Bearer ${token}` })).status, 202);
   for (let i = 0; i < 80 && !app.output().includes('poll_done'); i++) await new Promise((r) => setTimeout(r, 100));
   assert.match(app.output(), /poll_done.*"full":true/);
+  // This mock cannot make parcels, like the real sandbox during an outage: "Try it" then uses one from the feed.
+  const demo = await call(app.url + '/api/demo/start', { reason_code: 'CUSTOMER_NOT_REACHABLE', language: 'ta', name: 'Meena' });
+  assert.equal(demo.status, 200);
+  assert.ok(mock.shipments.has(demo.body.awb));
+  assert.match((await call(app.url + demo.body.chat_url.replace('/chat/', '/api/chat/'))).body.messages[0].text, /Meena[^]*[\u0b80-\u0bff]/);
 });

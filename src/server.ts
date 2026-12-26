@@ -119,7 +119,13 @@ app.post('/api/demo/start', perMinute(6), async (req, res) => {
   const language = ['en', 'hi', 'hinglish', 'ta'].find((l) => l === req.body?.language) ?? 'en';
   const customer_name = String(req.body?.name || 'Asha Rao').replace(/[^\p{L}\p{M} .]/gu, '').slice(0, 40) || 'Asha Rao';
   const tenant = await main();
-  const ndr = await (await svc.tms(tenant)).createSandboxNdr({ reason_code, language, customer_name });
+  const ndr = await (await svc.tms(tenant, { maxAttempts: 3 })).createSandboxNdr({ reason_code, language, customer_name }).catch(async (e) => {
+    // The sandbox cannot make parcels right now: use a real failed one from the feed that nobody has contacted.
+    const [row] = e instanceof TmsError ? await db.q(`SELECT ndr FROM shipments s WHERE tenant_id = $1 AND reason = $2 AND NOT opted_out AND awb NOT LIKE 'DLVS%' AND NOT EXISTS (SELECT 1 FROM conversations c WHERE c.tenant_id = s.tenant_id AND c.awb = s.awb) ORDER BY random() LIMIT 1`, [tenant, reason_code]) : [];
+    if (!row) throw e;
+    const known = row.ndr as Ndr;
+    return { ...known, customer: { ...known.customer, name: customer_name, preferred_language: language } } as Ndr;
+  });
   // Our own webhook may have been faster than this line.
   const c = await svc.start(tenant, ndr, 'demo').catch(async (e) => {
     if (!(e instanceof UserError)) throw e;
