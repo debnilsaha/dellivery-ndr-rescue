@@ -1,33 +1,69 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dellivery NDR Rescue</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/static/base.css">
-<style>
-main{max-width:920px;margin:0 auto;padding:40px 20px}h1{font-size:28px;margin:0 0 6px}p.lead{color:var(--ink2);margin:0 0 28px;max-width:62ch}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}section{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
-h2{margin:0 0 4px;font-size:18px}section p{color:var(--ink2);margin:0 0 16px}label{display:block;margin:0 0 12px;font-size:13px;color:var(--ink2)}label>*{display:block;width:100%;margin-top:4px;font-size:15px;color:var(--ink)}
-.err{color:var(--bad);min-height:1.4em;margin:10px 0 0}ul{padding-left:18px;color:var(--ink2);margin:0}li{margin:4px 0}
-a.btn{display:inline-block;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:7px 14px;margin-bottom:18px;color:var(--ink)}
-</style></head><body><main>
-<h1>Dellivery NDR Rescue</h1>
-<p class="lead">When a cash-on-delivery parcel fails, an automated assistant chats with the customer in their language, fixes the problem and writes the result to the transport system.</p>
-<div class="cols">
-<section><h2>Try it as a customer</h2><p>Creates a fresh failed delivery in the TMS sandbox and opens the chat.</p>
-<form id="f"><label>Why did the delivery fail?<select name="reason_code"></select></label>
-<label>Preferred language<select name="language"></select></label>
-<label>First name<input name="name" value="Asha Rao" maxlength="40"></label>
-<button class="primary">Start chat</button><div class="err" role="alert"></div></form></section>
-<section><h2>See it as the NDR desk</h2><p>Live conversations, takeover, timeline and metrics. The login is in the README.</p>
-<a class="btn" href="/console">Open ops console</a>
-<ul><li>“kal nahi, parso shaam ko aana”</li><li>“நாளை காலை வாருங்கள்”</li><li>“Flat 302, Shanti Apartments, near SBI ATM, 40002”</li><li>“Give me 20% off”</li><li>“STOP”</li></ul></section>
-</div></main>
-<script type="module">
-import { api, h, LANG, REASON } from '/static/ui.js';
-const f = document.querySelector('#f'), err = document.querySelector('.err');
-f.reason_code.append(...Object.entries(REASON).map(([value, t]) => h('option', { value }, t)));
-f.language.append(...Object.entries(LANG).map(([value, t]) => h('option', { value }, t)));
-f.onsubmit = async (e) => {
-  e.preventDefault(); const b = f.querySelector('button'); b.disabled = true; err.textContent = ''; b.textContent = 'Creating shipment…';
-  try { location.href = (await api('/api/demo/start', Object.fromEntries(new FormData(f)))).chat_url; }
-  catch (x) { err.textContent = x.message; b.disabled = false; b.textContent = 'Start chat'; }
-};
-</script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dellivery NDR Rescue</title>
+  <meta name="description" content="An assistant that saves failed cash-on-delivery parcels: it talks to the customer in English, Hindi, Hinglish or Tamil and books the fix.">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/base.css">
+  <link rel="stylesheet" href="/static/home.css">
+  <script type="module" src="/static/home.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/home"><img src="/static/icon.svg" alt="" width="30" height="30">Dellivery <span>NDR Rescue</span></a>
+    <nav><a href="https://github.com/debnilsaha/dellivery-ndr-rescue">Code and docs</a><a class="button primary" href="/console"><span data-icon="desk"></span>NDR desk</a></nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <h1>The courier came back with the parcel. One chat can still save it.</h1>
+        <p class="lead">When a cash-on-delivery parcel fails, this assistant writes to the customer in their language, agrees on a new slot, a corrected address, online payment or a return, and puts the result into the transport system. Exactly once, even when that system loses an answer.</p>
+        <dl id="figures" class="figures" hidden></dl>
+        <p class="hint" id="figures-note" hidden>From this sandbox right now. Most customers in it are simulated.</p>
+      </div>
+      <figure class="sample" aria-label="Example chat in Tamil">
+        <p class="bubble" lang="ta">எங்கள் கூரியர் வந்தார், ஆனால் உங்களைத் தொடர்பு கொள்ள முடியவில்லை. மீண்டும் எப்போது வரட்டும்?</p>
+        <p class="bubble mine" lang="ta">நாளை மாலை 6 மணிக்கு மேல்</p>
+        <p class="bubble" lang="ta">உறுதி செய்யுங்கள்:<br>📅 டெலிவரி நாளை, மாலை<br>🕒 மாலை 6 மணிக்கு பிறகு<br>இது சரியா?</p>
+        <p class="bubble mine" lang="ta">ஆம்</p>
+        <figcaption><span data-icon="check"></span>Booked in the TMS: tomorrow, evening. Note for the courier: after 6 pm.</figcaption>
+      </figure>
+    </section>
+
+    <form id="try" class="panel">
+      <h2>Be the customer</h2>
+      <p class="hint">This creates a real failed delivery in the TMS sandbox and opens the chat.</p>
+      <fieldset class="slips"><legend>What went wrong at the door?</legend><div id="slips"></div></fieldset>
+      <div class="choices">
+        <fieldset><legend>Language on file</legend><div id="languages" class="segments"></div></fieldset>
+        <label>Name<input name="name" value="Asha Rao" maxlength="40" autocomplete="off"></label>
+        <button class="primary"><span data-icon="message"></span><span class="label">Open the chat</span></button>
+      </div>
+      <p class="err" role="alert"></p>
+    </form>
+
+    <section class="ideas">
+      <h2>Things worth trying</h2>
+      <ul id="ideas"></ul>
+    </section>
+
+    <div class="pair">
+      <section class="panel">
+        <h2>Be the NDR desk</h2>
+        <p>See every conversation live, in English next to the original. Take over, write, call, book a slot, hand back. The insights show what was rescued and check the safety rules against the stored data.</p>
+        <a class="button primary" href="/console"><span data-icon="desk"></span>Open the NDR desk</a>
+      </section>
+      <form id="pin" class="panel">
+        <h2>Do we deliver there?</h2>
+        <p>The same check the assistant makes before it accepts a new address.</p>
+        <div class="row"><input name="pin" inputmode="numeric" pattern="\d{6}" maxlength="6" placeholder="600020" aria-label="Pincode" required><button>Check</button></div>
+        <p id="pin-result" role="status"></p>
+      </form>
+    </div>
+  </main>
+  <footer class="hint">Pilot for the Dellivery NDR brief. All parcels and customers are sandbox data.</footer>
+</body>
+</html>

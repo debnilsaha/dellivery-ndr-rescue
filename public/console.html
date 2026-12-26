@@ -1,16 +1,33 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NDR desk · Dellivery</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/static/base.css"><link rel="stylesheet" href="/static/console.css"></head>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NDR desk · Dellivery</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/base.css">
+  <link rel="stylesheet" href="/static/console.css">
+  <script type="module" src="/static/console.js"></script>
+</head>
 <body>
-<form id="login" hidden><h1>NDR desk</h1><label>User name<input name="user" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="primary">Log in</button><div class="err" role="alert"></div></form>
-<div id="app" hidden>
-<header><b>NDR desk</b><nav><button data-tab="inbox" class="on">Conversations</button><button data-tab="brands">Brand rules</button></nav><span class="grow"></span><span id="backlog"></span><button id="logout">Log out</button></header>
-<div id="tab-inbox">
-<div class="filters" id="filters"></div>
-<div class="kpis" id="kpis"></div>
-<details class="more"><summary>Outcomes and rescue rate by reason</summary><div id="breakdown"></div></details>
-<div class="split"><div id="list" role="list"></div><section id="chat"><div class="empty">Select a conversation.</div></section><aside id="side"></aside></div>
-</div>
-<div id="tab-brands" hidden></div>
-</div><div id="toast" role="status" hidden></div>
-<script type="module" src="/static/console.js"></script></body></html>
+  <form id="login" class="panel" hidden>
+    <img src="/static/icon.svg" alt="" width="40" height="40">
+    <h1>NDR desk</h1>
+    <button type="button" id="demo-login" class="primary" hidden>Open the demo desk</button>
+    <p class="hint" id="or" hidden>or log in</p>
+    <label>User name<input name="user" autocomplete="username" required></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+    <button>Log in</button>
+    <p class="err" role="alert"></p>
+  </form>
+  <div id="app" hidden>
+    <header class="rail">
+      <a href="/home" title="Landing page"><img src="/static/icon.svg" alt="Dellivery" width="34" height="34"></a>
+      <nav id="tabs" aria-label="Sections"></nav>
+      <button id="logout" class="quiet"><span data-icon="logout"></span>Log out</button>
+    </header>
+    <main id="view"></main>
+  </div>
+  <button id="paused" hidden>Paused to save the free server. Click to continue.</button>
+</body>
+</html>

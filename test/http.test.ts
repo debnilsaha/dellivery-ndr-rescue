@@ -3,6 +3,7 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createHmac } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { MockTms } from './mock-tms.ts';
 
@@ -123,4 +124,14 @@ test('the desk: list with counts, insights, export, backlog, brand rules that ex
   const c = await fetch(app.url + '/api/ops/brands/boAt', { method: 'PUT', headers: { cookie, 'content-type': 'application/json' }, body: JSON.stringify({ tone: 'formal', languages: ['en'], allowed_actions: ['voice_call', 'fly'] }) });
   assert.deepEqual(await c.json(), { brand: 'boAt', tone: 'formal', languages: ['en'], allowed_actions: ['voice_call'] });
   assert.equal((await post(`/conversations/${conv}/messages`, { reply: 'hello' })).status, 409, 'take over first');
+});
+
+test('pages come with a strict content security policy and hold no inline code', async () => {
+  const hosted = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')).headers[0].headers as { key: string; value: string }[];
+  for (const path of ['/home', '/console', '/chat/x']) {
+    const res = await fetch(on.url + path), html = await res.text();
+    assert.match(res.headers.get('content-security-policy')!, /default-src 'none'.*script-src 'self'/);
+    for (const { key, value } of hosted) assert.equal(res.headers.get(key), value, 'Vercel serves the pages itself, with the same headers');
+    assert.doesNotMatch(html, /<style|<script(?![^>]*src=)|\son\w+=|style=/, path);
+  }
 });

@@ -14,7 +14,8 @@ const PAGE = 50;
 export function opsApi({ svc, main }: App): express.Router {
   const router = express.Router(), { db } = svc;
 
-  router.get('/login', (_req, res) => void res.json({ demo: config.demoLogin }));
+  /** What the page asks first: is somebody logged in, and does this server have the open demo? */
+  router.get('/login', (req, res) => void res.json({ user: sessionUser(req), demo: config.demoLogin, brand_reset_min: config.brandResetMin }));
   router.post('/login', perMinute(10), (req, res) => {
     const { user, password, demo } = req.body ?? {};
     if (!(demo === true && config.demoLogin)) {
@@ -32,7 +33,6 @@ export function opsApi({ svc, main }: App): express.Router {
     next();
   });
   const by = (res: Response) => String(res.locals.user);
-  router.get('/me', (_req, res) => void res.json({ user: by(res), brand_reset_min: config.brandResetMin }));
 
   // ---------- overview ----------
   /** The console asks this every few seconds and loads the rest only when something has happened. */

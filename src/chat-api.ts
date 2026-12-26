@@ -57,7 +57,7 @@ export function chatApi({ svc, main }: App): express.Router {
   router.get('/stats', async (_req, res) => {
     if (Date.now() - stats.at > 60_000) {
       const m = await metrics(db);
-      stats = { at: Date.now(), body: { contacted: m.contacted, resolved: m.resolved, rescued_pct: m.rescued_pct, cost_per_rescue_inr: m.cost_per_rescue_inr, tms_updates: m.writes_done, lost_responses_recovered: m.lost_responses_recovered } };
+      stats = { at: Date.now(), body: { contacted: m.contacted, resolved: m.resolved, rescued_pct: m.rescued_pct, cost_per_rescue_inr: m.cost_per_rescue_inr, median_resolve_s: m.median_resolve_s, tms_updates: m.writes_done, lost_responses_recovered: m.lost_responses_recovered } };
     }
     res.json(stats.body);
   });
