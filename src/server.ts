@@ -42,10 +42,11 @@ const main = async (): Promise<string> => {
 };
 
 app.get('/healthz', async (_req, res) => {
-  await db.q('SELECT 1');
+  const [poll] = await db.q(`SELECT value FROM settings WHERE key = 'last_poll'`);
   res.json({
     ok: true,
     tms_connected: Boolean(mainTenant),
+    last_poll_s: poll ? Math.round((Date.now() - Number(poll.value)) / 1000) : null,
     eval_hooks: config.evalHooks,
     llm: llmEnabled() ? config.llmModel : 'off (rules only)',
   });

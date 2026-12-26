@@ -726,6 +726,7 @@ export class Service {
     const [last] = await this.db.q(`SELECT value FROM settings WHERE key = 'last_full_sync'`);
     const full = !(Date.now() - Number(last?.value ?? 0) < config.fullSyncEveryMin * 60_000);
     log('info', 'poll_done', { full, ...(await this.poll(tenantId, full)) });
+    await this.setting('last_poll', String(Date.now())); // shown by /healthz: is the scheduler alive?
     if (full) await this.setting('last_full_sync', String(Date.now()));
   }
   async setting(key: string, value: string): Promise<void> {

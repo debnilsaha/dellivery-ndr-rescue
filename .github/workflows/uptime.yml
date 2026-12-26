@@ -1,0 +1,23 @@
+name: uptime
+# Is the live demo still up? Checked until the pilot ends on 31 January. GitHub mails the owner when a run fails.
+on:
+  schedule: [{ cron: '17 */4 * * *' }]
+  workflow_dispatch:
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env: { URL: 'https://dellivery-ndr-rescue-theta.vercel.app' }
+    steps:
+      - name: Server, database, TMS and scheduler
+        run: |
+          for i in $(seq 1 12); do
+            health=$(curl --retry 3 --retry-all-errors -fsS "$URL/healthz") && echo "$health"
+            jq -e '.ok and .tms_connected and .last_poll_s < 900' <<< "$health" && exit 0   # a fresh instance connects first
+            sleep 5
+          done
+          exit 1
+      - name: Pages and test hooks
+        run: |
+          for page in /home /console; do curl --retry 3 --retry-all-errors -fsS -o /dev/null "$URL$page"; done
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$URL/api/eval/conversations" -H 'content-type: application/json' -d '{}')" = 400

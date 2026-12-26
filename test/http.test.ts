@@ -48,6 +48,8 @@ test('serverless mode: only the scheduler can start the jobs, and a tick picks u
   assert.equal((await call(app.url + '/api/jobs/tick', {}, { authorization: `Bearer ${token}` })).status, 202);
   for (let i = 0; i < 80 && !app.output().includes('poll_done'); i++) await new Promise((r) => setTimeout(r, 100));
   assert.match(app.output(), /poll_done.*"full":true/);
+  await new Promise((r) => setTimeout(r, 200));
+  assert.ok((await call(app.url + '/healthz')).body.last_poll_s < 60, 'the health check shows that the scheduler works');
   // The sandbox cannot make parcels (this happened on 26 December): "Try it" then uses one from the feed.
   mock.faults.noSandbox = true;
   const demo = await call(app.url + '/api/demo/start', { reason_code: 'CUSTOMER_NOT_REACHABLE', language: 'ta', name: 'Meena' });
