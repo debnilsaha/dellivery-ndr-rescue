@@ -9,12 +9,12 @@ import type { AgentState, Lang, Ndr } from './types.ts';
 const SHORT = 4; // words. "kal subah", "haan theek hai", "send upi link": the rules know these for certain
 export interface Heard { u: Understanding; llm?: LlmResult & { prompt: string } }
 
-export async function read(raw: string, lang: Lang, ndr: Ndr, state: AgentState, now: number): Promise<Heard> {
+export async function read(raw: string, lang: Lang, ndr: Ndr, state: AgentState, now: number, affordable = async () => true): Promise<Heard> {
   const addressOpen = Boolean(state.awaiting || state.draft.address || (ndr.reason_code === 'ADDRESS_ISSUE' && !state.addressDone));
   const u = understand(raw, lang, ndr.brand, now, state.awaiting, addressOpen);
   const simple = isUnderstood(u, raw) && (raw.trim().split(/\s+/).length <= SHORT || u.address?.bare);
-  if (!llmEnabled() || u.stopSure || simple) return { u };
-  const prompt = addressOpen || u.address || u.addressTopic ? everydayOnly(raw) : maskForLlm(raw, ndr);
+  if (!llmEnabled() || u.stopSure || simple || !(await affordable())) return { u };
+  const prompt = addressOpen || u.address || u.addressTopic ? everydayOnly(raw, ndr.customer.name) : maskForLlm(raw, ndr);
   const llm = { prompt, ...(await readWithLlm(prompt, lastQuestion(state, ndr, now), now)) };
   return { u: llm.reading ? combine(u, llm.reading, raw, now, addressOpen) : u, llm }; // no answer from the LLM: the rules alone
 }

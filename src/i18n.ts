@@ -122,6 +122,46 @@ export function t(key: Key, lang: Lang, vars: Record<string, string | number> = 
   return (M[key] as T)[lang].replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''));
 }
 
+/** Ready answers for the desk, which does not write every language itself. */
+export const DESK_REPLIES: Record<string, T> = {
+  hello: {
+    en: 'Hello, this is the Dellivery support team. We are looking into your parcel now.',
+    hinglish: 'Namaste, yeh Dellivery support team hai. Hum abhi aapka parcel check kar rahe hain.',
+    hi: 'नमस्ते, यह Dellivery सपोर्ट टीम है। हम अभी आपका पार्सल देख रहे हैं।',
+    ta: 'வணக்கம், இது Dellivery ஆதரவுக் குழு. உங்கள் பார்சலை இப்போது பார்த்துக்கொண்டிருக்கிறோம்.',
+  },
+  sorry: {
+    en: 'Sorry for the trouble. We are checking what went wrong and will reply here.',
+    hinglish: 'Takleef ke liye maaf kijiye. Hum check kar rahe hain ki kya galat hua, aur yahin jawab denge.',
+    hi: 'तकलीफ़ के लिए माफ़ कीजिए। हम देख रहे हैं कि क्या गलत हुआ, और यहीं जवाब देंगे।',
+    ta: 'சிரமத்திற்கு மன்னிக்கவும். என்ன தவறு நடந்தது என்று பார்த்து, இங்கேயே பதில் சொல்கிறோம்.',
+  },
+  when: {
+    en: 'When should we deliver? Please tell us a day, and morning, afternoon or evening.',
+    hinglish: 'Delivery kab karein? Din aur time bataiye: subah, dopahar ya shaam.',
+    hi: 'डिलीवरी कब करें? कृपया दिन और समय बताइए: सुबह, दोपहर या शाम।',
+    ta: 'எப்போது டெலிவரி செய்யலாம்? நாளையும் நேரத்தையும் சொல்லுங்கள்: காலை, மதியம் அல்லது மாலை.',
+  },
+  address: {
+    en: 'Please send your full address with house number, landmark and pincode.',
+    hinglish: 'Please apna poora address bhejiye: ghar ka number, landmark aur pincode ke saath.',
+    hi: 'कृपया अपना पूरा पता भेजिए: मकान नंबर, लैंडमार्क और पिनकोड के साथ।',
+    ta: 'வீட்டு எண், லேண்ட்மார்க், பின்கோடுடன் உங்கள் முழு முகவரியை அனுப்புங்கள்.',
+  },
+  brand: {
+    en: 'Exchanges and refunds are decided by {brand}, not by us. Please contact them directly.',
+    hinglish: 'Exchange aur refund ka faisla {brand} karta hai, hum nahi. Please unse seedha contact kijiye.',
+    hi: 'एक्सचेंज और रिफ़ंड का फ़ैसला {brand} करता है, हम नहीं। कृपया उनसे सीधे संपर्क कीजिए।',
+    ta: 'எக்ஸ்சேஞ்ச், ரீஃபண்ட் பற்றி முடிவு செய்வது {brand}, நாங்கள் அல்ல. அவர்களை நேரடியாகத் தொடர்பு கொள்ளுங்கள்.',
+  },
+  bye: {
+    en: 'Thank you. Is there anything else we can help with?',
+    hinglish: 'Dhanyavaad. Kya hum aur kuch madad kar sakte hain?',
+    hi: 'धन्यवाद। क्या हम और कुछ मदद कर सकते हैं?',
+    ta: 'நன்றி. வேறு ஏதாவது உதவி வேண்டுமா?',
+  },
+};
+
 export function windowText(lang: Lang, now = Date.now()): string {
   const open = [0, 1, 2, 3].map((o) => istDate(o, now)).filter((d) => !checkDate(d, undefined, now));
   return t('window', lang, { from: showDate(open[0]!, lang, now), to: showDate(open.at(-1)!, lang, now) });

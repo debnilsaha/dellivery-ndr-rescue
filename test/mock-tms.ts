@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { istDate, weekday } from '../src/dates.ts';
 import type { Ndr, Shipment } from '../src/types.ts';
 
-export interface Faults { error500: number; loseResponse: number; lostAs: '500' | 'drop'; rateLimit: number; down: boolean }
+export interface Faults { error500: number; loseResponse: number; lostAs: '500' | 'drop'; rateLimit: number; down: boolean; noSandbox?: boolean }
 const SERVED = /^(110016|226010|400021|411021|500032|560038|600020|641012|800012)$/;
 
 export class MockTms {
@@ -61,6 +61,7 @@ export class MockTms {
       const page = Number(url.searchParams.get('page') ?? 1), per = Number(url.searchParams.get('per_page') ?? 50);
       return [200, { data: list.slice((page - 1) * per, page * per), page, per_page: per, total: list.length, next_page: page * per < list.length ? page + 1 : null }];
     }
+    if (method === 'POST' && url.pathname === '/v1/sandbox/ndr') return this.faults.noSandbox ? bad(500, 'INTERNAL') : [201, this.addNdr({ awb: `DLVS${String(this.ndrs.length).padStart(10, '0')}`, brand: 'Wakefit', reason_code: body.reason_code, customer: { name: body.customer_name, phone: '9000000000', preferred_language: body.language } })];
     const pin = url.pathname.match(/^\/v1\/pincodes\/(.*)$/)?.[1];
     if (pin) return [200, { pincode: pin, valid: /^\d{6}$/.test(pin), serviceable: SERVED.test(pin) }];
     const m = url.pathname.match(/^\/v1\/shipments\/([^/]+)(?:\/(.+))?$/);

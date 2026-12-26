@@ -2,7 +2,7 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { world } from './helpers.ts';
 import { sharedBudget } from '../src/budget.ts';
-import { metrics } from '../src/metrics.ts';
+import { metrics } from '../src/insights.ts';
 import { Tms, TmsError } from '../src/tms.ts';
 
 let w: Awaited<ReturnType<typeof world>>;

@@ -67,7 +67,8 @@ export async function decide(input: TurnInput): Promise<Turn> {
     if (state.awaiting && state.stage !== 'confirm') state.asked = { ...state.asked, [state.awaiting]: (state.asked?.[state.awaiting] ?? 0) + 1 };
     const text = prompt(state, ndr, lang, now);
     if (state.stage === 'confirm' && !u.question && !u.offtopic) {
-      state.shown = { text, times: state.shown?.text === text ? state.shown.times + 1 : 1 };
+      const same = prompt(state, ndr, 'en', now); // whatever language they switch to
+      state.shown = { text: same, times: state.shown?.text === same ? state.shown.times + 1 : 1 };
       if (state.shown.times > 2) return handoff('Customer does not agree with what we read back');
     }
     return say(...first, text);

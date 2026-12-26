@@ -78,6 +78,6 @@ export type Status = 'active' | 'resolved' | 'needs_ops' | 'human' | 'closed' | 
 export interface BrandConfig {
   brand: string;
   tone: 'friendly' | 'formal';
-  allowed_actions: ('reattempt' | 'address_update' | 'prepaid' | 'rto')[];
+  allowed_actions: ('reattempt' | 'address_update' | 'prepaid' | 'rto' | 'voice_call')[];
   languages: Lang[];
 }

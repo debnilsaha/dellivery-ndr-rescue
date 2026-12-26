@@ -39,13 +39,14 @@ export function maskForLlm(input: string, ndr: Ndr): string {
 }
 
 /** While an address is discussed: only listed everyday words, times and dates pass. All else becomes [X], whatever it is. */
-export function everydayOnly(input: string): string {
+export function everydayOnly(input: string, name = ''): string {
+  const own = name.toLowerCase().split(/\s+/); // "Joy" is an everyday word, but not when it is the customer's name
   const text = maskText(input), word = /[\p{L}\p{M}\p{N}]+(?:['’][\p{L}]+)*/uy, tag = /\[[A-Z]+\]/uy;
   const read = (re: RegExp, at: number) => { re.lastIndex = at; return re.exec(text)?.[0]; };
   let out = '';
   for (let at = 0; at < text.length;) {
     const keep = read(tag, at) ?? WHEN.map((re) => read(re, at)).find(Boolean), w = keep ? undefined : read(word, at);
-    out += keep ?? (w ? everyday(w) ?? '[X]' : text[at]);
+    out += keep ?? (w ? (own.includes(w.toLowerCase()) ? undefined : everyday(w)) ?? '[X]' : text[at]);
     at += (keep ?? w ?? ' ').length;
   }
   return out.replace(/\[X\](?:[\s,./&#-]*\[X\])+/g, '[X]');

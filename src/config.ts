@@ -42,6 +42,9 @@ export const config = {
   reminderAfterMin: num('REMINDER_AFTER_MIN', 60),
   handoffAfterMin: num('HANDOFF_AFTER_MIN', 60),
   demoSeed: num('DEMO_SEED', 0),
+  demoPerDay: num('DEMO_PER_DAY', 0),
+  demoLogin: flag('DEMO_LOGIN'), // the console opens without a password: for a public demo with sandbox data only
+  brandResetMin: num('BRAND_RESET_MIN', 0), // rules changed in the console expire, so that one visitor cannot break the demo for the next
 
   llmProvider,
   llmModel: process.env.LLM_MODEL || { anthropic: 'claude-opus-5-6', openai: 'gpt-6-luna', compatible: '', none: '' }[llmProvider],
@@ -49,6 +52,7 @@ export const config = {
   llmApiKey: process.env.OPENAI_API_KEY || process.env.LLM_API_KEY || '',
   llmTimeoutMs: num('LLM_TIMEOUT_MS', 12_000),
   llmEffort: process.env.LLM_EFFORT || 'low', // how long an OpenAI model may think
+  llmDailyInr: num('LLM_DAILY_INR', 50), // spent within 24 hours: the rules work alone. Protects the key of a public demo
   // USD per million tokens, for the cost metric. Defaults match the default model of each provider.
   llmUsdPerMIn: num('LLM_USD_PER_M_INPUT', llmProvider === 'anthropic' ? 4 : llmProvider === 'openai' ? 0.1 : 0),
   llmUsdPerMOut: num('LLM_USD_PER_M_OUTPUT', llmProvider === 'anthropic' ? 20 : llmProvider === 'openai' ? 0.5 : 0),

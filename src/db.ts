@@ -54,7 +54,10 @@ ALTER TABLE conversations
   ADD COLUMN IF NOT EXISTS seen_at TIMESTAMPTZ,                  -- the chat page was open at this time
   ADD COLUMN IF NOT EXISTS called_at TIMESTAMPTZ,                -- the one automatic voice call
   ADD COLUMN IF NOT EXISTS sim JSONB;                            -- what a simulated customer will say, and when
-ALTER TABLE messages ADD COLUMN IF NOT EXISTS heard JSONB;       -- how a customer message was understood
+ALTER TABLE messages
+  ADD COLUMN IF NOT EXISTS heard JSONB,                          -- how a customer message was understood
+  ADD COLUMN IF NOT EXISTS en TEXT;                              -- our own message in English, for a desk that reads no Tamil
+CREATE INDEX IF NOT EXISTS events_type ON events (type, at);
 ALTER TABLE brands ADD COLUMN IF NOT EXISTS saved_at TIMESTAMPTZ NOT NULL DEFAULT now();
 -- Supabase serves the public schema through a web API of its own. With this on and no policies, it gives nobody a row.
 DO $$ DECLARE t text; BEGIN

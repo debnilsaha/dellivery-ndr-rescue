@@ -67,9 +67,60 @@ test('serverless mode: only the scheduler can start the jobs, and a tick picks u
   assert.equal((await call(app.url + '/api/jobs/tick', {}, { authorization: `Bearer ${token}` })).status, 202);
   for (let i = 0; i < 80 && !app.output().includes('poll_done'); i++) await new Promise((r) => setTimeout(r, 100));
   assert.match(app.output(), /poll_done.*"full":true/);
-  // This mock cannot make parcels, like the real sandbox during an outage: "Try it" then uses one from the feed.
+  // The sandbox cannot make parcels (this happened on 26 December): "Try it" then uses one from the feed.
+  mock.faults.noSandbox = true;
   const demo = await call(app.url + '/api/demo/start', { reason_code: 'CUSTOMER_NOT_REACHABLE', language: 'ta', name: 'Meena' });
   assert.equal(demo.status, 200);
   assert.ok(mock.shipments.has(demo.body.awb));
   assert.match((await call(app.url + demo.body.chat_url.replace('/chat/', '/api/chat/'))).body.messages[0].text, /Meena[^]*[\u0b80-\u0bff]/);
+});
+
+test('a visitor: "Try it", the chat page and the look behind the scenes', async () => {
+  mock.faults.noSandbox = false;
+  const demo = await call(on.url + '/api/demo/start', { reason_code: 'CUSTOMER_NOT_REACHABLE', language: 'hinglish', name: 'Neha<script>', silent: true });
+  assert.match(demo.body.awb, /^DLVS/);
+  const chat = on.url + demo.body.chat_url.replace('/chat/', '/api/chat/');
+  const first = (await call(chat)).body;
+  assert.match(first.messages[0].text, /^Namaste Nehascript/, 'the name is only text');
+  assert.equal(first.suggestions.length, 3);
+  assert.equal(first.next.step, 'reminder'); assert.ok(first.next.in_s <= 20);
+  assert.ok(first.events.some((e: any) => e.type === 'conversation_started'));
+  assert.equal(first.microphone, true);
+  await call(chat + '/messages', { text: first.suggestions.at(-1) });
+  const more = (await call(`${chat}?after=${first.messages.at(-1).id}&events=${first.events.at(-1).id}`)).body;
+  assert.deepEqual(more.messages.map((m: any) => m.author), ['customer', 'agent'], 'only what is new');
+  assert.deepEqual(more.suggestions, ['Haan', 'Nahi']);
+  assert.equal((await call(chat.slice(0, -1))).status, 404);
+  assert.equal((await call(chat + '/call', { action: 'dance' })).status, 400);
+});
+
+test('public figures and the pincode check', async () => {
+  assert.equal(typeof (await call(on.url + '/api/stats')).body.contacted, 'number');
+  assert.deepEqual((await call(on.url + '/api/pincode/600020')).body, { pincode: '600020', valid: true, serviceable: true, city: 'Chennai' });
+  assert.equal((await call(on.url + '/api/pincode/6000')).status, 400);
+});
+
+test('the desk: list with counts, insights, export, backlog, brand rules that expire', async () => {
+  assert.equal((await call(on.url + '/api/ops/login', { demo: true })).status, 401, 'no demo login unless it is switched on');
+  const app = await boot({ DEMO_LOGIN: '1', BRAND_RESET_MIN: '60', EVAL_HOOKS: '1' });
+  const { cookie } = await call(app.url + '/api/ops/login', { demo: true }), get = (path: string) => call(app.url + '/api/ops' + path, undefined, { cookie }), post = (path: string, body: unknown) => call(app.url + '/api/ops' + path, body, { cookie });
+  mock.addNdr({ awb: 'DLVH7', brand: '=Evil Co', customer: { name: 'Meena Iyer', phone: '9876543210', preferred_language: 'ta' } });
+  const conv = (await call(app.url + '/api/eval/conversations', { awb: 'DLVH7', tms_api_key: 'tms_graderkey' })).body.conversation_id;
+  const before = (await get('/pulse')).body.version;
+  await call(`${app.url}/api/eval/conversations/${conv}/messages`, { text: 'ஒரு நபருடன் பேச வேண்டும்' });
+  assert.notEqual((await get('/pulse')).body.version, before);
+  const list = (await get('/conversations?status=needs_ops')).body;
+  assert.deepEqual([list.total, list.counts, list.rows[0].last_author], [1, { needs_ops: 1 }, 'agent']);
+  assert.match(list.rows[0].last_text, /A person will reply/, 'the desk reads English');
+  const one = (await get('/conversations/' + conv)).body;
+  assert.equal(one.shipment.customer.phone, '98••••••10');
+  assert.ok(one.replies.length >= 5 && one.slots.length >= 2 && !JSON.stringify(one).includes('9876543210'));
+  const csv = await (await fetch(app.url + '/api/ops/conversations.csv', { headers: { cookie } })).text();
+  assert.match(csv, /"DLVH7","'=Evil Co"/, 'a cell cannot start a formula');
+  assert.ok(!csv.includes('Meena') && !csv.includes('9876543210'));
+  assert.equal((await get('/insights')).body.audit.length, 6);
+  assert.equal((await get('/backlog')).body.total, 0);
+  const c = await fetch(app.url + '/api/ops/brands/boAt', { method: 'PUT', headers: { cookie, 'content-type': 'application/json' }, body: JSON.stringify({ tone: 'formal', languages: ['en'], allowed_actions: ['voice_call', 'fly'] }) });
+  assert.deepEqual(await c.json(), { brand: 'boAt', tone: 'formal', languages: ['en'], allowed_actions: ['voice_call'] });
+  assert.equal((await post(`/conversations/${conv}/messages`, { reply: 'hello' })).status, 409, 'take over first');
 });
