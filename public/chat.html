@@ -17,14 +17,14 @@
         <h1 id="title">Dellivery</h1>
         <p id="presence">Automated assistant</p>
       </div>
-      <button id="show-trace" class="quiet" hidden aria-controls="trace" aria-expanded="false"><span data-icon="eye"></span>Behind the scenes</button>
+      <button type="button" id="show-trace" class="quiet" hidden aria-controls="trace" aria-expanded="false"><span data-icon="eye"></span>Behind the scenes</button>
     </header>
-    <div id="log" role="log" aria-live="polite"></div>
+    <div class="scroll"><div id="log" role="log" aria-live="polite"></div></div>
     <p id="silence" hidden></p>
-    <div id="suggestions" aria-label="Suggested replies"></div>
+    <section id="suggestions" aria-label="Suggested replies"></section>
     <form id="composer">
       <input name="text" autocomplete="off" placeholder="Type a message" aria-label="Message" maxlength="1000">
-      <button class="primary" aria-label="Send"><span data-icon="send"></span></button>
+      <button type="submit" class="primary" aria-label="Send"><span data-icon="send"></span></button>
     </form>
     <section id="call" role="dialog" aria-label="Voice call" hidden></section>
   </main>

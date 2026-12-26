@@ -4,10 +4,13 @@ import { waitUntil } from '@vercel/functions';
 import type { NextFunction, Request, Response } from 'express';
 import { config } from './config.ts';
 import { log } from './mask.ts';
-import { UserError, type Service } from './service.ts';
+import { type Service, UserError } from './service.ts';
 
 /** What every route needs. main() is the pilot's own TMS account, or an error while it is still connecting. */
-export interface App { svc: Service; main: () => Promise<string> }
+export interface App {
+  svc: Service;
+  main: () => Promise<string>;
+}
 
 export const text = (v: unknown, name: string, max = 2000): string => {
   if (typeof v !== 'string' || !v.trim()) throw new UserError(400, `"${name}" must be a non-empty string`);
@@ -18,13 +21,16 @@ export const optional = (v: unknown) => (typeof v === 'string' && v ? v : undefi
 export const maskPhone = (p: string) => p.replace(/^(\d{2})\d+(\d{2})$/, '$1••••••$2');
 
 /** Work that goes on after the response. A serverless host is asked to stay awake until it is finished. */
-export const later = (name: string, job: () => Promise<unknown>) => waitUntil(job().catch((e) => log('warn', `${name}_failed`, { error: e })));
+export const later = (name: string, job: () => Promise<unknown>) =>
+  waitUntil(job().catch((e) => log('warn', `${name}_failed`, { error: e })));
 
 /** At most `max` requests a minute per address, counted per server instance. */
 export function perMinute(max: number) {
   const hits = new Map<string, number[]>();
   return (req: Request, res: Response, next: NextFunction) => {
-    const now = Date.now(), key = String(req.ip), recent = (hits.get(key) ?? []).filter((t) => t > now - 60_000);
+    const now = Date.now(),
+      key = String(req.ip),
+      recent = (hits.get(key) ?? []).filter((t) => t > now - 60_000);
     if (recent.length >= max) return void res.status(429).json({ error: 'Too many requests. Please wait a minute.' });
     if (hits.size > 5000) hits.clear();
     hits.set(key, [...recent, now]);

@@ -1,6 +1,8 @@
 // One test per fault that simulated customers found (eval/simulate.ts). All of them run on the rules alone, without an LLM.
-import test, { after } from 'node:test';
+
 import assert from 'node:assert/strict';
+import test, { after } from 'node:test';
+
 process.env.LLM_PROVIDER = 'none';
 const { world } = await import('./helpers.ts');
 const w = await world();
@@ -65,7 +67,12 @@ test('"do not send a link" is no opt-out, and cash is respected', async () => {
   assert.deepEqual(c.tms().next_attempt, { date: '2026-12-22', slot: 'evening' });
 });
 test('already received, already paid, wrong number, damaged: a person decides, nothing is written', async () => {
-  for (const [text, reason] of [['I already received this parcel yesterday', /already delivered/], ['i already paid online', /already paid/], ['wrong number, I do not know this person', /Wrong phone number/], ['the box was open and the item is broken', /damaged/]] as const) {
+  for (const [text, reason] of [
+    ['I already received this parcel yesterday', /already delivered/],
+    ['i already paid online', /already paid/],
+    ['wrong number, I do not know this person', /Wrong phone number/],
+    ['the box was open and the item is broken', /damaged/],
+  ] as const) {
     const c = await w.chat({ reason_code: 'COD_NOT_READY' });
     await c.say(text);
     const row = await c.row();
@@ -135,7 +142,10 @@ test('address: nothing is asked in circles', async () => {
 test('address: a read-back that is rejected again and again goes to a person', async () => {
   const c = await w.chat({ reason_code: 'ADDRESS_ISSUE' });
   await c.say('House 47, Tilak Nagar, near Ganesh temple, 400021');
-  for (let i = 0; i < 3 && (await c.row()).status === 'active'; i++) { await c.say('no'); await c.say('House 47, Tilak Nagar, near Ganesh temple, 400021'); }
+  for (let i = 0; i < 3 && (await c.row()).status === 'active'; i++) {
+    await c.say('no');
+    await c.say('House 47, Tilak Nagar, near Ganesh temple, 400021');
+  }
   assert.equal((await c.row()).status, 'needs_ops');
   assert.equal(c.tms().timeline!.length, 0);
 });

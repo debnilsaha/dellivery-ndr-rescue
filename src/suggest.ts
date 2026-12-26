@@ -20,24 +20,41 @@ const BUTTONS = {
 const RELATIVE: Record<Lang, string[]> = { en: ['Today', 'Tomorrow'], hinglish: ['Aaj', 'Kal'], hi: ['आज', 'कल'], ta: ['இன்று', 'நாளை'] };
 const WEEKDAY: Record<Lang, string> = { en: 'en-IN', hinglish: 'en-IN', hi: 'hi-IN', ta: 'ta-IN' };
 const dayName = (date: string, lang: Lang, now: number) =>
-  RELATIVE[lang][dayOffset(date, now)] ?? new Intl.DateTimeFormat(WEEKDAY[lang], { weekday: 'long', timeZone: 'UTC' }).format(new Date(date));
+  RELATIVE[lang][dayOffset(date, now)] ??
+  new Intl.DateTimeFormat(WEEKDAY[lang], { weekday: 'long', timeZone: 'UTC' }).format(new Date(date));
 const capital = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
 /** Up to three answers to the open question. Every one is something the rules understand (tested), so a tap needs no LLM. */
 export function quickReplies(state: AgentState, ndr: Ndr, brand: BrandConfig, lang: Lang, now: number): string[] {
   const button = (...keys: (keyof typeof BUTTONS)[]) => keys.map((k) => BUTTONS[k][lang]);
   const can = (a: BrandConfig['allowed_actions'][number]) => brand.allowed_actions.includes(a);
-  const days = [0, 1, 2, 3].map((o) => istDate(o, now)), slots: Slot[] = ['morning', 'afternoon', 'evening'];
+  const days = [0, 1, 2, 3].map((o) => istDate(o, now)),
+    slots: Slot[] = ['morning', 'afternoon', 'evening'];
   const d = state.draft;
   if (state.handed) return [];
   if (state.stage === 'confirm') return button('yes', 'no');
   if (state.stage === 'done') return state.booked ? button('when') : [];
-  if (state.stage === 'want' || (state.stage === 'open' && ndr.reason_code === 'CUSTOMER_REFUSED')) return can('rto') ? button('want', 'back') : button('want');
-  if (state.awaiting) return { address: button('same_address'), house: [], landmark: button('no_landmark'), pincode: state.pincodeRejects ? [] : button('same_pin') }[state.awaiting];
+  if (state.stage === 'want' || (state.stage === 'open' && ndr.reason_code === 'CUSTOMER_REFUSED'))
+    return can('rto') ? button('want', 'back') : button('want');
+  if (state.awaiting)
+    return {
+      address: button('same_address'),
+      house: [],
+      landmark: button('no_landmark'),
+      pincode: state.pincodeRejects ? [] : button('same_pin'),
+    }[state.awaiting];
   if (!can('reattempt')) return button('person');
   if (d.date) return slots.filter((s) => !checkDate(d.date!, s, now)).map((s) => capital(SLOT_NAME[s][lang]));
-  if (d.slot) return days.filter((x) => !checkDate(x, d.slot, now)).slice(0, 3).map((x) => dayName(x, lang, now));
-  const free = days.flatMap((x, i) => (i ? ['morning', 'evening'] as Slot[] : ['evening'] as Slot[]).filter((s) => !checkDate(x, s, now)).map((s) => `${dayName(x, lang, now)} ${SLOT_NAME[s][lang]}`));
+  if (d.slot)
+    return days
+      .filter((x) => !checkDate(x, d.slot, now))
+      .slice(0, 3)
+      .map((x) => dayName(x, lang, now));
+  const free = days.flatMap((x, i) =>
+    (i ? (['morning', 'evening'] as Slot[]) : (['evening'] as Slot[]))
+      .filter((s) => !checkDate(x, s, now))
+      .map((s) => `${dayName(x, lang, now)} ${SLOT_NAME[s][lang]}`),
+  );
   const online = state.stage === 'open' && ndr.reason_code === 'COD_NOT_READY' && can('prepaid') ? button('online') : [];
   return [...online, ...free].slice(0, 3);
 }
@@ -46,16 +63,49 @@ export function quickReplies(state: AgentState, ndr: Ndr, brand: BrandConfig, la
 export function describe(u: Understanding, now: number): string[] {
   const a = u.address;
   const labels: [unknown, unknown][] = [
-    [u.stop, 'no more messages'], [u.unsupportedLang, 'another language'], [u.human, 'wants a person'], [u.wrongNumber, 'wrong number'],
-    [u.rto === 'not_ordered', 'never ordered it'], [u.rto === 'refused', 'send it back'], [u.familyOrdered, 'a relative ordered it'],
-    [u.delivered, 'already received'], [u.damaged, 'damaged or wrong item'], [u.paid, 'already paid'], [u.prepaid, 'pay online'], [u.noPrepaid, 'pay cash'],
-    [u.yes, 'yes'], [u.no, 'no'],
-    [u.date, u.date && showDate(u.date, 'en', now)], [u.dateRejected, 'not that day'], [u.anyDay, 'any day'], [u.slot, u.slot], [u.anySlot, 'any time'], [u.hours, u.hours && hoursText(u.hours, 'en')],
-    [a?.line1, 'address'], [a?.landmark, 'landmark'], [a?.pincode, `pincode ${a?.pincode}`], [a?.badPincode, `wrong pincode ${a?.badPincode}`],
-    [u.addressOk, 'address on file is right'], [u.addressTopic && !a, 'address is wrong'], [u.noLandmark, 'no landmark'],
-    [u.note, u.note], [u.noAttempt, 'nobody came'], [u.promise, 'wants a discount or refund'], [u.complaint, 'complaint'], [u.abuse, 'insult'],
-    [u.question, { who: 'who are you?', status: 'where is it?', item: 'what is it?', amount: 'how much?', other: 'another question' }[u.question ?? 'other']],
-    [u.wantsDelivery && !u.date && !u.slot, 'wants the parcel'], [u.later && !u.date, 'later'], [u.offtopic, 'off topic'], [u.greeting, 'greeting'], [u.thanks, 'thanks'],
+    [u.stop, 'no more messages'],
+    [u.unsupportedLang, 'another language'],
+    [u.human, 'wants a person'],
+    [u.wrongNumber, 'wrong number'],
+    [u.rto === 'not_ordered', 'never ordered it'],
+    [u.rto === 'refused', 'send it back'],
+    [u.familyOrdered, 'a relative ordered it'],
+    [u.delivered, 'already received'],
+    [u.damaged, 'damaged or wrong item'],
+    [u.paid, 'already paid'],
+    [u.prepaid, 'pay online'],
+    [u.noPrepaid, 'pay cash'],
+    [u.yes, 'yes'],
+    [u.no, 'no'],
+    [u.date, u.date && showDate(u.date, 'en', now)],
+    [u.dateRejected, 'not that day'],
+    [u.anyDay, 'any day'],
+    [u.slot, u.slot],
+    [u.anySlot, 'any time'],
+    [u.hours, u.hours && hoursText(u.hours, 'en')],
+    [a?.line1, 'address'],
+    [a?.landmark, 'landmark'],
+    [a?.pincode, `pincode ${a?.pincode}`],
+    [a?.badPincode, `wrong pincode ${a?.badPincode}`],
+    [u.addressOk, 'address on file is right'],
+    [u.addressTopic && !a, 'address is wrong'],
+    [u.noLandmark, 'no landmark'],
+    [u.note, u.note],
+    [u.noAttempt, 'nobody came'],
+    [u.promise, 'wants a discount or refund'],
+    [u.complaint, 'complaint'],
+    [u.abuse, 'insult'],
+    [
+      u.question,
+      { who: 'who are you?', status: 'where is it?', item: 'what is it?', amount: 'how much?', other: 'another question' }[
+        u.question ?? 'other'
+      ],
+    ],
+    [u.wantsDelivery && !u.date && !u.slot, 'wants the parcel'],
+    [u.later && !u.date, 'later'],
+    [u.offtopic, 'off topic'],
+    [u.greeting, 'greeting'],
+    [u.thanks, 'thanks'],
   ];
   const on = labels.filter(([is]) => is).map(([, label]) => String(label));
   return on.length ? [...new Set(on)] : ['not understood'];

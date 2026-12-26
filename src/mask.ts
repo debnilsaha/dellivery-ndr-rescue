@@ -29,7 +29,8 @@ export function maskForLlm(input: string, ndr: Ndr): string {
     ...`${ndr.address.line1} ${ndr.address.landmark ?? ''}`.split(/[\s,]+/).map((w) => [w, '[ADDR]'] as const),
     [ndr.awb, '[AWB]'] as const,
   ];
-  for (const [word, tag] of own) if (word.length > 2) s = s.replace(new RegExp(`(?<![\\p{L}\\p{M}\\d])${esc(word)}(?![\\p{L}\\p{M}\\d])`, 'giu'), tag);
+  for (const [word, tag] of own)
+    if (word.length > 2) s = s.replace(new RegExp(`(?<![\\p{L}\\p{M}\\d])${esc(word)}(?![\\p{L}\\p{M}\\d])`, 'giu'), tag);
   return s
     .replace(/\b(my name is|i am called|this is|mera naam|naam)\s+[\p{L}\p{M}]+(\s[A-Z]\w+)?/giu, '$1 [NAME]')
     .replace(/(मेरा नाम|என் பெயர்)\s+[\p{L}\p{M}]+/gu, '$1 [NAME]')
@@ -41,12 +42,18 @@ export function maskForLlm(input: string, ndr: Ndr): string {
 /** While an address is discussed: only listed everyday words, times and dates pass. All else becomes [X], whatever it is. */
 export function everydayOnly(input: string, name = ''): string {
   const own = name.toLowerCase().split(/\s+/); // "Joy" is an everyday word, but not when it is the customer's name
-  const text = maskText(input), word = /[\p{L}\p{M}\p{N}]+(?:['’][\p{L}]+)*/uy, tag = /\[[A-Z]+\]/uy;
-  const read = (re: RegExp, at: number) => { re.lastIndex = at; return re.exec(text)?.[0]; };
+  const text = maskText(input),
+    word = /[\p{L}\p{M}\p{N}]+(?:['’][\p{L}]+)*/uy,
+    tag = /\[[A-Z]+\]/uy;
+  const read = (re: RegExp, at: number) => {
+    re.lastIndex = at;
+    return re.exec(text)?.[0];
+  };
   let out = '';
-  for (let at = 0; at < text.length;) {
-    const keep = read(tag, at) ?? WHEN.map((re) => read(re, at)).find(Boolean), w = keep ? undefined : read(word, at);
-    out += keep ?? (w ? (own.includes(w.toLowerCase()) ? undefined : everyday(w)) ?? '[X]' : text[at]);
+  for (let at = 0; at < text.length; ) {
+    const keep = read(tag, at) ?? WHEN.map((re) => read(re, at)).find(Boolean),
+      w = keep ? undefined : read(word, at);
+    out += keep ?? (w ? ((own.includes(w.toLowerCase()) ? undefined : everyday(w)) ?? '[X]') : text[at]);
     at += (keep ?? w ?? ' ').length;
   }
   return out.replace(/\[X\](?:[\s,./&#-]*\[X\])+/g, '[X]');
@@ -54,6 +61,13 @@ export function everydayOnly(input: string, name = ''): string {
 
 export function log(level: 'info' | 'warn' | 'error', msg: string, fields: Record<string, unknown> = {}): void {
   if (process.env.LOG_LEVEL === 'silent') return;
-  const safe = Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, typeof v === 'number' || typeof v === 'boolean' || v == null ? v : maskText(v instanceof Error ? v.message : typeof v === 'string' ? v : JSON.stringify(v))]));
+  const safe = Object.fromEntries(
+    Object.entries(fields).map(([k, v]) => [
+      k,
+      typeof v === 'number' || typeof v === 'boolean' || v == null
+        ? v
+        : maskText(v instanceof Error ? v.message : typeof v === 'string' ? v : JSON.stringify(v)),
+    ]),
+  );
   console.log(JSON.stringify({ t: new Date().toISOString(), level, msg, ...safe }));
 }

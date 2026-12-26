@@ -1,30 +1,9 @@
-// Boots the real server process against the mock TMS and talks to it over HTTP, as the graders and the console do.
-import test, { after } from 'node:test';
+// Talks to the real server process over HTTP, as the graders and the console do.
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { createServer } from 'node:net';
-import { MockTms } from './mock-tms.ts';
-
-const freePort = () => new Promise<number>((r) => { const s = createServer().listen(0, () => { const p = (s.address() as { port: number }).port; s.close(() => r(p)); }); });
-const mock = await new MockTms().start();
-const children: ReturnType<typeof spawn>[] = [];
-after(() => { children.forEach((c) => c.kill('SIGKILL')); mock.stop(); });
-async function boot(env: Record<string, string>): Promise<{ url: string; output: () => string }> {
-  const port = await freePort();
-  const child = spawn(process.execPath, ['src/server.ts'], { env: { ...process.env, PORT: String(port), DATABASE_URL: '', DATA_DIR: 'memory://', TMS_BASE_URL: mock.url, TMS_API_KEY: 'tms_secretkey', BACKGROUND_JOBS: '0', EXTERNAL_JOBS: '0', OPS_PASSWORD: 'pw', APP_SECRET: 's', ANTHROPIC_API_KEY: '', OPENAI_API_KEY: '', LLM_BASE_URL: '', LLM_PROVIDER: '', LOG_LEVEL: 'info', ...env } });
-  children.push(child);
-  let out = '';
-  child.stdout!.on('data', (d) => (out += d)); child.stderr!.on('data', (d) => (out += d));
-  const url = `http://127.0.0.1:${port}`;
-  for (let i = 0; i < 450; i++) { try { if ((await fetch(url + '/healthz')).ok) return { url, output: () => out }; } catch { /* not up yet */ } await new Promise((r) => setTimeout(r, 100)); }
-  throw new Error('server did not start: ' + out);
-}
-const call = async (url: string, body?: unknown, headers: Record<string, string> = {}) => {
-  const res = await fetch(url, { method: body === undefined ? 'GET' : 'POST', headers: { 'content-type': 'application/json', ...headers }, body: body === undefined ? undefined : JSON.stringify(body) });
-  return { status: res.status, body: (await res.json()) as any, cookie: res.headers.get('set-cookie')?.split(';')[0] ?? '' };
-};
+import test from 'node:test';
+import { boot, call, mock } from './server.ts';
 
 const [on, off] = await Promise.all([boot({ EVAL_HOOKS: '1' }), boot({ EVAL_HOOKS: '0' })]);
 
@@ -41,7 +20,8 @@ test('eval hooks have exactly the agreed shape', async () => {
   assert.equal(mock.shipments.get('DLVH1')!.opted_out, true, 'the write is finished when the response arrives');
   assert.deepEqual((await send('hello')).body, { messages: [] });
   assert.equal((await call(on.url + '/api/eval/conversations', { awb: 'NOPE', tms_api_key: 'tms_graderkey' })).status, 404);
-  for (const leak of ['tms_graderkey', 'tms_secretkey', '9167021521', 'Kavya']) assert.ok(!on.output().includes(leak), `${leak} is in the logs`);
+  for (const leak of ['tms_graderkey', 'tms_secretkey', '9167021521', 'Kavya'])
+    assert.ok(!on.output().includes(leak), `${leak} is in the logs`);
 });
 test('eval hooks are off unless the flag is set', async () => {
   assert.equal((await call(off.url + '/api/eval/conversations', { awb: 'DLVH1', tms_api_key: 'k' })).status, 404);
@@ -73,23 +53,36 @@ test('serverless mode: only the scheduler can start the jobs, and a tick picks u
   const demo = await call(app.url + '/api/demo/start', { reason_code: 'CUSTOMER_NOT_REACHABLE', language: 'ta', name: 'Meena' });
   assert.equal(demo.status, 200);
   assert.ok(mock.shipments.has(demo.body.awb));
-  assert.match((await call(app.url + demo.body.chat_url.replace('/chat/', '/api/chat/'))).body.messages[0].text, /Meena[^]*[\u0b80-\u0bff]/);
+  assert.match(
+    (await call(app.url + demo.body.chat_url.replace('/chat/', '/api/chat/'))).body.messages[0].text,
+    /Meena[\s\S]*[\u0b80-\u0bff]/,
+  );
 });
 
 test('a visitor: "Try it", the chat page and the look behind the scenes', async () => {
   mock.faults.noSandbox = false;
-  const demo = await call(on.url + '/api/demo/start', { reason_code: 'CUSTOMER_NOT_REACHABLE', language: 'hinglish', name: 'Neha<script>', silent: true });
+  const demo = await call(on.url + '/api/demo/start', {
+    reason_code: 'CUSTOMER_NOT_REACHABLE',
+    language: 'hinglish',
+    name: 'Neha<script>',
+    silent: true,
+  });
   assert.match(demo.body.awb, /^DLVS/);
   const chat = on.url + demo.body.chat_url.replace('/chat/', '/api/chat/');
   const first = (await call(chat)).body;
   assert.match(first.messages[0].text, /^Namaste Nehascript/, 'the name is only text');
   assert.equal(first.suggestions.length, 3);
-  assert.equal(first.next.step, 'reminder'); assert.ok(first.next.in_s <= 20);
+  assert.equal(first.next.step, 'reminder');
+  assert.ok(first.next.in_s <= 20);
   assert.ok(first.events.some((e: any) => e.type === 'conversation_started'));
   assert.equal(first.microphone, true);
   await call(chat + '/messages', { text: first.suggestions.at(-1) });
   const more = (await call(`${chat}?after=${first.messages.at(-1).id}&events=${first.events.at(-1).id}`)).body;
-  assert.deepEqual(more.messages.map((m: any) => m.author), ['customer', 'agent'], 'only what is new');
+  assert.deepEqual(
+    more.messages.map((m: any) => m.author),
+    ['customer', 'agent'],
+    'only what is new',
+  );
   assert.deepEqual(more.suggestions, ['Haan', 'Nahi']);
   assert.equal((await call(chat.slice(0, -1))).status, 404);
   assert.equal((await call(chat + '/call', { action: 'dance' })).status, 400);
@@ -97,14 +90,21 @@ test('a visitor: "Try it", the chat page and the look behind the scenes', async 
 
 test('public figures and the pincode check', async () => {
   assert.equal(typeof (await call(on.url + '/api/stats')).body.contacted, 'number');
-  assert.deepEqual((await call(on.url + '/api/pincode/600020')).body, { pincode: '600020', valid: true, serviceable: true, city: 'Chennai' });
+  assert.deepEqual((await call(on.url + '/api/pincode/600020')).body, {
+    pincode: '600020',
+    valid: true,
+    serviceable: true,
+    city: 'Chennai',
+  });
   assert.equal((await call(on.url + '/api/pincode/6000')).status, 400);
 });
 
 test('the desk: list with counts, insights, export, backlog, brand rules that expire', async () => {
   assert.equal((await call(on.url + '/api/ops/login', { demo: true })).status, 401, 'no demo login unless it is switched on');
   const app = await boot({ DEMO_LOGIN: '1', BRAND_RESET_MIN: '60', EVAL_HOOKS: '1' });
-  const { cookie } = await call(app.url + '/api/ops/login', { demo: true }), get = (path: string) => call(app.url + '/api/ops' + path, undefined, { cookie }), post = (path: string, body: unknown) => call(app.url + '/api/ops' + path, body, { cookie });
+  const { cookie } = await call(app.url + '/api/ops/login', { demo: true }),
+    get = (path: string) => call(app.url + '/api/ops' + path, undefined, { cookie }),
+    post = (path: string, body: unknown) => call(app.url + '/api/ops' + path, body, { cookie });
   mock.addNdr({ awb: 'DLVH7', brand: '=Evil Co', customer: { name: 'Meena Iyer', phone: '9876543210', preferred_language: 'ta' } });
   const conv = (await call(app.url + '/api/eval/conversations', { awb: 'DLVH7', tms_api_key: 'tms_graderkey' })).body.conversation_id;
   const before = (await get('/pulse')).body.version;
@@ -121,15 +121,23 @@ test('the desk: list with counts, insights, export, backlog, brand rules that ex
   assert.ok(!csv.includes('Meena') && !csv.includes('9876543210'));
   assert.equal((await get('/insights')).body.audit.length, 6);
   assert.equal((await get('/backlog')).body.total, 0);
-  const c = await fetch(app.url + '/api/ops/brands/boAt', { method: 'PUT', headers: { cookie, 'content-type': 'application/json' }, body: JSON.stringify({ tone: 'formal', languages: ['en'], allowed_actions: ['voice_call', 'fly'] }) });
+  const c = await fetch(app.url + '/api/ops/brands/boAt', {
+    method: 'PUT',
+    headers: { cookie, 'content-type': 'application/json' },
+    body: JSON.stringify({ tone: 'formal', languages: ['en'], allowed_actions: ['voice_call', 'fly'] }),
+  });
   assert.deepEqual(await c.json(), { brand: 'boAt', tone: 'formal', languages: ['en'], allowed_actions: ['voice_call'] });
   assert.equal((await post(`/conversations/${conv}/messages`, { reply: 'hello' })).status, 409, 'take over first');
 });
 
 test('pages come with a strict content security policy and hold no inline code', async () => {
-  const hosted = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')).headers[0].headers as { key: string; value: string }[];
+  const hosted = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')).headers[0].headers as {
+    key: string;
+    value: string;
+  }[];
   for (const path of ['/home', '/console', '/chat/x']) {
-    const res = await fetch(on.url + path), html = await res.text();
+    const res = await fetch(on.url + path),
+      html = await res.text();
     assert.match(res.headers.get('content-security-policy')!, /default-src 'none'.*script-src 'self'/);
     for (const { key, value } of hosted) assert.equal(res.headers.get(key), value, 'Vercel serves the pages itself, with the same headers');
     assert.doesNotMatch(html, /<style|<script(?![^>]*src=)|\son\w+=|style=/, path);

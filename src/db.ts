@@ -70,7 +70,12 @@ export async function openDb(target = config.databaseUrl || config.dataDir): Pro
   let db: Db, create: () => Promise<unknown>;
   if (/^postgres(ql)?:/.test(target)) {
     const { default: pg } = await import('pg');
-    const pool = new pg.Pool({ connectionString: target, max: 5, idleTimeoutMillis: 5000, ...(config.databaseCa && { ssl: { ca: config.databaseCa } }) });
+    const pool = new pg.Pool({
+      connectionString: target,
+      max: 5,
+      idleTimeoutMillis: 5000,
+      ...(config.databaseCa && { ssl: { ca: config.databaseCa } }),
+    });
     attachDatabasePool(pool); // on Vercel: closes idle connections before the process is paused
     pool.on('error', () => {}); // idle connection dropped by the server; the pool reconnects
     db = { q: async (sql, params) => (await pool.query(sql, params as any[])).rows as any, close: () => pool.end() };

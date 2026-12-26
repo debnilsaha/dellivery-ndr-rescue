@@ -1,11 +1,9 @@
+import './env.ts';
 import { after } from 'node:test';
-process.env.LOG_LEVEL = 'silent';
-process.env.TMS_RATE_PER_MIN = '0';
-const { openDb } = await import('../src/db.ts');
-const { Service } = await import('../src/service.ts');
-const { MockTms } = await import('./mock-tms.ts');
-import type { Db } from '../src/db.ts';
+import { type Db, openDb } from '../src/db.ts';
+import { Service } from '../src/service.ts';
 import type { Ndr } from '../src/types.ts';
+import { MockTms } from './mock-tms.ts';
 
 export const MONDAY = Date.parse('2026-12-21T05:00:00Z'); // Mon 10:30 IST: +1, +2, +3 are all bookable
 /** Starting a database takes a second, so the tests of one file share one. It is emptied after each test. */
@@ -39,20 +37,33 @@ export async function world(now = MONDAY) {
   const tenant = await svc.tenant('eval', 'tms_test');
   let n = 0;
   return {
-    db, mock, svc, clock, tenant,
+    db,
+    mock,
+    svc,
+    clock,
+    tenant,
     async chat(over: Partial<Ndr> = {}) {
       const awb = over.awb ?? `DLV${++n}`;
       mock.addNdr({ ...over, awb });
       const c = await svc.startByAwb(tenant, awb, 'eval');
       const all: string[] = c.messages.map((m) => m.text);
       return {
-        id: c.id, awb, opening: all[0] ?? '',
-        say: async (text: string) => { const r = (await svc.receive(c.id, text)).map((m) => m.text).join('\n'); all.push(r); return r; },
+        id: c.id,
+        awb,
+        opening: all[0] ?? '',
+        say: async (text: string) => {
+          const r = (await svc.receive(c.id, text)).map((m) => m.text).join('\n');
+          all.push(r);
+          return r;
+        },
         tms: () => mock.shipments.get(awb)!,
         count: (event: string) => mock.events(awb, event).length,
         row: async () => svc.conv(c.id),
       };
     },
-    close: async () => { mock.stop(); await empty(db); },
+    close: async () => {
+      mock.stop();
+      await empty(db);
+    },
   };
 }

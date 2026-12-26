@@ -8,7 +8,20 @@ export const weekday = (date: string) => new Date(date + 'T00:00:00Z').getUTCDay
 export const dayOffset = (date: string, now = Date.now()) => Math.round((Date.parse(date) - Date.parse(istDate(0, now))) / DAY);
 
 /** Short and long month names in the scripts we read and write ("24 dec", "24 दिस॰", "டிச. 24"). */
-export const MONTHS = ['jan(?:uary)?|जन(?:वरी)?|ஜன(?:வரி)?', 'feb(?:ruary)?|फ[़]?र(?:वरी)?|பிப்(?:ரவரி)?', 'mar(?:ch)?|मार्च|மார்(?:ச்)?', 'apr(?:il)?|अप्रैल|ஏப்(?:ரல்)?', 'may|मई|மே', 'june?|जून|ஜூன்', 'july?|जुलाई|ஜூலை', 'aug(?:ust)?|अगस्त|ஆக(?:ஸ்ட்)?', 'sept?(?:ember)?|सितंबर|செப்(?:டம்பர்)?', 'oct(?:ober)?|अक्टूबर|அக்(?:டோபர்)?', 'nov(?:ember)?|नवंबर|நவ(?:ம்பர்)?', 'dec(?:ember)?|दिस(?:ंबर|म्बर)?|டிச(?:ம்பர்)?'];
+export const MONTHS = [
+  'jan(?:uary)?|जन(?:वरी)?|ஜன(?:வரி)?',
+  'feb(?:ruary)?|फ[़]?र(?:वरी)?|பிப்(?:ரவரி)?',
+  'mar(?:ch)?|मार्च|மார்(?:ச்)?',
+  'apr(?:il)?|अप्रैल|ஏப்(?:ரல்)?',
+  'may|मई|மே',
+  'june?|जून|ஜூன்',
+  'july?|जुलाई|ஜூலை',
+  'aug(?:ust)?|अगस्त|ஆக(?:ஸ்ட்)?',
+  'sept?(?:ember)?|सितंबर|செப்(?:டம்பர்)?',
+  'oct(?:ober)?|अक्टूबर|அக்(?:டோபர்)?',
+  'nov(?:ember)?|नवंबर|நவ(?:ம்பர்)?',
+  'dec(?:ember)?|दिस(?:ंबर|म्बर)?|டிச(?:ம்பர்)?',
+];
 
 /** Days until the weekday they named. Today's own weekday means next week, unless they also say "today". */
 export function daysUntil(dow: number, text: string, now = Date.now()): number {
@@ -47,7 +60,9 @@ const relative: Record<Lang, string[]> = {
   ta: ['இன்று', 'நாளை', 'நாளை மறுநாள்'],
 };
 export function showDate(date: string, lang: Lang, now = Date.now()): string {
-  const abs = new Intl.DateTimeFormat(locale[lang], { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(date + 'T00:00:00Z'));
+  const abs = new Intl.DateTimeFormat(locale[lang], { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
+    new Date(date + 'T00:00:00Z'),
+  );
   const rel = relative[lang][dayOffset(date, now)];
   return rel ? `${rel} (${abs})` : abs;
 }

@@ -3,6 +3,7 @@
 import { config } from '../src/config.ts';
 import { openDb } from '../src/db.ts';
 import { jobsToken } from '../src/secrets.ts';
+
 const url = process.argv[2]?.replace(/\/$/, '');
 if (!url || !config.databaseUrl || !config.appSecretIsSet) throw new Error('needs a URL, DATABASE_URL and APP_SECRET');
 
@@ -13,6 +14,10 @@ const headers = JSON.stringify({ authorization: `Bearer ${jobsToken()}`, 'conten
 const lit = (s: string) => `'${s.replace(/'/g, "''")}'`;
 const call = `SELECT net.http_post(url := ${lit(url + '/api/jobs/tick')}, headers := ${lit(headers)}::jsonb, body := '{}'::jsonb, timeout_milliseconds := 20000)`;
 await db.q('SELECT cron.schedule($1, $2, $3)', ['ndr-tick', '*/2 * * * *', call]);
-await db.q('SELECT cron.schedule($1, $2, $3)', ['ndr-cron-log-cleanup', '0 3 * * *', `DELETE FROM cron.job_run_details WHERE end_time < now() - interval '2 days'`]);
+await db.q('SELECT cron.schedule($1, $2, $3)', [
+  'ndr-cron-log-cleanup',
+  '0 3 * * *',
+  `DELETE FROM cron.job_run_details WHERE end_time < now() - interval '2 days'`,
+]);
 console.log(await db.q('SELECT jobname, schedule, active FROM cron.job'));
 await db.close();

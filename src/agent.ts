@@ -33,7 +33,11 @@ export function opening(ndr: Ndr, brand: BrandConfig, lang: Lang, now: number): 
   const reason = OPENINGS.find((r) => r === ndr.reason_code) ?? 'CUSTOMER_NOT_REACHABLE';
   const v = { ...vars(ndr), window: windowText(lang, now) };
   const hint = ndr.customer.preferred_language ? '' : t('any_language', lang);
-  return [t(brand.tone === 'friendly' ? 'hello_friendly' : 'hello', lang, v), t(`open_${reason}`, lang, v), [hint, t('stop_hint', lang)].filter(Boolean).join(' ')].join('\n');
+  return [
+    t(brand.tone === 'friendly' ? 'hello_friendly' : 'hello', lang, v),
+    t(`open_${reason}`, lang, v),
+    [hint, t('stop_hint', lang)].filter(Boolean).join(' '),
+  ].join('\n');
 }
 
 /** The question that moves this conversation forward from where it is. */
@@ -41,7 +45,8 @@ export function prompt(state: AgentState, ndr: Ndr, lang: Lang, now: number): st
   const d = state.draft;
   if (state.stage === 'confirm') return confirmText(d, ndr, lang, now);
   if (state.stage === 'done') return t('all_set', lang);
-  if (state.awaiting === 'pincode') return state.pincodeRejects ? t('ask_other_pincode', lang) : t('ask_pincode', lang, { pin: ndr.address.pincode });
+  if (state.awaiting === 'pincode')
+    return state.pincodeRejects ? t('ask_other_pincode', lang) : t('ask_pincode', lang, { pin: ndr.address.pincode });
   if (state.awaiting) return t(`ask_${state.awaiting}`, lang);
   if (state.stage === 'want') return t('want_or_return', lang);
   if (d.date && !d.slot) return t('ask_slot', lang, { date: showDate(d.date, lang, now) });
@@ -57,14 +62,21 @@ export async function decide(input: TurnInput): Promise<Turn> {
   const v = vars(ndr);
   const pre: string[] = []; // sentences that go in front of the next question
   const allowed = (a: BrandConfig['allowed_actions'][number]) => brand.allowed_actions.includes(a);
-  const say = (...text: string[]): Turn => ({ state, replies: [[...pre, ...text].filter(Boolean).join('\n')], act: 'none', attention: state.flag, events });
+  const say = (...text: string[]): Turn => ({
+    state,
+    replies: [[...pre, ...text].filter(Boolean).join('\n')],
+    act: 'none',
+    attention: state.flag,
+    events,
+  });
   const commit = (): Turn => ({ state, replies: [], act: 'commit', attention: state.flag, events });
   const handoff = (reason: string, first = '', last = t('handoff', lang)): Turn => {
     state.handed = true;
     return { state, replies: [[...pre, first, last].filter(Boolean).join('\n')], act: 'handoff', attention: reason, events };
   };
   const ask = (...first: string[]): Turn => {
-    if (state.awaiting && state.stage !== 'confirm') state.asked = { ...state.asked, [state.awaiting]: (state.asked?.[state.awaiting] ?? 0) + 1 };
+    if (state.awaiting && state.stage !== 'confirm')
+      state.asked = { ...state.asked, [state.awaiting]: (state.asked?.[state.awaiting] ?? 0) + 1 };
     const text = prompt(state, ndr, lang, now);
     if (state.stage === 'confirm' && !u.question && !u.offtopic) {
       const same = prompt(state, ndr, 'en', now); // whatever language they switch to
@@ -73,8 +85,18 @@ export async function decide(input: TurnInput): Promise<Turn> {
     }
     return say(...first, text);
   };
-  const booked = () => t('already_booked', lang, { date: showDate(state.booked!.date, lang, now), slot: SLOT_NAME[state.booked!.slot][lang] });
-  const answer = () => !u.question ? '' : u.question === 'other' ? t('cannot_answer', lang) : u.question !== 'status' ? t(u.question, lang, v) : state.booked ? booked() : t('status_failed', lang);
+  const booked = () =>
+    t('already_booked', lang, { date: showDate(state.booked!.date, lang, now), slot: SLOT_NAME[state.booked!.slot][lang] });
+  const answer = () =>
+    !u.question
+      ? ''
+      : u.question === 'other'
+        ? t('cannot_answer', lang)
+        : u.question !== 'status'
+          ? t(u.question, lang, v)
+          : state.booked
+            ? booked()
+            : t('status_failed', lang);
 
   // 1. Legal first: STOP always wins.
   if (u.stop) return { state, replies: [t('stop_ok', lang)], act: 'opt_out', events };
@@ -84,7 +106,8 @@ export async function decide(input: TurnInput): Promise<Turn> {
   const appointment = Boolean(u.date || u.slot);
   if (state.flag === PAID) u.prepaid = false; // never send a payment link to somebody who says it is paid
   if (state.handed) {
-    if (u.human || u.paid || u.delivered || u.wrongNumber || !(appointment || u.address || u.rto || u.prepaid || u.anyDay || u.anySlot)) return say(u.question === 'other' ? '' : answer(), t('desk_has_it', lang));
+    if (u.human || u.paid || u.delivered || u.wrongNumber || !(appointment || u.address || u.rto || u.prepaid || u.anyDay || u.anySlot))
+      return say(u.question === 'other' ? '' : answer(), t('desk_has_it', lang));
     state.handed = false;
   }
 
@@ -93,14 +116,18 @@ export async function decide(input: TurnInput): Promise<Turn> {
   if (u.wrongNumber) return handoff('Wrong phone number: a stranger answered', t('wrong_number', lang), '');
   if (u.delivered && !appointment && !u.address) return handoff('Customer says the parcel was already delivered');
   if (u.damaged) state.flag = 'Customer reports a damaged or wrong item';
-  if (u.paid && !state.prepaidDone) { state.flag = PAID; u.prepaid = false; }
+  if (u.paid && !state.prepaidDone) {
+    state.flag = PAID;
+    u.prepaid = false;
+  }
   if ((u.damaged || (u.paid && !state.prepaidDone)) && !appointment && !u.address && !(u.damaged && u.rto)) return handoff(state.flag!);
   // "Make it cheaper, or else I do not want it": first say no to the money, then ask what they want.
   if (u.promise && u.rto === 'refused' && state.stage !== 'want' && state.stage !== 'confirm') u.rto = null;
 
   // 4. Abuse without a request: end politely, write nothing.
   const confirming = state.stage === 'confirm';
-  const wish = appointment || Boolean(u.rto || u.prepaid || u.address || u.dateRejected || u.addressOk || u.addressTopic || u.anyDay || u.anySlot);
+  const wish =
+    appointment || Boolean(u.rto || u.prepaid || u.address || u.dateRejected || u.addressOk || u.addressTopic || u.anyDay || u.anySlot);
   if (u.abuse && !wish && !u.noPrepaid && !u.wantsDelivery && !u.noAttempt && !u.promise && !(confirming && u.yes)) {
     state.draft = {};
     state.awaiting = undefined;
@@ -128,12 +155,31 @@ export async function decide(input: TurnInput): Promise<Turn> {
   }
 
   const d = state.draft;
-  if (u.note) d.note = [...new Set(`${/hand over/.test(u.note) ? (d.note ?? '').replace(/(?:\. )?If customer is out[^.]*/, '') : d.note ?? ''}. ${u.note}`.split('. ').filter(Boolean))].join('. ');
+  if (u.note)
+    d.note = [
+      ...new Set(
+        `${/hand over/.test(u.note) ? (d.note ?? '').replace(/(?:\. )?If customer is out[^.]*/, '') : (d.note ?? '')}. ${u.note}`
+          .split('. ')
+          .filter(Boolean),
+      ),
+    ].join('. ');
 
   // 6. Answer to "is this correct?"
   if (confirming) {
-    const newAddress = u.address && (u.address.badPincode || (u.address.landmark === null && d.address?.landmark) || (['line1', 'landmark', 'pincode'] as const).some((k) => u.address![k] && u.address![k] !== d.address?.[k]));
-    const changes = Boolean((u.date && u.date !== d.date) || (u.slot && u.slot !== d.slot) || u.dateRejected || (u.prepaid && !d.prepaid) || (u.noPrepaid && d.prepaid) || (u.addressTopic && !u.yes) || newAddress);
+    const newAddress =
+      u.address &&
+      (u.address.badPincode ||
+        (u.address.landmark === null && d.address?.landmark) ||
+        (['line1', 'landmark', 'pincode'] as const).some((k) => u.address![k] && u.address![k] !== d.address?.[k]));
+    const changes = Boolean(
+      (u.date && u.date !== d.date) ||
+        (u.slot && u.slot !== d.slot) ||
+        u.dateRejected ||
+        (u.prepaid && !d.prepaid) ||
+        (u.noPrepaid && d.prepaid) ||
+        (u.addressTopic && !u.yes) ||
+        newAddress,
+    );
     if (d.rto) {
       const keep = !u.rto && (u.wantsDelivery || u.familyOrdered || changes);
       if (!keep && (u.rto || u.yes) && !u.promise) return commit(); // they insist: do not argue
@@ -177,13 +223,20 @@ export async function decide(input: TurnInput): Promise<Turn> {
       if (!allowed('prepaid')) return handoff('Customer wants to pay online; brand does not allow it over chat', t('not_allowed', lang, v));
       d.prepaid = progress = true;
     }
-    if (u.noPrepaid) { delete d.prepaid; progress = true; }
+    if (u.noPrepaid) {
+      delete d.prepaid;
+      progress = true;
+    }
 
     const stopped = await mergeAddress();
     if (stopped === true) progress = true;
     else if (stopped) return stopped;
 
-    if (u.dateRejected) { delete d.date; pre.push(t('not_that_day', lang)); progress = true; }
+    if (u.dateRejected) {
+      delete d.date;
+      pre.push(t('not_that_day', lang));
+      progress = true;
+    }
     if (appointment || u.anyDay || u.anySlot) {
       if (!allowed('reattempt')) return handoff('Customer wants a new slot; brand does not allow it over chat', t('not_allowed', lang, v));
       progress = true;
@@ -219,11 +272,20 @@ export async function decide(input: TurnInput): Promise<Turn> {
 
   /** Returns true when something was added, or a finished turn when we have to stop here. */
   async function mergeAddress(): Promise<Turn | boolean> {
-    const d = state.draft, file = ndr.address;
-    let part: AddressDraft & { badPincode?: string } | null = u.address && { line1: u.address.line1, landmark: u.address.landmark, pincode: u.address.pincode, city: u.address.city, badPincode: u.address.badPincode };
+    const d = state.draft,
+      file = ndr.address;
+    let part: (AddressDraft & { badPincode?: string }) | null = u.address && {
+      line1: u.address.line1,
+      landmark: u.address.landmark,
+      pincode: u.address.pincode,
+      city: u.address.city,
+      badPincode: u.address.badPincode,
+    };
     if (state.awaiting === 'landmark' && !part?.landmark && (u.noLandmark || u.no)) part = { ...part, landmark: null };
-    if (state.awaiting === 'pincode' && !part?.pincode && !part?.badPincode && !state.pincodeRejects && (u.addressOk || u.yes)) part = { ...part, pincode: file.pincode };
-    else if (u.addressOk && ndr.reason_code === 'ADDRESS_ISSUE' && !state.addressDone && !d.address) part = { ...part, line1: file.line1, pincode: part?.pincode ?? file.pincode };
+    if (state.awaiting === 'pincode' && !part?.pincode && !part?.badPincode && !state.pincodeRejects && (u.addressOk || u.yes))
+      part = { ...part, pincode: file.pincode };
+    else if (u.addressOk && ndr.reason_code === 'ADDRESS_ISSUE' && !state.addressDone && !d.address)
+      part = { ...part, line1: file.line1, pincode: part?.pincode ?? file.pincode };
 
     if (!part) {
       if (!u.addressTopic || (confirming && u.yes)) return false;
@@ -234,7 +296,8 @@ export async function decide(input: TurnInput): Promise<Turn> {
       state.awaiting = 'address';
       return ask();
     }
-    if (!allowed('address_update')) return handoff('Customer wants to change the address; brand does not allow it over chat', t('not_allowed', lang, v));
+    if (!allowed('address_update'))
+      return handoff('Customer wants to change the address; brand does not allow it over chat', t('not_allowed', lang, v));
     const a = (d.address ??= {});
     if (part.line1) {
       a.line1 = mergeLine1(part.line1, a.line1 ?? file.line1);
@@ -278,7 +341,8 @@ export async function decide(input: TurnInput): Promise<Turn> {
 
   /** The next address part we need. Each one is asked for twice at most; then we go on with what is on file. */
   function missing(): AddressPart | undefined {
-    const a = state.draft.address, asked = (part: AddressPart) => state.asked?.[part] ?? 0;
+    const a = state.draft.address,
+      asked = (part: AddressPart) => state.asked?.[part] ?? 0;
     if (!a) return ndr.reason_code === 'ADDRESS_ISSUE' && !state.addressDone && asked('address') < 3 ? 'address' : undefined;
     if (!a.line1) return 'address';
     if (!a.pincode && asked('pincode') >= 2 && !state.pincodeRejects) a.pincode = ndr.address.pincode;
@@ -290,7 +354,8 @@ export async function decide(input: TurnInput): Promise<Turn> {
   function nextQuestion(): Turn {
     const d = state.draft;
     state.awaiting = missing();
-    if (!state.awaiting && !d.address && ndr.reason_code === 'ADDRESS_ISSUE' && !state.addressDone) state.flag ??= 'Address could not be confirmed with the customer';
+    if (!state.awaiting && !d.address && ndr.reason_code === 'ADDRESS_ISSUE' && !state.addressDone)
+      state.flag ??= 'Address could not be confirmed with the customer';
     state.stage = state.awaiting ? 'address' : d.address || d.prepaid || (d.date && d.slot) ? 'confirm' : 'slot';
     return ask();
   }
@@ -306,7 +371,10 @@ export async function decide(input: TurnInput): Promise<Turn> {
   function smallTalk(): Turn {
     const done = state.stage === 'done';
     if (u.question) {
-      if (u.question === 'other') { state.flag ??= 'Customer asked something the agent cannot answer'; events.push({ type: 'question_for_desk' }); }
+      if (u.question === 'other') {
+        state.flag ??= 'Customer asked something the agent cannot answer';
+        events.push({ type: 'question_for_desk' });
+      }
       return done ? say(answer()) : ask(answer());
     }
     if (u.offtopic) return done ? say(t('redirect', lang, v)) : ask(t('redirect', lang, v));
@@ -316,7 +384,18 @@ export async function decide(input: TurnInput): Promise<Turn> {
     }
     if (done && u.no && !u.thanks) return say(t('ask_change', lang));
     if (done && !u.later && (u.yes || u.thanks || u.greeting || u.wantsDelivery || u.noPrepaid)) return say(t('all_set', lang));
-    if (u.yes || u.wantsDelivery || u.later || u.noAttempt || u.greeting || u.note || u.thanks || u.addressOk || u.familyOrdered || u.complaint) {
+    if (
+      u.yes ||
+      u.wantsDelivery ||
+      u.later ||
+      u.noAttempt ||
+      u.greeting ||
+      u.note ||
+      u.thanks ||
+      u.addressOk ||
+      u.familyOrdered ||
+      u.complaint
+    ) {
       if (state.stage === 'want' || done || (u.later && state.stage === 'open')) state.stage = 'slot';
       return ask();
     }

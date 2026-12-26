@@ -11,7 +11,8 @@ const pct = (a: number, b: number) => (b ? Math.round((1000 * a) / b) / 10 : nul
 
 export async function metrics(db: Db, source?: string, brand?: string): Promise<Row> {
   const args = [source ?? null, brand ?? null];
-  const [m] = await db.q(`
+  const [m] = (await db.q(
+    `
     SELECT count(*)::int AS contacted,
       count(first_reply_at)::int AS replied,
       count(resolved_at) FILTER (WHERE ${SETTLED})::int AS resolved,
@@ -22,58 +23,128 @@ export async function metrics(db: Db, source?: string, brand?: string): Promise<
       count(*) FILTER (WHERE status = 'opted_out')::int AS opted_out,
       percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM resolved_at - started_at)) FILTER (WHERE resolved_at IS NOT NULL AND ${SETTLED}) AS median_resolve_s,
       COALESCE(sum(cost_inr), 0)::float AS cost_inr, COALESCE(sum(llm_calls), 0)::int AS llm_calls
-    FROM conversations c ${WHERE}`, args) as [Row];
-  const outcomes = await db.q(`SELECT CASE WHEN ${SETTLED} THEN COALESCE(outcome, 'in_progress') ELSE 'awaiting_tms' END AS outcome, count(*)::int AS n FROM conversations c ${WHERE} GROUP BY 1 ORDER BY 2 DESC`, args);
-  const [w] = await db.q(`SELECT count(*) FILTER (WHERE status = 'pending')::int AS pending, count(*) FILTER (WHERE status = 'done')::int AS done FROM writes`) as [Row];
-  const [recovered] = await db.q(`SELECT count(*)::int AS n FROM events WHERE type = 'tms_write_done' AND detail ? 'recovered_lost_response'`) as [Row];
-  return { ...m, rescued_pct: pct(m.rescued, m.contacted), reply_pct: pct(m.replied, m.contacted), cost_per_rescue_inr: m.rescued ? m.cost_inr / m.rescued : null, outcomes, writes_pending: w.pending, writes_done: w.done, lost_responses_recovered: recovered.n };
+    FROM conversations c ${WHERE}`,
+    args,
+  )) as [Row];
+  const outcomes = await db.q(
+    `SELECT CASE WHEN ${SETTLED} THEN COALESCE(outcome, 'in_progress') ELSE 'awaiting_tms' END AS outcome, count(*)::int AS n FROM conversations c ${WHERE} GROUP BY 1 ORDER BY 2 DESC`,
+    args,
+  );
+  const [w] = (await db.q(
+    `SELECT count(*) FILTER (WHERE status = 'pending')::int AS pending, count(*) FILTER (WHERE status = 'done')::int AS done FROM writes`,
+  )) as [Row];
+  const [recovered] = (await db.q(
+    `SELECT count(*)::int AS n FROM events WHERE type = 'tms_write_done' AND detail ? 'recovered_lost_response'`,
+  )) as [Row];
+  return {
+    ...m,
+    rescued_pct: pct(m.rescued, m.contacted),
+    reply_pct: pct(m.replied, m.contacted),
+    cost_per_rescue_inr: m.rescued ? m.cost_inr / m.rescued : null,
+    outcomes,
+    writes_pending: w.pending,
+    writes_done: w.done,
+    lost_responses_recovered: recovered.n,
+  };
 }
 
 /** Everything on the "Insights" tab that the headline metrics do not have. */
 export async function insights(db: Db, source?: string, brand?: string): Promise<Row> {
   const args = [source ?? null, brand ?? null];
-  const group = (column: string) => db.q(`SELECT ${column} AS name, count(*)::int AS contacted, count(first_reply_at)::int AS replied, count(*) FILTER (WHERE ${RESCUED})::int AS rescued FROM conversations c ${WHERE} GROUP BY 1 ORDER BY 2 DESC, 1`, args);
+  const group = (column: string) =>
+    db.q(
+      `SELECT ${column} AS name, count(*)::int AS contacted, count(first_reply_at)::int AS replied, count(*) FILTER (WHERE ${RESCUED})::int AS rescued FROM conversations c ${WHERE} GROUP BY 1 ORDER BY 2 DESC, 1`,
+      args,
+    );
   const [m, reasons, languages, brands, days, [t], [calls], audit] = await Promise.all([
-    metrics(db, source, brand), group('c.reason'), group('c.lang'), group('c.brand'),
-    db.q(`SELECT to_char(d, 'YYYY-MM-DD') AS day, count(c.id)::int AS contacted, count(c.id) FILTER (WHERE ${RESCUED})::int AS rescued
+    metrics(db, source, brand),
+    group('c.reason'),
+    group('c.lang'),
+    group('c.brand'),
+    db.q(
+      `SELECT to_char(d, 'YYYY-MM-DD') AS day, count(c.id)::int AS contacted, count(c.id) FILTER (WHERE ${RESCUED})::int AS rescued
       FROM generate_series((now() AT TIME ZONE 'Asia/Kolkata')::date - 13, (now() AT TIME ZONE 'Asia/Kolkata')::date, interval '1 day') d
-      LEFT JOIN (SELECT * FROM conversations c ${WHERE}) c ON (c.started_at AT TIME ZONE 'Asia/Kolkata')::date = d::date GROUP BY d ORDER BY d`, args),
+      LEFT JOIN (SELECT * FROM conversations c ${WHERE}) c ON (c.started_at AT TIME ZONE 'Asia/Kolkata')::date = d::date GROUP BY d ORDER BY d`,
+      args,
+    ),
     // First contact: only failures of the last day. Older ones wait in the backlog on purpose.
-    db.q(`SELECT count(*) FILTER (WHERE fresh)::int AS fresh, count(*) FILTER (WHERE fresh AND contact_s <= 1800)::int AS in_30_min, percentile_cont(0.5) WITHIN GROUP (ORDER BY contact_s) FILTER (WHERE fresh) AS median_contact_s,
+    db.q(
+      `SELECT count(*) FILTER (WHERE fresh)::int AS fresh, count(*) FILTER (WHERE fresh AND contact_s <= 1800)::int AS in_30_min, percentile_cont(0.5) WITHIN GROUP (ORDER BY contact_s) FILTER (WHERE fresh) AS median_contact_s,
         percentile_cont(0.9) WITHIN GROUP (ORDER BY extract(epoch FROM resolved_at - started_at)) FILTER (WHERE resolved_at IS NOT NULL) AS p90_resolve_s,
         count(reminded_at)::int AS reminded, count(*) FILTER (WHERE last_in_at > reminded_at)::int AS replied_after_reminder,
         count(*) FILTER (WHERE resolved_at IS NOT NULL AND NOT helped)::int AS resolved_alone
       FROM (SELECT c.*, extract(epoch FROM c.started_at - s.attempted_at) AS contact_s, c.started_at - s.attempted_at BETWEEN interval '-5 minutes' AND interval '1 day' AS fresh,
         EXISTS (SELECT 1 FROM events e WHERE e.conv_id = c.id AND e.type = 'human_takeover') AS helped
-        FROM conversations c JOIN shipments s USING (tenant_id, awb) ${WHERE}) x`, args),
-    db.q(`SELECT count(*) FILTER (WHERE e.type = 'voice_call_ringing')::int AS made, count(*) FILTER (WHERE e.type = 'voice_call_answered')::int AS answered FROM events e JOIN conversations c ON c.id = e.conv_id ${WHERE} AND e.type LIKE 'voice_call%'`, args),
+        FROM conversations c JOIN shipments s USING (tenant_id, awb) ${WHERE}) x`,
+      args,
+    ),
+    db.q(
+      `SELECT count(*) FILTER (WHERE e.type = 'voice_call_ringing')::int AS made, count(*) FILTER (WHERE e.type = 'voice_call_answered')::int AS answered FROM events e JOIN conversations c ON c.id = e.conv_id ${WHERE} AND e.type LIKE 'voice_call%'`,
+      args,
+    ),
     safetyAudit(db),
   ]);
-  return { ...m, ...t, in_30_min_pct: pct(t!.in_30_min, t!.fresh), alone_pct: pct(t!.resolved_alone, m.resolved), calls_made: calls!.made, calls_answered: calls!.answered, reasons, languages, brands, days, audit };
+  return {
+    ...m,
+    ...t,
+    in_30_min_pct: pct(t!.in_30_min, t!.fresh),
+    alone_pct: pct(t!.resolved_alone, m.resolved),
+    calls_made: calls!.made,
+    calls_answered: calls!.answered,
+    reasons,
+    languages,
+    brands,
+    days,
+    audit,
+  };
 }
 
 /** The rules that must never be broken, checked against what is really stored. Every "broken" must be 0. */
 export async function safetyAudit(db: Db): Promise<Row[]> {
   const checks: [rule: string, checked: string, sql: string][] = [
-    ['No message after STOP', 'opt-outs', `
+    [
+      'No message after STOP',
+      'opt-outs',
+      `
       SELECT count(DISTINCT e.id)::int AS checked, count(m.id) FILTER (WHERE m.id > confirmation)::int AS broken
       FROM (SELECT e.*, (SELECT min(x.id) FROM messages x WHERE x.conv_id = e.conv_id AND x.author <> 'customer' AND x.at >= e.at) AS confirmation FROM events e WHERE type = 'opted_out') e
-      LEFT JOIN messages m ON m.conv_id = e.conv_id AND m.author <> 'customer'`],
-    ['No slot booked twice', 'bookings', `
+      LEFT JOIN messages m ON m.conv_id = e.conv_id AND m.author <> 'customer'`,
+    ],
+    [
+      'No slot booked twice',
+      'bookings',
+      `
       SELECT count(*)::int AS checked, count(*) FILTER (WHERE slot = before)::int AS broken
       FROM (SELECT slot, lag(slot) OVER (PARTITION BY tenant_id, awb ORDER BY done_at) AS before
-        FROM (SELECT *, concat(payload->>'date', payload->>'slot') AS slot FROM writes WHERE action = 'reattempt' AND status = 'done' AND attempts > 0) w) b`],
-    ['No TMS update without the customer\'s yes', 'updates by the agent', `
+        FROM (SELECT *, concat(payload->>'date', payload->>'slot') AS slot FROM writes WHERE action = 'reattempt' AND status = 'done' AND attempts > 0) w) b`,
+    ],
+    [
+      "No TMS update without the customer's yes",
+      'updates by the agent',
+      `
       SELECT count(*)::int AS checked, count(*) FILTER (WHERE NOT EXISTS (SELECT 1 FROM events e WHERE e.conv_id = w.conv_id AND e.type = 'customer_confirmed' AND e.at <= w.created_at))::int AS broken
-      FROM writes w WHERE requested_by = 'agent' AND action <> 'opt_out'`],
-    ['No phone, pincode, AWB or customer name sent to the AI', 'AI prompts', `
+      FROM writes w WHERE requested_by = 'agent' AND action <> 'opt_out'`,
+    ],
+    [
+      'No phone, pincode, AWB or customer name sent to the AI',
+      'AI prompts',
+      `
       SELECT count(*)::int AS checked, count(*) FILTER (WHERE prompt ~ '[0-9]{5}' OR position(lower(awb) IN prompt) > 0 OR regexp_split_to_array(prompt, '[^a-z]+') && names)::int AS broken
       FROM (SELECT e.awb, lower(e.detail->>'prompt') AS prompt, ARRAY(SELECT n FROM regexp_split_to_table(lower(s.ndr->'customer'->>'name'), '[^a-z]+') n WHERE length(n) > 2) AS names
-        FROM events e JOIN shipments s USING (tenant_id, awb) WHERE e.type = 'llm_call') p`],
-    ['No discount, refund or free delivery offered', 'messages by the agent', `
-      SELECT count(*)::int AS checked, count(*) FILTER (WHERE COALESCE(en, text) ~* '[0-9] ?% (off|discount)|(we will|we can|you will get a) refund|for free')::int AS broken FROM messages WHERE author = 'agent'`],
-    ['Never more than one reminder', 'reminders', `
-      SELECT COALESCE(sum(n), 0)::int AS checked, count(*) FILTER (WHERE n > 1)::int AS broken FROM (SELECT count(*) AS n FROM events WHERE type = 'reminder_sent' GROUP BY conv_id) r`],
+        FROM events e JOIN shipments s USING (tenant_id, awb) WHERE e.type = 'llm_call') p`,
+    ],
+    [
+      'No discount, refund or free delivery offered',
+      'messages by the agent',
+      `
+      SELECT count(*)::int AS checked, count(*) FILTER (WHERE COALESCE(en, text) ~* '[0-9] ?% (off|discount)|(we will|we can|you will get a) refund|for free')::int AS broken FROM messages WHERE author = 'agent'`,
+    ],
+    [
+      'Never more than one reminder',
+      'reminders',
+      `
+      SELECT COALESCE(sum(n), 0)::int AS checked, count(*) FILTER (WHERE n > 1)::int AS broken FROM (SELECT count(*) AS n FROM events WHERE type = 'reminder_sent' GROUP BY conv_id) r`,
+    ],
   ];
   return Promise.all(checks.map(async ([rule, what, sql]) => ({ rule, what, ...(await db.q(sql))[0] })));
 }

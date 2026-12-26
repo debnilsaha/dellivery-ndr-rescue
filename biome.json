@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "formatter": { "indentStyle": "space", "lineWidth": 140 },
+  "javascript": { "formatter": { "quoteStyle": "single" } },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "complexity": { "noImportantStyles": "off" },
+      "style": { "noNonNullAssertion": "off", "useTemplate": "off", "noDescendingSpecificity": "off" },
+      "suspicious": { "noExplicitAny": "off", "noAssignInExpressions": "off" }
+    }
+  },
+  "files": { "includes": ["src/**", "test/**", "eval/**", "public/**", "deploy/**", "config/**", "*.json"] }
+}

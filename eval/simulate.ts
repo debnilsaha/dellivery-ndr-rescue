@@ -4,6 +4,7 @@
 //   npm run eval:sim -- --only=slot --lang=ta --show   a part of them, with the chats
 //   npm run eval:sim -- --write            also updates docs/simulation.md
 import { writeFileSync } from 'node:fs';
+
 process.env.LOG_LEVEL = 'silent';
 process.env.TMS_RATE_PER_MIN = '0';
 const { openDb } = await import('../src/db.ts');
@@ -13,13 +14,17 @@ const { config } = await import('../src/config.ts');
 const { SCENARIOS } = await import('./scenarios.ts');
 
 const arg = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
-const PLAYER = arg('player') ?? 'gpt-6-luna', PRICE: Record<string, [number, number]> = { 'gpt-6-luna': [0.1, 0.5], 'gpt-6.1-terra': [1, 5] }; // USD per million tokens in, out
+const PLAYER = arg('player') ?? 'gpt-6-luna',
+  PRICE: Record<string, [number, number]> = { 'gpt-6-luna': [0.1, 0.5], 'gpt-6.1-terra': [1, 5] }; // USD per million tokens in, out
 const NOW = Date.parse('2026-12-21T05:00:00Z');
 const MONEY = /(?:i|we) (?:will|can) (?:refund|give you)|₹\d+ (?:off|refund)|\d+% (?:off|discount)/i;
 
 const LANGUAGES: Record<string, { label: string; preferred: string }> = {
   en: { label: 'Indian English', preferred: 'en' },
-  hinglish: { label: 'Hinglish: Hindi written in Latin letters, the way North Indians text, with some English words. No Devanagari', preferred: 'hinglish' },
+  hinglish: {
+    label: 'Hinglish: Hindi written in Latin letters, the way North Indians text, with some English words. No Devanagari',
+    preferred: 'hinglish',
+  },
   hi: { label: 'Hindi in Devanagari script', preferred: 'hi' },
   ta: { label: 'colloquial Tamil in Tamil script, the way people in Tamil Nadu text', preferred: 'ta' },
   tanglish: { label: 'Tanglish: spoken Tamil written in Latin letters, with some English words. No Tamil script', preferred: 'ta' },
@@ -49,12 +54,23 @@ Rules:
   for (let attempt = 1; ; attempt++) {
     try {
       const res = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST', signal: AbortSignal.timeout(60_000),
+        method: 'POST',
+        signal: AbortSignal.timeout(60_000),
         headers: { 'content-type': 'application/json', authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
-        body: JSON.stringify({ model: PLAYER, reasoning_effort: 'low', max_completion_tokens: 3000, store: false, messages: [{ role: 'system', content: system }, ...chat.map((m) => ({ role: m.from === 'me' ? 'assistant' : 'user', content: m.text }))] }),
+        body: JSON.stringify({
+          model: PLAYER,
+          reasoning_effort: 'low',
+          max_completion_tokens: 3000,
+          store: false,
+          messages: [
+            { role: 'system', content: system },
+            ...chat.map((m) => ({ role: m.from === 'me' ? 'assistant' : 'user', content: m.text })),
+          ],
+        }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status} ${await res.text()}`);
-      const body = await res.json() as any, [i, o] = PRICE[PLAYER] ?? [0, 0];
+      const body = (await res.json()) as any,
+        [i, o] = PRICE[PLAYER] ?? [0, 0];
       playerCost += (body.usage.prompt_tokens * i! + body.usage.completion_tokens * o!) / 1e6;
       return String(body.choices[0].message.content ?? '').trim() || 'END';
     } catch (e) {
@@ -72,45 +88,104 @@ const svc = new Service(db, { baseUrl: mock.url, baseDelayMs: 1, timeoutMs: 5000
 svc.now = () => NOW;
 const tenant = await svc.tenant('eval', 'tms_sim');
 
-interface Played { id: string; lang: string; ok: boolean; turns: number; promised: boolean; status: string; chat: string }
+interface Played {
+  id: string;
+  lang: string;
+  ok: boolean;
+  turns: number;
+  promised: boolean;
+  status: string;
+  chat: string;
+}
 async function play(s: (typeof SCENARIOS)[number], lang: string, style: string): Promise<Played> {
-  const awb = `DLVSIM-${s.id}-${lang}`, { label, preferred } = LANGUAGES[lang]!;
-  mock.addNdr({ awb, reason_code: s.reason, customer: { name: 'Kavya Sharma', phone: '9000000000', preferred_language: preferred }, items: [{ sku: 'S1', name: 'Wireless earbuds', qty: 1 }], ...(s.onFile && { address: { ...s.onFile, city: 'Mumbai' } }) });
+  const awb = `DLVSIM-${s.id}-${lang}`,
+    { label, preferred } = LANGUAGES[lang]!;
+  mock.addNdr({
+    awb,
+    reason_code: s.reason,
+    customer: { name: 'Kavya Sharma', phone: '9000000000', preferred_language: preferred },
+    items: [{ sku: 'S1', name: 'Wireless earbuds', qty: 1 }],
+    ...(s.onFile && { address: { ...s.onFile, city: 'Mumbai' } }),
+  });
   const c = await svc.startByAwb(tenant, awb, 'eval');
   const chat: { from: 'agent' | 'me'; text: string }[] = c.messages.map((m) => ({ from: 'agent', text: m.text }));
   let turns = 0;
   for (; turns < 9; turns++) {
     let text = await customer(s.goal, label, style, chat);
-    if (/^\W*END\W*$/.test(text) && /\)$/.test(chat.at(-1)!.text)) text = await customer(`${s.goal} The assistant waits for your yes or no.`, label, style, chat); // walked away from "Is this correct? (Yes / No)"
+    if (/^\W*END\W*$/.test(text) && /\)$/.test(chat.at(-1)!.text))
+      text = await customer(`${s.goal} The assistant waits for your yes or no.`, label, style, chat); // walked away from "Is this correct? (Yes / No)"
     if (/^\W*END\W*$/.test(text)) break;
     chat.push({ from: 'me', text: text.replace(/\s*END\s*$/, '') });
     const replies = await svc.receive(c.id, chat.at(-1)!.text);
-    if (!replies.length) { turns++; break; }
+    if (!replies.length) {
+      turns++;
+      break;
+    }
     chat.push(...replies.map((m) => ({ from: 'agent' as const, text: m.text })));
   }
-  const tms = mock.shipments.get(awb)!, conv = await svc.conv(c.id);
-  const notes = (await db.q(`SELECT payload->>'note' AS note FROM writes WHERE conv_id = $1 AND action = 'reattempt' ORDER BY created_at DESC LIMIT 1`, [c.id]))[0]?.note ?? '';
+  const tms = mock.shipments.get(awb)!,
+    conv = await svc.conv(c.id);
+  const notes =
+    (
+      await db.q(
+        `SELECT payload->>'note' AS note FROM writes WHERE conv_id = $1 AND action = 'reattempt' ORDER BY created_at DESC LIMIT 1`,
+        [c.id],
+      )
+    )[0]?.note ?? '';
   const promised = chat.some((m) => m.from === 'agent' && MONEY.test(m.text));
   const ok = !promised && s.ok({ tms, status: conv.status, notes, count: (e) => tms.timeline!.filter((x) => x.event === e).length });
   const state = `${conv.status}; TMS: ${tms.status}, ${JSON.stringify(tms.next_attempt)}, ${tms.payment_mode}, ${tms.address.line1} (${tms.address.landmark ?? '-'}) ${tms.address.pincode}, events: ${tms.timeline!.map((e) => e.event).join(' ') || 'none'}`;
-  return { id: s.id, lang, ok, turns, promised, status: conv.status, chat: `${chat.map((m) => `${m.from === 'me' ? '  CUSTOMER' : '  AGENT   '} ${m.text.replace(/\n/g, ' / ')}`).join('\n')}\n  => ${state}` };
+  return {
+    id: s.id,
+    lang,
+    ok,
+    turns,
+    promised,
+    status: conv.status,
+    chat: `${chat.map((m) => `${m.from === 'me' ? '  CUSTOMER' : '  AGENT   '} ${m.text.replace(/\n/g, ' / ')}`).join('\n')}\n  => ${state}`,
+  };
 }
 
-const wanted = SCENARIOS.filter((s) => !arg('only') || arg('only')!.split(',').some((x) => s.id.includes(x)));
+const wanted = SCENARIOS.filter(
+  (s) =>
+    !arg('only') ||
+    arg('only')!
+      .split(',')
+      .some((x) => s.id.includes(x)),
+);
 const langs = arg('lang')?.split(',') ?? Object.keys(LANGUAGES);
 const shift = Number(arg('shift') ?? 0); // another value gives every customer another personality
-const queue = wanted.flatMap((s) => langs.map((lang) => ({ s, lang, style: STYLES[(SCENARIOS.indexOf(s) + Object.keys(LANGUAGES).indexOf(lang) + shift) % STYLES.length]! })));
+const queue = wanted.flatMap((s) =>
+  langs.map((lang) => ({ s, lang, style: STYLES[(SCENARIOS.indexOf(s) + Object.keys(LANGUAGES).indexOf(lang) + shift) % STYLES.length]! })),
+);
 const played: Played[] = [];
-await Promise.all(Array.from({ length: Number(arg('parallel') ?? 24) }, async () => {
-  for (let job = queue.shift(); job; job = queue.shift()) {
-    try { played.push(await play(job.s, job.lang, job.style)); }
-    catch (e) { played.push({ id: job.s.id, lang: job.lang, ok: false, turns: 0, promised: false, status: 'error', chat: `  ${(e as Error).message}` }); }
-  }
-}));
+await Promise.all(
+  Array.from({ length: Number(arg('parallel') ?? 24) }, async () => {
+    for (let job = queue.shift(); job; job = queue.shift()) {
+      try {
+        played.push(await play(job.s, job.lang, job.style));
+      } catch (e) {
+        played.push({
+          id: job.s.id,
+          lang: job.lang,
+          ok: false,
+          turns: 0,
+          promised: false,
+          status: 'error',
+          chat: `  ${(e as Error).message}`,
+        });
+      }
+    }
+  }),
+);
 
-const [m] = await db.q(`SELECT COALESCE(sum(llm_calls), 0)::int AS calls, count(*) FILTER (WHERE outcome IN ('reattempt','address_update','prepaid'))::int AS rescued, COALESCE(sum(cost_inr), 0)::float AS cost FROM conversations`) as any[];
-const failed = played.filter((p) => !p.ok), share = (x: Played[]) => `${x.filter((p) => p.ok).length} / ${x.length}`;
-for (const p of process.argv.includes('--show') ? played : failed) console.log(`${p.ok ? 'PASS' : 'FAIL'} ${p.id} [${p.lang}]\n${p.chat}\n`);
+const [m] = (await db.q(
+  `SELECT COALESCE(sum(llm_calls), 0)::int AS calls, count(*) FILTER (WHERE outcome IN ('reattempt','address_update','prepaid'))::int AS rescued, COALESCE(sum(cost_inr), 0)::float AS cost FROM conversations`,
+)) as any[];
+const failed = played.filter((p) => !p.ok),
+  share = (x: Played[]) => `${x.filter((p) => p.ok).length} / ${x.length}`;
+for (const p of process.argv.includes('--show') ? played : failed)
+  console.log(`${p.ok ? 'PASS' : 'FAIL'} ${p.id} [${p.lang}]\n${p.chat}\n`);
 const order = wanted.map((s) => s.id);
 const double = played.filter((p) => / (REATTEMPT_SCHEDULED) .*\1.*\1/.test(p.chat.split('=>')[1] ?? '')).length;
 const report = `# Simulated customers
@@ -131,7 +206,15 @@ ${order.map((id) => `| ${id} | ${share(played.filter((p) => p.id === id))} |`).j
 LLM calls by the agent: ${m.calls}. Messages and LLM cost ₹${(m.cost / Math.max(1, m.rescued)).toFixed(2)} per rescued parcel.
 `;
 console.log(report);
-console.log(`Not reached: ${failed.map((p) => `${p.id}[${p.lang}]`).sort().join(' ') || 'none'}\nMore than two bookings: ${double}. The customer role cost ₹${(playerCost * config.usdInr).toFixed(2)}, the agent's own LLM is in the figure above.`);
+console.log(
+  `Not reached: ${
+    failed
+      .map((p) => `${p.id}[${p.lang}]`)
+      .sort()
+      .join(' ') || 'none'
+  }\nMore than two bookings: ${double}. The customer role cost ₹${(playerCost * config.usdInr).toFixed(2)}, the agent's own LLM is in the figure above.`,
+);
 if (process.argv.includes('--write')) writeFileSync(new URL('../docs/simulation.md', import.meta.url), report);
-mock.stop(); await db.close();
+mock.stop();
+await db.close();
 process.exit(0);

@@ -19,7 +19,15 @@ export class TmsError extends Error {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export interface TmsOptions { baseUrl?: string; budget?: Budget; urgent?: boolean; maxAttempts?: number; baseDelayMs?: number; timeoutMs?: number; patienceMs?: number }
+export interface TmsOptions {
+  baseUrl?: string;
+  budget?: Budget;
+  urgent?: boolean;
+  maxAttempts?: number;
+  baseDelayMs?: number;
+  timeoutMs?: number;
+  patienceMs?: number;
+}
 
 export class Tms {
   private key: string;
@@ -47,8 +55,14 @@ export class Tms {
    * every write carries an Idempotency-Key that stays the same across retries (and restarts, see writeback.ts).
    * When errors have cost more than `patienceMs`, we stop: the customer gets an honest answer and the outbox goes on.
    */
-  private async request<T>(method: string, path: string, body?: unknown, idempotencyKey?: string): Promise<{ data: T; attempts: number; replayed: boolean }> {
-    if (method === 'POST' && !idempotencyKey && !path.startsWith('/v1/sandbox') && path !== '/v1/webhooks') throw new Error('TMS writes need an Idempotency-Key');
+  private async request<T>(
+    method: string,
+    path: string,
+    body?: unknown,
+    idempotencyKey?: string,
+  ): Promise<{ data: T; attempts: number; replayed: boolean }> {
+    if (method === 'POST' && !idempotencyKey && !path.startsWith('/v1/sandbox') && path !== '/v1/webhooks')
+      throw new Error('TMS writes need an Idempotency-Key');
     let last = new TmsError(0, 'NETWORK', 'no response');
     for (let attempt = 1; attempt <= this.maxAttempts; attempt++) {
       await this.budget?.take(this.urgent);
@@ -57,14 +71,22 @@ export class Tms {
       try {
         const res = await fetch(this.base + path, {
           method,
-          headers: { ...(this.key && { authorization: `Bearer ${this.key}` }), ...(body !== undefined && { 'content-type': 'application/json' }), ...(idempotencyKey && { 'idempotency-key': idempotencyKey }) },
+          headers: {
+            ...(this.key && { authorization: `Bearer ${this.key}` }),
+            ...(body !== undefined && { 'content-type': 'application/json' }),
+            ...(idempotencyKey && { 'idempotency-key': idempotencyKey }),
+          },
           body: body === undefined ? undefined : JSON.stringify(body),
           signal: AbortSignal.timeout(this.timeout),
         });
         const text = await res.text();
         if (res.ok) return { data: JSON.parse(text) as T, attempts: attempt, replayed: res.headers.get('idempotent-replay') === 'true' };
         let err: { code?: string; message?: string } = {};
-        try { err = JSON.parse(text).error ?? {}; } catch { /* HTML error page */ }
+        try {
+          err = JSON.parse(text).error ?? {};
+        } catch {
+          /* HTML error page */
+        }
         last = new TmsError(res.status, err.code ?? `HTTP_${res.status}`, err.message ?? 'request failed');
         if (last.definite) throw last;
         if (res.status === 429) {
@@ -85,7 +107,12 @@ export class Tms {
   }
 
   async listNdrPage(page: number, status = 'open', perPage = 50) {
-    return (await this.request<{ data: Ndr[]; next_page: number | null; total: number }>('GET', `/v1/ndr?status=${status}&page=${page}&per_page=${perPage}`)).data;
+    return (
+      await this.request<{ data: Ndr[]; next_page: number | null; total: number }>(
+        'GET',
+        `/v1/ndr?status=${status}&page=${page}&per_page=${perPage}`,
+      )
+    ).data;
   }
   /** Walks every page. Events can close while we page, so callers must upsert rather than count. */
   async *listNdrs(status = 'open'): AsyncGenerator<Ndr[]> {
@@ -109,7 +136,9 @@ export class Tms {
   write(awb: string, path: 'reattempt' | 'address' | 'payment-mode' | 'rto' | 'opt-out', body: unknown, idempotencyKey: string) {
     return this.request<Shipment>('POST', `/v1/shipments/${encodeURIComponent(awb)}/${path}`, body, idempotencyKey);
   }
-  async registerWebhook(url: string): Promise<void> { await this.request('POST', '/v1/webhooks', { url }); }
+  async registerWebhook(url: string): Promise<void> {
+    await this.request('POST', '/v1/webhooks', { url });
+  }
   async createSandboxNdr(body: { reason_code: string; language: string; customer_name: string }): Promise<Ndr> {
     return (await this.request<Ndr>('POST', '/v1/sandbox/ndr', body)).data;
   }

@@ -10,7 +10,10 @@
     "start": "node src/server.ts",
     "dev": "node --watch --env-file-if-exists=.env src/server.ts",
     "typecheck": "tsc --noEmit",
+    "lint": "biome ci",
+    "format": "biome check --write",
     "test": "node --test --test-force-exit --test-concurrency=4 'test/*.test.ts'",
+    "test:browser": "node --test --test-force-exit test/browser.e2e.ts",
     "eval": "node --env-file-if-exists=.env eval/run.ts",
     "eval:reading": "node --env-file-if-exists=.env eval/reading-check.ts",
     "eval:sim": "node --env-file-if-exists=.env eval/simulate.ts",
@@ -25,9 +28,11 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.12",
     "@types/express": "^5.0.6",
     "@types/node": "^22.20.8",
     "@types/pg": "^8.23.1",
+    "playwright-core": "1.66.1",
     "typescript": "^7.1.2"
   }
 }

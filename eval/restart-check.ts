@@ -3,6 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { Tms } from '../src/tms.ts';
+
 const [url, cmd, ...args] = process.argv.slice(2) as [string, string, ...string[]];
 
 const post = async (path: string, body: unknown) => {
@@ -18,7 +19,13 @@ await post(`/api/eval/conversations/${conversation_id}/messages`, { text: 'I nev
 
 execFileSync(cmd, args, { stdio: 'inherit' });
 for (let i = 0; ; i++) {
-  if (await fetch(url + '/healthz').then((r) => r.ok, () => false)) break;
+  if (
+    await fetch(url + '/healthz').then(
+      (r) => r.ok,
+      () => false,
+    )
+  )
+    break;
   if (i === 40) throw new Error('did not come back');
   await sleep(1000);
 }

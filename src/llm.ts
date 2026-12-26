@@ -21,12 +21,34 @@ export const Reading = z.object({
   to_hour: z.union([z.number(), z.null()]),
   payment: z.enum(['online', 'cash', 'already_paid', 'none']),
   address: z.enum(['is_right', 'is_wrong', 'none']),
-  facts: z.array(z.enum(['never_ordered', 'relative_ordered', 'nobody_came', 'already_received', 'damaged_or_wrong_item', 'wrong_number', 'call_before_coming', 'leave_with_neighbour', 'leave_with_security', 'insult', 'complaint', 'wants_discount_or_refund', 'off_topic'])),
+  facts: z.array(
+    z.enum([
+      'never_ordered',
+      'relative_ordered',
+      'nobody_came',
+      'already_received',
+      'damaged_or_wrong_item',
+      'wrong_number',
+      'call_before_coming',
+      'leave_with_neighbour',
+      'leave_with_security',
+      'insult',
+      'complaint',
+      'wants_discount_or_refund',
+      'off_topic',
+    ]),
+  ),
   question: z.enum(['who_are_you', 'where_or_when', 'what_is_inside', 'how_much', 'other', 'none']),
 });
 export type Reading = z.infer<typeof Reading>;
 const { $schema: _, ...SCHEMA } = z.toJSONSchema(Reading);
-export interface LlmResult { reading: Reading | null; costInr: number; tokensIn: number; tokensOut: number; model: string }
+export interface LlmResult {
+  reading: Reading | null;
+  costInr: number;
+  tokensIn: number;
+  tokensOut: number;
+  model: string;
+}
 
 const SYSTEM = `You read one WhatsApp message from a customer in India to a courier company. Their cash-on-delivery parcel could not be delivered. The message may be English, Hindi, Hinglish (Hindi in Latin letters), Tamil, or Tamil in Latin letters. Private words are replaced by tags such as [NAME], [ADDR] or [X]. Fill in the form with what this customer says and nothing else.
 
@@ -58,7 +80,9 @@ export async function readWithLlm(masked: string, lastQuestion: string, now = Da
     if (config.llmProvider === 'anthropic') {
       client ??= new Anthropic({ timeout: config.llmTimeoutMs, maxRetries: 1 });
       const res = await client.messages.parse({
-        model: config.llmModel, max_tokens: 2000, system: SYSTEM,
+        model: config.llmModel,
+        max_tokens: 2000,
+        system: SYSTEM,
         output_config: { effort: 'low', format: zodOutputFormat(Reading) },
         messages: [{ role: 'user', content: user }],
       });
@@ -69,16 +93,32 @@ export async function readWithLlm(masked: string, lastQuestion: string, now = Da
       // OpenAI, or any server that speaks its chat completions format (Ollama, Groq, ...).
       const own = config.llmProvider === 'openai';
       const options = own
-        ? { max_completion_tokens: 2000, reasoning_effort: config.llmEffort, store: false, response_format: { type: 'json_schema', json_schema: { name: 'reading', strict: true, schema: SCHEMA } } }
+        ? {
+            max_completion_tokens: 2000,
+            reasoning_effort: config.llmEffort,
+            store: false,
+            response_format: { type: 'json_schema', json_schema: { name: 'reading', strict: true, schema: SCHEMA } },
+          }
         : { max_tokens: 400, temperature: 0, response_format: { type: 'json_object' } };
       const system = own ? SYSTEM : `${SYSTEM}\nReply with only a JSON object that fits this JSON schema: ${JSON.stringify(SCHEMA)}`;
       const res = await fetch(`${config.llmBaseUrl}/chat/completions`, {
-        method: 'POST', signal: AbortSignal.timeout(config.llmTimeoutMs),
+        method: 'POST',
+        signal: AbortSignal.timeout(config.llmTimeoutMs),
         headers: { 'content-type': 'application/json', ...(config.llmApiKey && { authorization: `Bearer ${config.llmApiKey}` }) },
-        body: JSON.stringify({ model: config.llmModel, ...options, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }),
+        body: JSON.stringify({
+          model: config.llmModel,
+          ...options,
+          messages: [
+            { role: 'system', content: system },
+            { role: 'user', content: user },
+          ],
+        }),
       });
       if (!res.ok) throw new Error(`LLM HTTP ${res.status}`);
-      const body = (await res.json()) as { choices: { message: { content: string } }[]; usage?: { prompt_tokens: number; completion_tokens: number } };
+      const body = (await res.json()) as {
+        choices: { message: { content: string } }[];
+        usage?: { prompt_tokens: number; completion_tokens: number };
+      };
       result.tokensIn = body.usage?.prompt_tokens ?? 0;
       result.tokensOut = body.usage?.completion_tokens ?? 0;
       const parsed = Reading.safeParse(JSON.parse(body.choices[0]?.message.content ?? 'null'));

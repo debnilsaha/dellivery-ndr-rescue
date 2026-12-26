@@ -1,9 +1,11 @@
-import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
+import test, { after, before } from 'node:test';
 import { world } from './helpers.ts';
 
 let w: Awaited<ReturnType<typeof world>>;
-before(async () => { w = await world(); });
+before(async () => {
+  w = await world();
+});
 after(() => w.close());
 const HOUR = 3_600_000;
 
@@ -12,11 +14,15 @@ test('no reply: exactly one reminder, then the desk', async () => {
   const sent = async () => (await w.db.q(`SELECT 1 FROM messages WHERE conv_id = $1 AND author = 'agent'`, [c.id])).length;
   await w.svc.chase();
   assert.equal(await sent(), 1);
-  w.clock.now += HOUR + 1000; await w.svc.chase(); await w.svc.chase();
+  w.clock.now += HOUR + 1000;
+  await w.svc.chase();
+  await w.svc.chase();
   assert.equal(await sent(), 2);
   assert.equal((await c.row()).status, 'active');
-  w.clock.now += HOUR + 1000; await w.svc.chase();
-  w.clock.now += 5 * HOUR; await w.svc.chase();
+  w.clock.now += HOUR + 1000;
+  await w.svc.chase();
+  w.clock.now += 5 * HOUR;
+  await w.svc.chase();
   assert.equal(await sent(), 2);
   const row = await c.row();
   assert.equal(row.status, 'needs_ops');
@@ -50,7 +56,12 @@ test('STOP is honoured during a takeover and blocks the desk too', async () => {
 test('polling walks all pages, stores each NDR once, and contacts only fresh ones', async () => {
   const main = await w.svc.tenant('main', 'tms_main');
   const old = new Date(w.clock.now - 48 * HOUR).toISOString();
-  for (let i = 0; i < 120; i++) w.mock.addNdr({ awb: `DLVP${i}`, attempted_at: i < 3 ? new Date(w.clock.now).toISOString() : old, customer: { name: 'A B', phone: `90000000${String(i).padStart(2, '0')}`, preferred_language: null } });
+  for (let i = 0; i < 120; i++)
+    w.mock.addNdr({
+      awb: `DLVP${i}`,
+      attempted_at: i < 3 ? new Date(w.clock.now).toISOString() : old,
+      customer: { name: 'A B', phone: `90000000${String(i).padStart(2, '0')}`, preferred_language: null },
+    });
   const total = w.mock.ndrs.length;
   assert.equal((await w.svc.poll(main)).fresh, total);
   assert.deepEqual(await w.svc.poll(main), { seen: total, fresh: 0 });
@@ -73,7 +84,8 @@ test('on real shipments STOP covers every parcel of that phone number', async ()
 
 test('the timeline records every step', async () => {
   const c = await w.chat();
-  await c.say('tomorrow evening'); await c.say('yes');
+  await c.say('tomorrow evening');
+  await c.say('yes');
   const types = (await w.db.q(`SELECT type FROM events WHERE awb = $1 ORDER BY id`, [c.awb])).map((e) => e.type);
   assert.deepEqual(types, ['ndr_received', 'conversation_started', 'customer_confirmed', 'tms_write_requested', 'tms_write_done']);
 });
@@ -83,10 +95,18 @@ test('the desk reads every message in English and sees how it was understood', a
   await c.say('நாளை மாலை வாருங்கள்');
   await c.say('ஆம்');
   const m = await w.db.q(`SELECT author, text, en, heard FROM messages WHERE conv_id = $1 ORDER BY id`, [c.id]);
-  assert.deepEqual(m.map((x) => x.author), ['agent', 'customer', 'agent', 'customer', 'agent']);
-  assert.match(m[0]!.en, /could not reach you/); assert.match(m[2]!.en, /Is this correct/); assert.match(m[4]!.en, /We will deliver/);
+  assert.deepEqual(
+    m.map((x) => x.author),
+    ['agent', 'customer', 'agent', 'customer', 'agent'],
+  );
+  assert.match(m[0]!.en, /could not reach you/);
+  assert.match(m[2]!.en, /Is this correct/);
+  assert.match(m[4]!.en, /We will deliver/);
   assert.ok(m.filter((x) => x.author === 'agent').every((x) => /[\u0b80-\u0bff]/.test(x.text) && !/[\u0b80-\u0bff]/.test(x.en)));
-  assert.deepEqual(m[1]!.heard, { labels: ['tomorrow (Tue, 22 Dec)', 'evening'].map((x) => m[1]!.heard.labels.find((l: string) => l.startsWith(x.slice(0, 7))) ?? x), by: 'rules' });
+  assert.deepEqual(m[1]!.heard, {
+    labels: ['tomorrow (Tue, 22 Dec)', 'evening'].map((x) => m[1]!.heard.labels.find((l: string) => l.startsWith(x.slice(0, 7))) ?? x),
+    by: 'rules',
+  });
   assert.deepEqual(m[3]!.heard.labels, ['yes']);
 });
 
@@ -96,34 +116,50 @@ test('hand back: the agent answers what the customer wrote meanwhile', async () 
   assert.equal(await c.say('come tomorrow evening'), '');
   await w.svc.release(c.id, 'asha');
   const [last] = await w.db.q(`SELECT author, text FROM messages WHERE conv_id = $1 ORDER BY id DESC LIMIT 1`, [c.id]);
-  assert.equal(last!.author, 'agent'); assert.match(last!.text, /Is this correct/);
+  assert.equal(last!.author, 'agent');
+  assert.match(last!.text, /Is this correct/);
 });
 
-test('ready replies go out in the customer\'s language', async () => {
+test("ready replies go out in the customer's language", async () => {
   const c = await w.chat({ brand: 'boAt', customer: { name: 'Ravi', phone: '9000000008', preferred_language: 'hi' } });
   await w.svc.takeover(c.id, 'asha');
   await w.svc.opsMessage(c.id, { reply: 'brand' }, 'asha');
   const [m] = await w.db.q(`SELECT text, en FROM messages WHERE conv_id = $1 AND author = 'ops'`, [c.id]);
-  assert.match(m!.text, /boAt करता है/); assert.match(m!.en, /decided by boAt/);
+  assert.match(m!.text, /boAt करता है/);
+  assert.match(m!.en, /decided by boAt/);
   await assert.rejects(w.svc.opsMessage(c.id, { reply: 'nonsense' }, 'asha'), /unknown reply/);
 });
 
 test('safety audit: clean after real conversations, and it notices every broken rule', async () => {
   const { insights, safetyAudit } = await import('../src/insights.ts');
-  const c = await w.chat(), s = await w.chat();
-  await c.say('tomorrow evening'); await c.say('yes'); await s.say('STOP');
+  const c = await w.chat(),
+    s = await w.chat();
+  await c.say('tomorrow evening');
+  await c.say('yes');
+  await s.say('STOP');
   const rows = await safetyAudit(w.db);
   assert.equal(rows.length, 6);
   for (const r of rows) assert.equal(r.broken, 0, r.rule);
   assert.ok(rows[0]!.checked >= 1 && rows[1]!.checked >= 1);
   const [k] = await w.db.q(`SELECT * FROM writes WHERE conv_id = $1`, [c.id]);
   await w.db.q(`INSERT INTO messages (conv_id, author, text) VALUES ($1, 'agent', 'one more thing: 20% off')`, [s.id]);
-  await w.db.q(`INSERT INTO writes (id, tenant_id, awb, conv_id, action, payload, status, attempts, done_at) VALUES ('again', $1, $2, $3, 'reattempt', $4, 'done', 1, now())`, [k!.tenant_id, k!.awb, c.id, JSON.stringify({ ...k!.payload, note: 'other' })]);
-  await w.db.q(`INSERT INTO writes (id, tenant_id, awb, conv_id, action, payload, status) VALUES ('alone', $1, $2, $3, 'rto', '{}', 'done')`, [k!.tenant_id, s.awb, s.id]);
-  for (const prompt of ['call me on 9812345678', 'this is kavya speaking']) await w.svc.event(k!.tenant_id, c.awb, c.id, 'llm_call', { prompt });
+  await w.db.q(
+    `INSERT INTO writes (id, tenant_id, awb, conv_id, action, payload, status, attempts, done_at) VALUES ('again', $1, $2, $3, 'reattempt', $4, 'done', 1, now())`,
+    [k!.tenant_id, k!.awb, c.id, JSON.stringify({ ...k!.payload, note: 'other' })],
+  );
+  await w.db.q(
+    `INSERT INTO writes (id, tenant_id, awb, conv_id, action, payload, status) VALUES ('alone', $1, $2, $3, 'rto', '{}', 'done')`,
+    [k!.tenant_id, s.awb, s.id],
+  );
+  for (const prompt of ['call me on 9812345678', 'this is kavya speaking'])
+    await w.svc.event(k!.tenant_id, c.awb, c.id, 'llm_call', { prompt });
   await w.db.q(`UPDATE shipments SET ndr = jsonb_set(ndr, '{customer,name}', '"Kavya Rao"') WHERE awb = $1`, [c.awb]);
-  await w.svc.event(k!.tenant_id, c.awb, c.id, 'reminder_sent'); await w.svc.event(k!.tenant_id, c.awb, c.id, 'reminder_sent');
-  assert.deepEqual((await safetyAudit(w.db)).map((r) => r.broken), [1, 1, 1, 2, 1, 1]);
+  await w.svc.event(k!.tenant_id, c.awb, c.id, 'reminder_sent');
+  await w.svc.event(k!.tenant_id, c.awb, c.id, 'reminder_sent');
+  assert.deepEqual(
+    (await safetyAudit(w.db)).map((r) => r.broken),
+    [1, 1, 1, 2, 1, 1],
+  );
   const all = await insights(w.db);
   assert.ok(all.days.length === 14 && all.reasons.length >= 1 && all.contacted >= 2);
 });
@@ -138,19 +174,34 @@ test('the AI has a daily limit; after it the rules carry on alone', async () => 
 });
 
 test('living demo: customers appear, answer minutes later, and old desk cases are closed', async () => {
-  const { config } = await import('../src/config.ts'), { simulate } = await import('../src/demo.ts');
-  const demo = await world(), main = await demo.svc.tenant('main', 'tms_demo');
-  for (const reason_code of ['CUSTOMER_NOT_REACHABLE', 'ADDRESS_ISSUE', 'CUSTOMER_REFUSED', 'COD_NOT_READY', 'FUTURE_DELIVERY_REQUESTED']) for (let i = 0; i < 4; i++) await demo.svc.upsertNdr(main, demo.mock.addNdr({ awb: `DLV9${reason_code}${i}`, reason_code }));
+  const { config } = await import('../src/config.ts'),
+    { simulate } = await import('../src/demo.ts');
+  const demo = await world(),
+    main = await demo.svc.tenant('main', 'tms_demo');
+  for (const reason_code of ['CUSTOMER_NOT_REACHABLE', 'ADDRESS_ISSUE', 'CUSTOMER_REFUSED', 'COD_NOT_READY', 'FUTURE_DELIVERY_REQUESTED'])
+    for (let i = 0; i < 4; i++) await demo.svc.upsertNdr(main, demo.mock.addNdr({ awb: `DLV9${reason_code}${i}`, reason_code }));
   Object.assign(config, { demoSeed: 6 });
-  demo.svc.now = Date.now; demo.mock.now = Date.now;
+  demo.svc.now = Date.now;
+  demo.mock.now = Date.now;
   await simulate(demo.svc, main);
   demo.mock.faults.noSandbox = true; // from here on it has to make do with parcels of the feed
-  await simulate(demo.svc, main); await simulate(demo.svc, main);
-  const state = () => demo.db.q(`SELECT id, status, first_reply_at, sim, awb FROM conversations WHERE source = 'simulated' ORDER BY started_at`);
+  await simulate(demo.svc, main);
+  await simulate(demo.svc, main);
+  const state = () =>
+    demo.db.q(`SELECT id, status, first_reply_at, sim, awb FROM conversations WHERE source = 'simulated' ORDER BY started_at`);
   assert.equal((await state()).length, 6);
-  assert.ok((await state()).every((c) => !c.first_reply_at), 'nobody answers at once');
-  assert.ok((await state()).some((c) => c.awb.startsWith('DLVS')), 'some fail right now in the sandbox');
-  for (let i = 0; i < 6; i++) { await demo.db.q(`UPDATE conversations SET sim = sim || '{"due": 0}' WHERE sim IS NOT NULL`); await simulate(demo.svc, main); }
+  assert.ok(
+    (await state()).every((c) => !c.first_reply_at),
+    'nobody answers at once',
+  );
+  assert.ok(
+    (await state()).some((c) => c.awb.startsWith('DLVS')),
+    'some fail right now in the sandbox',
+  );
+  for (let i = 0; i < 6; i++) {
+    await demo.db.q(`UPDATE conversations SET sim = sim || '{"due": 0}' WHERE sim IS NOT NULL`);
+    await simulate(demo.svc, main);
+  }
   assert.equal((await state()).filter((c) => c.first_reply_at).length, 5, 'one in six never answers');
   assert.ok((await state()).every((c) => !c.sim));
   await demo.db.q(`UPDATE conversations SET status = 'needs_ops', last_out_at = now() - interval '3 days'`);

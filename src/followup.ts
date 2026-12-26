@@ -4,13 +4,17 @@ import { config } from './config.ts';
 import { istDate, istNow } from './dates.ts';
 import type { Row } from './db.ts';
 
-export interface Step { step: 'reminder' | 'call' | 'call_over' | 'desk'; at: number }
+export interface Step {
+  step: 'reminder' | 'call' | 'call_over' | 'desk';
+  at: number;
+}
 
 const MINUTE = 60_000;
 export const PAGE_OPEN_MS = 45_000; // the chat page reports every 15 s while it is open
-const pace = (fast: boolean) => fast // "Try it" with a silent customer: seconds instead of hours
-  ? { reminder: 20_000, next: 20_000, ring: 25_000 }
-  : { reminder: config.reminderAfterMin * MINUTE, next: config.handoffAfterMin * MINUTE, ring: MINUTE };
+const pace = (fast: boolean) =>
+  fast // "Try it" with a silent customer: seconds instead of hours
+    ? { reminder: 20_000, next: 20_000, ring: 25_000 }
+    : { reminder: config.reminderAfterMin * MINUTE, next: config.handoffAfterMin * MINUTE, ring: MINUTE };
 
 /** Nobody wants a reminder or a call at night: between 21:00 and 8:00 it waits until 8:00. */
 export function awake(at: number): number {
@@ -19,7 +23,8 @@ export function awake(at: number): number {
 }
 
 export function nextStep(c: Row, voiceAllowed: boolean): Step | null {
-  const p = pace(c.fast), polite = c.fast ? (at: number) => at : awake;
+  const p = pace(c.fast),
+    polite = c.fast ? (at: number) => at : awake;
   if (c.call_state === 'ringing') return { step: 'call_over', at: +c.called_at + p.ring };
   if (c.call_state === 'live') return { step: 'call_over', at: +c.seen_at + 2 * PAGE_OPEN_MS }; // they closed the page without hanging up
   if (c.status !== 'active' || c.opted_out || !c.last_out_at || +c.last_in_at > +c.last_out_at) return null;

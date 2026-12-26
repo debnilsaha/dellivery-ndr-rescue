@@ -2,13 +2,14 @@
 import express, { type Request } from 'express';
 import { cityForPincode } from './address.ts';
 import { newParcel, REASONS } from './demo.ts';
-import { param, perMinute, text, type App } from './http.ts';
+import { type App, param, perMinute, text } from './http.ts';
 import { metrics } from './insights.ts';
 import { UserError } from './service.ts';
 import { quickReplies } from './suggest.ts';
 
 export function chatApi({ svc, main }: App): express.Router {
-  const router = express.Router(), { db } = svc;
+  const router = express.Router(),
+    { db } = svc;
   const byToken = async (req: Request) => {
     const [row] = await db.q(`SELECT id FROM conversations WHERE chat_token = $1`, [param(req, 'token')]);
     if (!row) throw new UserError(404, 'chat not found');
@@ -17,13 +18,30 @@ export function chatApi({ svc, main }: App): express.Router {
 
   /** The open page asks every few seconds: only what is new since its last question goes over the wire. */
   router.get('/chat/:token', async (req, res) => {
-    const { c, next } = await svc.seen(await byToken(req)), state = c.state; // may send the reminder or start the call that is due
-    const messages = await db.q(`SELECT id, author, channel, text, at FROM messages WHERE conv_id = $1 AND id > $2 ORDER BY id`, [c.id, Number(req.query.after) || 0]);
+    const { c, next } = await svc.seen(await byToken(req)),
+      state = c.state; // may send the reminder or start the call that is due
+    const messages = await db.q(`SELECT id, author, channel, text, at FROM messages WHERE conv_id = $1 AND id > $2 ORDER BY id`, [
+      c.id,
+      Number(req.query.after) || 0,
+    ]);
     const show = ['demo', 'simulated'].includes(c.source); // the look behind the scenes is for made-up customers only
-    const events = show ? await db.q(`SELECT id, type, detail, at FROM events WHERE tenant_id = $1 AND awb = $2 AND id > $3 ORDER BY id`, [c.tenant_id, c.awb, Number(req.query.events) || 0]) : undefined;
+    const events = show
+      ? await db.q(`SELECT id, type, detail, at FROM events WHERE tenant_id = $1 AND awb = $2 AND id > $3 ORDER BY id`, [
+          c.tenant_id,
+          c.awb,
+          Number(req.query.events) || 0,
+        ])
+      : undefined;
     const open = c.status === 'active' || c.status === 'resolved';
     res.json({
-      brand: c.brand, lang: c.lang, awb: c.awb, status: c.status, opted_out: c.status === 'opted_out' || c.opted_out, call: c.call_state, messages, events,
+      brand: c.brand,
+      lang: c.lang,
+      awb: c.awb,
+      status: c.status,
+      opted_out: c.status === 'opted_out' || c.opted_out,
+      call: c.call_state,
+      messages,
+      events,
       suggestions: open ? quickReplies(state, c.ndr, await svc.brand(c.brand), c.lang, svc.now()) : [],
       next: show && next ? { step: next.step, in_s: Math.max(0, Math.round((next.at - svc.now()) / 1000)) } : null,
       // Browsers send speech to their maker's servers. An address must not go there, so it has to be typed.
@@ -46,7 +64,10 @@ export function chatApi({ svc, main }: App): express.Router {
     const wish = {
       reason_code: REASONS.find((r) => r === req.body?.reason_code) ?? REASONS[0]!,
       language: ['en', 'hi', 'hinglish', 'ta'].find((l) => l === req.body?.language) ?? 'en',
-      customer_name: String(req.body?.name || 'Asha Rao').replace(/[^\p{L}\p{M} .]/gu, '').slice(0, 40) || 'Asha Rao',
+      customer_name:
+        String(req.body?.name || 'Asha Rao')
+          .replace(/[^\p{L}\p{M} .]/gu, '')
+          .slice(0, 40) || 'Asha Rao',
     };
     const c = await newParcel(svc, await main(), wish, 'demo', req.body?.silent === true);
     res.json({ awb: c.awb, chat_url: `/chat/${c.chatToken}` });
@@ -57,7 +78,18 @@ export function chatApi({ svc, main }: App): express.Router {
   router.get('/stats', async (_req, res) => {
     if (Date.now() - stats.at > 60_000) {
       const m = await metrics(db);
-      stats = { at: Date.now(), body: { contacted: m.contacted, resolved: m.resolved, rescued_pct: m.rescued_pct, cost_per_rescue_inr: m.cost_per_rescue_inr, median_resolve_s: m.median_resolve_s, tms_updates: m.writes_done, lost_responses_recovered: m.lost_responses_recovered } };
+      stats = {
+        at: Date.now(),
+        body: {
+          contacted: m.contacted,
+          resolved: m.resolved,
+          rescued_pct: m.rescued_pct,
+          cost_per_rescue_inr: m.cost_per_rescue_inr,
+          median_resolve_s: m.median_resolve_s,
+          tms_updates: m.writes_done,
+          lost_responses_recovered: m.lost_responses_recovered,
+        },
+      };
     }
     res.json(stats.body);
   });
@@ -67,7 +99,10 @@ export function chatApi({ svc, main }: App): express.Router {
     if (!/^\d{6}$/.test(pin)) throw new UserError(400, 'A pincode has 6 digits');
     if (!pins.has(pin)) {
       if (pins.size > 2000) pins.clear();
-      pins.set(pin, { ...(await (await svc.tms(await main(), { urgent: false, maxAttempts: 3 })).checkPincode(pin)), city: cityForPincode(pin) ?? null });
+      pins.set(pin, {
+        ...(await (await svc.tms(await main(), { urgent: false, maxAttempts: 3 })).checkPincode(pin)),
+        city: cityForPincode(pin) ?? null,
+      });
     }
     res.json(pins.get(pin));
   });

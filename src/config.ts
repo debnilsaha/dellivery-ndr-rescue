@@ -9,12 +9,22 @@ const flag = (name: string, fallback = false) =>
   process.env[name] === undefined ? fallback : ['1', 'true', 'yes', 'on'].includes(process.env[name]!.toLowerCase());
 
 type Provider = 'openai' | 'anthropic' | 'compatible' | 'none';
-const llmProvider = (process.env.LLM_PROVIDER
-  || (process.env.OPENAI_API_KEY ? 'openai' : process.env.ANTHROPIC_API_KEY ? 'anthropic' : process.env.LLM_BASE_URL ? 'compatible' : 'none')) as Provider;
+const llmProvider = (process.env.LLM_PROVIDER ||
+  (process.env.OPENAI_API_KEY
+    ? 'openai'
+    : process.env.ANTHROPIC_API_KEY
+      ? 'anthropic'
+      : process.env.LLM_BASE_URL
+        ? 'compatible'
+        : 'none')) as Provider;
 
 export const config = {
   port: num('PORT', 3000),
-  publicUrl: (process.env.PUBLIC_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) || '').replace(/\/$/, ''),
+  publicUrl: (
+    process.env.PUBLIC_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) ||
+    ''
+  ).replace(/\/$/, ''),
   databaseUrl: process.env.DATABASE_URL || '',
   databaseCa: (process.env.DATABASE_CA || '').replace(/\\n/g, '\n'), // PEM, when the server uses its own certificate authority
   dataDir: process.env.DATA_DIR || '.data/pg',

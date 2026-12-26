@@ -17,17 +17,17 @@
     <p class="hint" id="or" hidden>or log in</p>
     <label>User name<input name="user" autocomplete="username" required></label>
     <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
-    <button>Log in</button>
+    <button type="submit">Log in</button>
     <p class="err" role="alert"></p>
   </form>
   <div id="app" hidden>
     <header class="rail">
       <a href="/home" title="Landing page"><img src="/static/icon.svg" alt="Dellivery" width="34" height="34"></a>
       <nav id="tabs" aria-label="Sections"></nav>
-      <button id="logout" class="quiet"><span data-icon="logout"></span>Log out</button>
+      <button type="button" id="logout" class="quiet"><span data-icon="logout"></span>Log out</button>
     </header>
     <main id="view"></main>
   </div>
-  <button id="paused" hidden>Paused to save the free server. Click to continue.</button>
+  <button type="button" id="paused" hidden>Paused to save the free server. Click to continue.</button>
 </body>
 </html>

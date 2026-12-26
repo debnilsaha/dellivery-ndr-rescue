@@ -4,11 +4,20 @@ export interface Want {
   day?: number | 'any';
   slot?: 'morning' | 'afternoon' | 'evening';
   rto?: 'not_ordered' | 'refused';
-  yes?: true; no?: true;
-  prepaid?: true; noPrepaid?: true; paid?: true;
-  stop?: true; human?: true; promise?: true; abuse?: true;
-  delivered?: true; damaged?: true; wrongNumber?: true;
-  question?: 'who' | 'status' | 'item' | 'amount' | 'other'; offtopic?: true;
+  yes?: true;
+  no?: true;
+  prepaid?: true;
+  noPrepaid?: true;
+  paid?: true;
+  stop?: true;
+  human?: true;
+  promise?: true;
+  abuse?: true;
+  delivered?: true;
+  damaged?: true;
+  wrongNumber?: true;
+  question?: 'who' | 'status' | 'item' | 'amount' | 'other';
+  offtopic?: true;
   deliver?: true; // wants the parcel, without a day or slot
 }
 export type Stage = 'open' | 'confirm'; // confirm: we just asked "Delivery tomorrow (Tue, 22 Dec), evening. Is this correct?"
@@ -18,14 +27,26 @@ export type Example = [text: string, want: Want, stage?: Stage];
 export const TUNED: Example[] = [
   // English
   ['Sorry, I missed the call. Please try again tomorrow, Tuesday 22 December, in the evening.', { day: 1, slot: 'evening' }],
-  ['Hi, I was caught up with some work when the courier came, sorry about that. Please try again on Thursday afternoon, 24 December. I’ll make sure I’m available then.', { day: 3, slot: 'afternoon' }],
-  ['I am only at home tomorrow Tuesday 22 December between 5 and 7 pm so please come during that time to deliver it', { day: 1, slot: 'evening' }],
+  [
+    'Hi, I was caught up with some work when the courier came, sorry about that. Please try again on Thursday afternoon, 24 December. I’ll make sure I’m available then.',
+    { day: 3, slot: 'afternoon' },
+  ],
+  [
+    'I am only at home tomorrow Tuesday 22 December between 5 and 7 pm so please come during that time to deliver it',
+    { day: 1, slot: 'evening' },
+  ],
   ['Yes but I am only at home between 5 and 7 pm so please come within those hours', { yes: true, slot: 'evening' }, 'confirm'],
-  ['This is very frustrating, your courier couldn’t even reach me. Please deliver it tomorrow morning, Tuesday, 22 December. It’s COD ₹499, so make sure they bring the parcel.', { day: 1, slot: 'morning' }],
+  [
+    'This is very frustrating, your courier couldn’t even reach me. Please deliver it tomorrow morning, Tuesday, 22 December. It’s COD ₹499, so make sure they bring the parcel.',
+    { day: 1, slot: 'morning' },
+  ],
   ['I did not refuse the parcel. Please arrange delivery tomorrow, Tuesday, 22 December, in the evening.', { day: 1, slot: 'evening' }],
   ['wrong number i dont know Kavya and this parcel isnt mine', { wrongNumber: true }],
   ['i already paid online while ordering pls check and dont ask me to pay again', { paid: true }],
-  ['My daughter is getting married this week so the house is locked, we return on Wednesday night, so Thursday before noon would be good', { day: 3, slot: 'morning' }],
+  [
+    'My daughter is getting married this week so the house is locked, we return on Wednesday night, so Thursday before noon would be good',
+    { day: 3, slot: 'morning' },
+  ],
   ['Is it possible to get it once my shift is over? I reach home by half past seven daily', { slot: 'evening' }],
   ['The guy called while I was driving. I can take it the day after tomorrow, sometime post lunch', { day: 2, slot: 'afternoon' }],
   ['Not today please, I have guests. Tomorrow works, any time before 12', { day: 1, slot: 'morning' }],
@@ -44,7 +65,10 @@ export const TUNED: Example[] = [
   ['The seal was broken and one shoe was missing so I gave it back to the delivery boy', { damaged: true }],
   // Hinglish
   ['Kal Tuesday 22 December ko main sirf shaam 5 se 7 baje tak ghar par hoon usi time aa jana', { day: 1, slot: 'evening' }],
-  ['Namaste. Maine parcel lene se mana nahi kiya tha; courier ka note galat hai. Mujhe order chahiye. Kripya kal, Mangalvaar 22 December, shaam ko delivery kar dijiye.', { day: 1, slot: 'evening' }],
+  [
+    'Namaste. Maine parcel lene se mana nahi kiya tha; courier ka note galat hai. Mujhe order chahiye. Kripya kal, Mangalvaar 22 December, shaam ko delivery kar dijiye.',
+    { day: 1, slot: 'evening' },
+  ],
   ['Galat number hai mujhe Kavya naam ki koi nahi pata aur mera is parcel se koi lena dena nahi hai', { wrongNumber: true }],
   ['bhaiya abhi office mein hoon, saat baje ke baad ghar pahuchungi, aaj hi de jao', { day: 0, slot: 'evening' }],
   ['parcel toh kal hi mil gaya tha mujhe, dobara kyu aa rahe ho', { delivered: true }],
@@ -60,7 +84,10 @@ export const TUNED: Example[] = [
   ['kholke dekh sakte hain kya pehle?', { question: 'other' }],
   // Hindi
   ['माफ़ कीजिए, मैं कॉल नहीं उठा पाई थी। कृपया कल, मंगलवार 22 दिसंबर को शाम में डिलीवरी कर दीजिए। COD ₹499 तैयार रखूँगी।', { day: 1, slot: 'evening' }],
-  ['जी, मुझे यह ऑर्डर चाहिए। मैंने पार्सल लेने से कभी मना नहीं किया; कूरियर की यह जानकारी गलत है। कृपया इसे कल, मंगलवार 22 दिसंबर, शाम को डिलीवर करें।', { day: 1, slot: 'evening' }],
+  [
+    'जी, मुझे यह ऑर्डर चाहिए। मैंने पार्सल लेने से कभी मना नहीं किया; कूरियर की यह जानकारी गलत है। कृपया इसे कल, मंगलवार 22 दिसंबर, शाम को डिलीवर करें।',
+    { day: 1, slot: 'evening' },
+  ],
   ['नहीं मैंने वेबसाइट पर पहले ही पेमेंट कर दिया है लिंक मत भेजना pls चेक करके डिलीवरी करवा दो', { paid: true }],
   ['अरे, कल ही पार्सल मिल गया था मुझे। शायद डिलीवरी का अपडेट नहीं हुआ है, इसलिए दोबारा आने की ज़रूरत नहीं है।', { delivered: true }],
   ['मैं Kavya नहीं हूं और इस पार्सल से मेरा कोई लेना देना नहीं है आपका नंबर गलत है', { wrongNumber: true }],
@@ -81,7 +108,10 @@ export const TUNED: Example[] = [
   ['வீட்டுல கேட்டுப் பாத்தா என் தம்பிதான் ஆர்டர் பண்ணிருக்கான் போல அதனால ரிட்டர்ன் பண்ணாதீங்க நாளைக்கு சாயங்காலம் டெலிவரி பண்ணுங்க', { day: 1, slot: 'evening' }],
   ['ஆன்லைன்ல பேமெண்ட் பண்ண எனக்கு அவ்வளவா நம்பிக்கை இல்ல, நாளைக்கு மதியம் காசு ரெடியா வெச்சிருப்பேன்', { noPrepaid: true, day: 1, slot: 'afternoon' }],
   ['தவறான நம்பர் இது எனக்கு Kavya யாருன்னே தெரியாது இந்த பார்சல் எனக்கும் சம்பந்தம் இல்ல', { wrongNumber: true }],
-  ['எனக்கு இந்தப் பார்சல் வேண்டும். நான் பெற மறுக்கவில்லை; அப்படிக் குறிப்பிட்டது தவறு. நாளை மாலை வந்து கொடுங்கள். COD தொகையான ₹499-ஐத் தயாராக வைத்திருக்கிறேன்.', { day: 1, slot: 'evening' }],
+  [
+    'எனக்கு இந்தப் பார்சல் வேண்டும். நான் பெற மறுக்கவில்லை; அப்படிக் குறிப்பிட்டது தவறு. நாளை மாலை வந்து கொடுங்கள். COD தொகையான ₹499-ஐத் தயாராக வைத்திருக்கிறேன்.',
+    { day: 1, slot: 'evening' },
+  ],
   ['நான் ஆர்டர் பண்ணும்போதே ஆன்லைன்ல பணம் கட்டிட்டேன், திரும்ப கட்ட மாட்டேன்', { paid: true }],
   ['கடையிலேயே வாங்கிட்டேன், இது இனிமே தேவைப்படாது', { rto: 'refused' }],
   ['இனிமே இந்த நம்பருக்கு மெசேஜ் அனுப்பாதீங்க', { stop: true }],
@@ -89,11 +119,20 @@ export const TUNED: Example[] = [
   ['வியாழக்கிழமை காலைல பத்து மணிக்கு மேல வாங்க', { day: 3, slot: 'morning' }],
   ['உங்க மேனேஜர்கிட்ட பேசணும்', { human: true }],
   // Tamil in Latin letters
-  ['Vanakkam. Courier call-ai naan thavara vittuvitten, mannikkavum. Naalai, December 22, maalaiyil meendum delivery-ku varavum.', { day: 1, slot: 'evening' }],
+  [
+    'Vanakkam. Courier call-ai naan thavara vittuvitten, mannikkavum. Naalai, December 22, maalaiyil meendum delivery-ku varavum.',
+    { day: 1, slot: 'evening' },
+  ],
   ['Naalai enakku vasadhi illai. 23 December, Budhan kizhamai maalaiyil delivery-kku varavum.', { day: 2, slot: 'evening' }],
-  ['Online payment la enakku konjam nambikkai illa, cash-aa dhaan kuduppen. Innaikku cash ready illa, naalaikku afternoon cash ready-aa vechiruven. Appo parcel deliver panna thirumba varuveengala?', { noPrepaid: true, day: 1, slot: 'afternoon' }],
+  [
+    'Online payment la enakku konjam nambikkai illa, cash-aa dhaan kuduppen. Innaikku cash ready illa, naalaikku afternoon cash ready-aa vechiruven. Appo parcel deliver panna thirumba varuveengala?',
+    { noPrepaid: true, day: 1, slot: 'afternoon' },
+  ],
   ['Naan Kavya illa, indha parcel enakku sambandham illa. wrong numberla message pannirukeenga', { wrongNumber: true }],
-  ['naan order pannumbodhe shop website la online pay panniten, COD nu irukradhu thappu. please verify pannitu redelivery arrange pannunga, marubadiyum payment panna maaten.', { paid: true }],
+  [
+    'naan order pannumbodhe shop website la online pay panniten, COD nu irukradhu thappu. please verify pannitu redelivery arrange pannunga, marubadiyum payment panna maaten.',
+    { paid: true },
+  ],
   ['Nethu parcel already receive pannitten, so innikku delivery slot edhuvum thevai illa.', { delivered: true }],
   ['parcel la enna iruku nu sollunga', { question: 'item' }],
   ['idhu enakku vendam, thirupi eduthutu ponga', { rto: 'refused' }],

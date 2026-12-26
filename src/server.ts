@@ -22,10 +22,16 @@ app.set('trust proxy', 1);
 app.disable('x-powered-by');
 // Scripts, styles and requests only from our own address: injected markup could not run or phone home.
 const HEADERS = {
-  'content-security-policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
-  'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY',
+  'content-security-policy':
+    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'no-referrer',
+  'x-frame-options': 'DENY',
 };
-app.use((_req, res, next) => { res.set(HEADERS); next(); });
+app.use((_req, res, next) => {
+  res.set(HEADERS);
+  next();
+});
 app.use(express.json({ limit: '64kb' }));
 
 /** Just after a cold start the TMS connection may still be coming up: wait a little before giving up. */
@@ -37,13 +43,20 @@ const main = async (): Promise<string> => {
 
 app.get('/healthz', async (_req, res) => {
   await db.q('SELECT 1');
-  res.json({ ok: true, tms_connected: Boolean(mainTenant), eval_hooks: config.evalHooks, llm: llmEnabled() ? config.llmModel : 'off (rules only)' });
+  res.json({
+    ok: true,
+    tms_connected: Boolean(mainTenant),
+    eval_hooks: config.evalHooks,
+    llm: llmEnabled() ? config.llmModel : 'off (rules only)',
+  });
 });
 
 // ---------- test hooks (EVAL_HOOKS=1) ----------
-const evalOnly = (_req: Request, res: Response, next: NextFunction) => (config.evalHooks ? next() : void res.status(404).json({ error: 'not found' }));
+const evalOnly = (_req: Request, res: Response, next: NextFunction) =>
+  config.evalHooks ? next() : void res.status(404).json({ error: 'not found' });
 app.post('/api/eval/conversations', evalOnly, async (req, res) => {
-  const awb = text(req.body?.awb, 'awb', 64).trim(), key = text(req.body?.tms_api_key, 'tms_api_key', 200).trim();
+  const awb = text(req.body?.awb, 'awb', 64).trim(),
+    key = text(req.body?.tms_api_key, 'tms_api_key', 200).trim();
   const c = await svc.startByAwb(await svc.tenant('eval', key), awb, 'eval');
   res.json({ conversation_id: c.id, messages: c.messages });
 });
@@ -58,11 +71,15 @@ app.post('/api/webhooks/tms/:token', async (req, res) => {
   const b = req.body ?? {};
   const awb = b.awb ?? b.data?.awb ?? b.ndr?.awb ?? b.event?.awb;
   res.status(202).json({ ok: true }); // answer fast, work afterwards; the poller covers anything we miss
-  if (typeof awb === 'string') later('webhook', async () => {
-    const tenant = await main();
-    const ndr = await (await svc.tms(tenant, { urgent: false })).getNdr(awb);
-    if (ndr && await svc.upsertNdr(tenant, ndr)) { await svc.event(tenant, awb, null, 'webhook_received'); await svc.autoContact(tenant, ndr); }
-  });
+  if (typeof awb === 'string')
+    later('webhook', async () => {
+      const tenant = await main();
+      const ndr = await (await svc.tms(tenant, { urgent: false })).getNdr(awb);
+      if (ndr && (await svc.upsertNdr(tenant, ndr))) {
+        await svc.event(tenant, awb, null, 'webhook_received');
+        await svc.autoContact(tenant, ndr);
+      }
+    });
 });
 
 // ---------- scheduled jobs (serverless hosts only, see EXTERNAL_JOBS) ----------
@@ -70,16 +87,22 @@ app.post('/api/jobs/tick', async (req, res) => {
   if (!config.externalJobs || !same(req.get('authorization') ?? '', `Bearer ${jobsToken()}`)) throw new UserError(404, 'not found');
   res.status(202).json({ ok: true });
   // One tick at a time: a long full sync or seeding run makes the next ticks skip.
-  later('tick', () => svc.lease('jobs', async () => {
-    const until = Date.now() + 200_000; // the host stops us after 300 s
-    const step = (name: string, job: () => Promise<void>) => job().catch((e) => log('warn', `${name}_failed`, { error: e }));
-    await step('outbox', () => svc.drainOutbox());
-    await step('chase', () => svc.chase());
-    const tenant = await main(); // last: the steps above must run even while our own tenant cannot connect
-    await step('webhook', registerWebhook);
-    await step('poll', () => svc.sync(tenant));
-    if (config.demoSeed) await step('demo', () => simulate(svc, tenant, until));
-  }, false));
+  later('tick', () =>
+    svc.lease(
+      'jobs',
+      async () => {
+        const until = Date.now() + 200_000; // the host stops us after 300 s
+        const step = (name: string, job: () => Promise<void>) => job().catch((e) => log('warn', `${name}_failed`, { error: e }));
+        await step('outbox', () => svc.drainOutbox());
+        await step('chase', () => svc.chase());
+        const tenant = await main(); // last: the steps above must run even while our own tenant cannot connect
+        await step('webhook', registerWebhook);
+        await step('poll', () => svc.sync(tenant));
+        if (config.demoSeed) await step('demo', () => simulate(svc, tenant, until));
+      },
+      false,
+    ),
+  );
 });
 
 // ---------- customers and desk ----------
@@ -97,7 +120,8 @@ app.use('/api', (_req, res) => void res.status(404).json({ error: 'not found' })
 app.use((e: any, _req: Request, res: Response, _next: NextFunction) => {
   if (res.headersSent) return;
   if (e instanceof UserError) return void res.status(e.status).json({ error: e.message });
-  if (e instanceof TmsError) return void res.status(e.status === 401 || e.status === 404 ? e.status : 502).json({ error: `TMS: ${e.message}` });
+  if (e instanceof TmsError)
+    return void res.status(e.status === 401 || e.status === 404 ? e.status : 502).json({ error: `TMS: ${e.message}` });
   if (e?.type === 'entity.parse.failed' || e?.type === 'entity.too.large') return void res.status(400).json({ error: 'invalid JSON body' });
   log('error', 'unhandled', { error: e });
   res.status(500).json({ error: 'internal error' });
@@ -116,16 +140,19 @@ async function connect(): Promise<string> {
     await svc.tms(saved.id); // throws when APP_SECRET no longer fits the stored key
     return saved.id as string;
   };
-  return await known() ?? (await svc.lease('boot', async () => {
-    const other = await known(); // another instance may have been faster
-    if (other) return other;
-    const id = await svc.tenant('main', (await Tms.createTenant('dellivery-ndr-rescue')).api_key);
-    await svc.setting('main_tenant', id);
-    return id;
-  }))!;
+  return (
+    (await known()) ??
+    (await svc.lease('boot', async () => {
+      const other = await known(); // another instance may have been faster
+      if (other) return other;
+      const id = await svc.tenant('main', (await Tms.createTenant('dellivery-ndr-rescue')).api_key);
+      await svc.setting('main_tenant', id);
+      return id;
+    }))!
+  );
 }
 async function boot(): Promise<void> {
-  const tenant = mainTenant = await connect();
+  const tenant = (mainTenant = await connect());
   if (!config.background || config.externalJobs) return; // the scheduler does the rest, see /api/jobs/tick
   void registerWebhook().catch((e) => log('warn', 'webhook_registration_failed', { error: e }));
   loop('poll', config.pollIntervalMs, () => svc.sync(tenant));
@@ -134,7 +161,10 @@ async function boot(): Promise<void> {
 /** Once per address and TMS key, not on every start. */
 async function registerWebhook(): Promise<void> {
   if (!config.publicUrl) return;
-  const url = `${config.publicUrl}/api/webhooks/tms/${webhookToken}`, mark = createHash('sha256').update(mainTenant + url).digest('hex');
+  const url = `${config.publicUrl}/api/webhooks/tms/${webhookToken}`,
+    mark = createHash('sha256')
+      .update(mainTenant + url)
+      .digest('hex');
   const [known] = await db.q(`SELECT value FROM settings WHERE key = 'webhook'`);
   if (known?.value === mark) return;
   await (await svc.tms(mainTenant!, { urgent: false, maxAttempts: 2 })).registerWebhook(url);
@@ -153,12 +183,25 @@ if (config.background && !config.externalJobs) {
   loop('outbox', 5000, () => svc.drainOutbox());
   loop('chase', 15_000, () => svc.chase());
 }
-const server = process.env.VERCEL ? null : app.listen(config.port, () => log('info', 'listening', { port: config.port, eval_hooks: config.evalHooks, llm: llmEnabled() ? config.llmModel : 'off' }));
+const server = process.env.VERCEL
+  ? null
+  : app.listen(config.port, () =>
+      log('info', 'listening', { port: config.port, eval_hooks: config.evalHooks, llm: llmEnabled() ? config.llmModel : 'off' }),
+    );
 void (async () => {
   for (let wait = 2000; ; wait = Math.min(wait * 2, 60_000)) {
-    try { return void (await boot()); } catch (e) { log('warn', 'tms_boot_failed', { error: e }); await new Promise((r) => setTimeout(r, wait)); }
+    try {
+      return void (await boot());
+    } catch (e) {
+      log('warn', 'tms_boot_failed', { error: e });
+      await new Promise((r) => setTimeout(r, wait));
+    }
   }
 })();
-for (const sig of ['SIGTERM', 'SIGINT'] as const) process.on(sig, () => { server?.close(); setTimeout(() => void db.close().finally(() => process.exit(0)), 1500); });
+for (const sig of ['SIGTERM', 'SIGINT'] as const)
+  process.on(sig, () => {
+    server?.close();
+    setTimeout(() => void db.close().finally(() => process.exit(0)), 1500);
+  });
 
 export default app; // Vercel calls the app itself instead of listening on a port

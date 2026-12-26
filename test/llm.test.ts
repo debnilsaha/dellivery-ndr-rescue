@@ -1,33 +1,76 @@
 // The LLM path end to end against stub servers: what we send, how we use the answer, what happens when it fails.
-import test, { after } from 'node:test';
+
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import test, { after } from 'node:test';
 
-const EMPTY = { language: 'english', answer: 'none', request: 'none', day: 'none', date: null, second_day: 'none', slot: 'none', from_hour: null, to_hour: null, payment: 'none', address: 'none', facts: [], question: 'none' };
+const EMPTY = {
+  language: 'english',
+  answer: 'none',
+  request: 'none',
+  day: 'none',
+  date: null,
+  second_day: 'none',
+  slot: 'none',
+  from_hour: null,
+  to_hour: null,
+  payment: 'none',
+  address: 'none',
+  facts: [],
+  question: 'none',
+};
 const seen: string[] = [];
 let answer: unknown = EMPTY;
 let broken = false;
 const stub = createServer((req, res) => {
   let raw = '';
-  req.on('data', (c) => (raw += c)).on('end', () => {
-    seen.push(raw);
-    res.writeHead(broken ? 500 : 200, { 'content-type': 'application/json' });
-    const text = JSON.stringify(answer);
-    res.end(JSON.stringify(req.url!.includes('/v1/messages')
-      ? { id: 'msg_1', type: 'message', role: 'assistant', model: 'claude-opus-5-6', content: [{ type: 'text', text }], stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 500, output_tokens: 40 } }
-      : { choices: [{ message: { content: text } }], usage: { prompt_tokens: 500, completion_tokens: 40 } }));
-  });
+  req
+    .on('data', (c) => (raw += c))
+    .on('end', () => {
+      seen.push(raw);
+      res.writeHead(broken ? 500 : 200, { 'content-type': 'application/json' });
+      const text = JSON.stringify(answer);
+      res.end(
+        JSON.stringify(
+          req.url!.includes('/v1/messages')
+            ? {
+                id: 'msg_1',
+                type: 'message',
+                role: 'assistant',
+                model: 'claude-opus-5-6',
+                content: [{ type: 'text', text }],
+                stop_reason: 'end_turn',
+                stop_sequence: null,
+                usage: { input_tokens: 500, output_tokens: 40 },
+              }
+            : { choices: [{ message: { content: text } }], usage: { prompt_tokens: 500, completion_tokens: 40 } },
+        ),
+      );
+    });
 });
 await new Promise<void>((r) => stub.listen(0, '127.0.0.1', r));
 const url = `http://127.0.0.1:${(stub.address() as AddressInfo).port}`;
-Object.assign(process.env, { ANTHROPIC_API_KEY: 'test', ANTHROPIC_BASE_URL: url, LLM_PROVIDER: 'anthropic', LLM_USD_PER_M_INPUT: '4', LLM_USD_PER_M_OUTPUT: '20' });
+Object.assign(process.env, {
+  ANTHROPIC_API_KEY: 'test',
+  ANTHROPIC_BASE_URL: url,
+  LLM_PROVIDER: 'anthropic',
+  LLM_USD_PER_M_INPUT: '4',
+  LLM_USD_PER_M_OUTPUT: '20',
+});
 const { world } = await import('./helpers.ts');
 const { config } = await import('../src/config.ts');
 const w = await world();
-after(async () => { stub.closeAllConnections(); stub.close(); await w.close(); });
+after(async () => {
+  stub.closeAllConnections();
+  stub.close();
+  await w.close();
+});
 /** The customer message as the LLM got it. */
-const sent = (i = -1) => JSON.parse(seen.at(i)!).messages.at(-1).content.match(/"""([\s\S]*)"""/)[1] as string;
+const sent = (i = -1) =>
+  JSON.parse(seen.at(i)!)
+    .messages.at(-1)
+    .content.match(/"""([\s\S]*)"""/)[1] as string;
 
 for (const provider of ['anthropic', 'openai', 'compatible'] as const) {
   test(`${provider}: an unusual phrasing is read by the LLM, confirmed, then booked; cost is recorded`, async () => {
@@ -38,7 +81,8 @@ for (const provider of ['anthropic', 'openai', 'compatible'] as const) {
     const c = await w.chat();
     assert.match(await c.say('Kavya here, somebody gets back once the kids finish school, ring 9167021521'), /correct/);
     assert.equal(seen.length, 1);
-    for (const leak of ['Kavya', 'Sharma', '9167021521', 'Civil Lines', '400021']) assert.ok(!seen[0]!.includes(leak), `${leak} reached the LLM`);
+    for (const leak of ['Kavya', 'Sharma', '9167021521', 'Civil Lines', '400021'])
+      assert.ok(!seen[0]!.includes(leak), `${leak} reached the LLM`);
     assert.equal(c.count('REATTEMPT_SCHEDULED'), 0, 'the LLM alone can never cause a write');
     await c.say('yes');
     assert.equal(seen.length, 1, 'short messages do not need the LLM');
@@ -55,7 +99,8 @@ test('while an address is discussed, only everyday words are sent', async () => 
   await c.say('Please deliver to Flat 9, Rose Villa, Baner Road, near Ganesh temple, 400021 tomorrow evening');
   assert.equal(sent(), 'please deliver to flat [X], near [X], [PIN] tomorrow evening');
   await c.say('My cousin Raghav lives there now, his number is 98765 43210 and the gate is blue');
-  for (const leak of ['Rose', 'Villa', 'Baner', 'Ganesh', 'Raghav', '98765', '400021', ' 9']) assert.ok(!sent(-2).includes(leak) && !sent().includes(leak), `${leak} reached the LLM`);
+  for (const leak of ['Rose', 'Villa', 'Baner', 'Ganesh', 'Raghav', '98765', '400021', ' 9'])
+    assert.ok(!sent(-2).includes(leak) && !sent().includes(leak), `${leak} reached the LLM`);
 });
 test('an address in the middle of another conversation is not sent either', async () => {
   answer = { ...EMPTY, day: 'tomorrow', slot: 'morning' };

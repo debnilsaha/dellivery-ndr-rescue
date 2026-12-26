@@ -5,9 +5,16 @@ import { toast } from './ui.js';
 export const shell = { showLogin() {}, refresh: async () => {} };
 
 /** Runs an action of the operator: a problem becomes a message, an expired session the login. */
-export const guard = (fn) => async (...args) => {
-  try { return await fn(...args); } catch (e) { if (e.status === 401) shell.showLogin(); else toast(e.message); }
-};
+export const guard =
+  (fn) =>
+  async (...args) => {
+    try {
+      return await fn(...args);
+    } catch (e) {
+      if (e.status === 401) shell.showLogin();
+      else toast(e.message);
+    }
+  };
 /** After the operator has done something: load at once. */
 export const refresh = guard(() => shell.refresh());
 

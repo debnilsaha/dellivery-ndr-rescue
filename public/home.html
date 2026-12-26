@@ -40,7 +40,7 @@
       <div class="choices">
         <fieldset><legend>Language on file</legend><div id="languages" class="segments"></div></fieldset>
         <label>Name<input name="name" value="Asha Rao" maxlength="40" autocomplete="off"></label>
-        <button class="primary"><span data-icon="message"></span><span class="label">Open the chat</span></button>
+        <button type="submit" class="primary"><span data-icon="message"></span><span class="label">Open the chat</span></button>
       </div>
       <p class="err" role="alert"></p>
     </form>
@@ -59,7 +59,7 @@
       <form id="pin" class="panel">
         <h2>Do we deliver there?</h2>
         <p>The same check the assistant makes before it accepts a new address.</p>
-        <div class="row"><input name="pin" inputmode="numeric" pattern="\d{6}" maxlength="6" placeholder="600020" aria-label="Pincode" required><button>Check</button></div>
+        <div class="row"><input name="pin" inputmode="numeric" pattern="\d{6}" maxlength="6" placeholder="600020" aria-label="Pincode" required><button type="submit">Check</button></div>
         <p id="pin-result" role="status"></p>
       </form>
     </div>

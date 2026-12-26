@@ -9,8 +9,10 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: npm run test:browser   # GitHub's machines have Chrome
       - run: npm run eval
   image:
     runs-on: ubuntu-latest
