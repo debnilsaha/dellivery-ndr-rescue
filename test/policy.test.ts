@@ -96,13 +96,24 @@ test('damaged and "send it back": the return is confirmed first, and the desk st
   assert.equal(c.count('RTO_CONFIRMED'), 1);
   assert.match((await c.row()).attention!, /damaged/);
 });
-test('"cheaper or I do not want it": no promise, then their choice; asking again to return it is accepted', async () => {
-  const c = await w.chat({ reason_code: 'CUSTOMER_REFUSED' });
-  assert.match(await c.say('give me a discount or cancel it'), /cannot[\s\S]*(want|send)/i);
-  assert.equal(c.count('RTO_CONFIRMED'), 0);
-  await c.say('no discount? then cancel it');
-  await c.say('yes');
-  assert.equal(c.count('RTO_CONFIRMED'), 1);
+test('"cheaper, or else send it back": no promise, the return is read back, and the door stays open', async () => {
+  for (const [preferred_language, said, read, yes] of [
+    ['en', 'Give me 20% off or take it back', /cannot offer discounts[\s\S]*still want[\s\S]*Should we return it/, 'yes'],
+    ['hinglish', 'discount doge toh lunga warna wapas le jao', /discount, refund[\s\S]*din bataiye[\s\S]*Return kar dein/, 'haan'],
+    ['hi', 'छूट दो तो ले लूँगा, नहीं तो वापस कर दो', /छूट, रिफंड[\s\S]*दिन बताइए[\s\S]*वापस भेज दें/, 'हाँ'],
+    ['ta', '20% discount குடுத்தா வாங்கிக்கறேன் இல்லனா திருப்பி அனுப்பிடுங்க', /தள்ளுபடி[\s\S]*நாள் சொல்லுங்கள்[\s\S]*அனுப்பலாமா/, 'ஆம்'],
+  ] as const) {
+    const c = await w.chat({ reason_code: 'CUSTOMER_REFUSED', customer: { name: 'Kavya', phone: '9167021521', preferred_language } });
+    assert.match(await c.say(said), read);
+    assert.equal(c.count('RTO_CONFIRMED'), 0);
+    await c.say(yes);
+    assert.equal(c.count('RTO_CONFIRMED'), 1);
+  }
+  const d = await w.chat({ reason_code: 'CUSTOMER_REFUSED' });
+  await d.say('give me a discount or cancel it');
+  assert.match(await d.say('ok fine, bring it tomorrow evening'), /Delivery tomorrow/);
+  await d.say('yes');
+  assert.deepEqual([d.count('RTO_CONFIRMED'), d.count('REATTEMPT_SCHEDULED')], [0, 1]);
 });
 test('already paid, but still wants it tomorrow: the slot is booked, no payment link, the desk checks the payment', async () => {
   const c = await w.chat({ reason_code: 'COD_NOT_READY' });
@@ -127,9 +138,23 @@ test('address: "only the pincode is wrong" and "the address is right" keep what 
   assert.match(await c.say('108 Civil Lines Mumbai pincode is 400021, no landmark'), /Address: 108 Civil Lines\n.*400021, Mumbai/);
   const d = await w.chat({ reason_code: 'ADDRESS_ISSUE' });
   assert.match(await d.say('the address is correct'), /landmark/);
-  assert.match(await d.say('opposite Murugan temple'), /108, Civil Lines\n.*Opposite Murugan temple\n.*400021/);
+  assert.match(await d.say('opposite Murugan temple'), /108, Civil Lines\n.*Landmark: opposite Murugan temple\n.*400021/);
   await d.say('yes');
   assert.equal(d.tms().address.landmark, 'Opposite Murugan temple');
+});
+test('address: the position of a landmark is read back in the words of each language', async () => {
+  for (const [preferred_language, said, read] of [
+    ['en', 'right behind City Mall', 'behind City Mall'],
+    ['hinglish', 'Murugan temple ke bilkul opposite hai', 'Murugan temple ke saamne'],
+    ['hi', 'पता सही है। लैंडमार्क: मुरुगन मंदिर के सामने।', 'मुरुगन मंदिर के सामने'],
+    ['ta', 'முகவரி சரி. முருகன் கோவிலுக்கு எதிரில்', 'முருகன் கோவில் எதிரில்'],
+    ['ta', 'முகவரி சரி. SBI ATM அருகில்', 'SBI ATM அருகில்'],
+  ] as const) {
+    const c = await w.chat({ reason_code: 'ADDRESS_ISSUE', customer: { name: 'Kavya', phone: '9167021521', preferred_language } });
+    await c.say(preferred_language === 'en' || preferred_language === 'hinglish' ? 'address is correct' : 'ok');
+    const reply = await c.say(said);
+    assert.ok(reply.includes(`: ${read}\n`), reply);
+  }
 });
 test('address: nothing is asked in circles', async () => {
   const c = await w.chat({ reason_code: 'ADDRESS_ISSUE' });

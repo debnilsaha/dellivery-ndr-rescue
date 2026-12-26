@@ -171,6 +171,18 @@ const M = {
     hi: '🏷️ लैंडमार्क: {landmark} के पास',
     ta: '🏷️ லேண்ட்மார்க்: {landmark} அருகில்',
   },
+  part_opposite: {
+    en: '🏷️ Landmark: opposite {landmark}',
+    hinglish: '🏷️ Landmark: {landmark} ke saamne',
+    hi: '🏷️ लैंडमार्क: {landmark} के सामने',
+    ta: '🏷️ லேண்ட்மார்க்: {landmark} எதிரில்',
+  },
+  part_behind: {
+    en: '🏷️ Landmark: behind {landmark}',
+    hinglish: '🏷️ Landmark: {landmark} ke peeche',
+    hi: '🏷️ लैंडमार्क: {landmark} के पीछे',
+    ta: '🏷️ லேண்ட்மார்க்: {landmark} பின்புறம்',
+  },
   part_pincode: {
     en: '📮 Pincode: {pincode}, {city}',
     hinglish: '📮 Pincode: {pincode}, {city}',
@@ -218,6 +230,13 @@ const M = {
     hinglish: 'Theek hai. Hum delivery cancel karke parcel {brand} ko return kar denge. Kya ye sahi hai? (Haan / Nahi)',
     hi: 'ठीक है। हम डिलीवरी रद्द करके पार्सल {brand} को वापस भेज देंगे। क्या यह सही है? (हाँ / नहीं)',
     ta: 'சரி. டெலிவரியை ரத்து செய்து பார்சலை {brand}-க்கு திருப்பி அனுப்புவோம். இது சரியா? (ஆம் / இல்லை)',
+  },
+  confirm_rto_no_discount: {
+    en: 'If you still want the parcel, tell me a day. If not, we will cancel the delivery and return it to {brand}. Should we return it? (Yes / No)',
+    hinglish:
+      'Agar phir bhi parcel chahiye toh din bataiye. Nahi toh hum delivery cancel karke parcel {brand} ko return kar denge. Return kar dein? (Haan / Nahi)',
+    hi: 'फिर भी पार्सल चाहिए तो दिन बताइए। नहीं तो हम डिलीवरी रद्द करके पार्सल {brand} को वापस भेज देंगे। वापस भेज दें? (हाँ / नहीं)',
+    ta: 'இருந்தாலும் பார்சல் வேண்டும் என்றால் ஒரு நாள் சொல்லுங்கள். இல்லையென்றால் டெலிவரியை ரத்து செய்து பார்சலை {brand}-க்கு திருப்பி அனுப்புவோம். திருப்பி அனுப்பலாமா? (ஆம் / இல்லை)',
   },
   confirm_rto_not_ordered: {
     en: 'Sorry about that. Sometimes a family member places the order. If nobody at home ordered it, we will return the parcel to {brand}. Is this correct? (Yes / No)',
@@ -466,11 +485,20 @@ export function vars(ndr: Ndr): Record<string, string | number> {
 
 export function confirmText(draft: Draft, ndr: Ndr, lang: Lang, now: number): string {
   const v = vars(ndr);
-  if (draft.rto) return t(draft.rto === 'not_ordered' ? 'confirm_rto_not_ordered' : 'confirm_rto', lang, v);
+  if (draft.rto)
+    return t(
+      draft.rto === 'not_ordered' ? 'confirm_rto_not_ordered' : draft.noDiscount ? 'confirm_rto_no_discount' : 'confirm_rto',
+      lang,
+      v,
+    );
   const parts = [t('confirm', lang)];
   if (draft.address) {
     parts.push(t('part_address', lang, { line1: draft.address.line1 ?? '' }));
-    if (draft.address.landmark) parts.push(t('part_landmark', lang, { landmark: draft.address.landmark }));
+    // The courier gets "Opposite SBI ATM"; the customer reads the position the way their own language says it.
+    const { landmark } = draft.address,
+      [, side, place] = /^(Opposite|Behind) (.+)$/.exec(landmark ?? '') ?? [];
+    if (place) parts.push(t(side === 'Behind' ? 'part_behind' : 'part_opposite', lang, { landmark: place }));
+    else if (landmark) parts.push(t('part_landmark', lang, { landmark }));
     parts.push(t('part_pincode', lang, { pincode: draft.address.pincode ?? '', city: draft.address.city ?? '' }));
   }
   if (draft.prepaid) parts.push(t('part_prepaid', lang, v));

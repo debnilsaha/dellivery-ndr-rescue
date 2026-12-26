@@ -173,6 +173,13 @@ const addresses: [string, Partial<NonNullable<ReturnType<typeof extractAddress>>
   ['House number is 42', { line1: 'House 42' }],
   ['my house no. is 12/3, behind Reliance Fresh', { line1: 'House 12/3', landmark: 'Behind Reliance Fresh' }],
   [
+    '108, Civil Lines, Mumbai, 400021. Landmark Murugan temple ke opposite hai.',
+    { line1: '108, Civil Lines', landmark: 'Opposite Murugan temple' },
+  ],
+  ['landmark Murugan temple ke bilkul opposite hai', { landmark: 'Opposite Murugan temple' }],
+  ['पता सही है। लैंडमार्क: मुरुगन मंदिर के ठीक सामने।', { landmark: 'Opposite मुरुगन मंदिर' }],
+  ['லேண்ட்மார்க் முருகன் கோவிலுக்கு எதிரில்', { landmark: 'Opposite முருகன் கோவில்' }],
+  [
     'Deliver to my office: 4th Floor, Prestige Tower, MG Road, Bengaluru 560038',
     { line1: '4th Floor, Prestige Tower, MG Road', city: 'Bengaluru', pincode: '560038' },
   ],

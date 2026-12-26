@@ -120,6 +120,20 @@ test('the rules keep the last word: STOP, and dates that nobody typed', async ()
   const d = await w.chat();
   assert.doesNotMatch(await d.say('some day in the morning would be good for all of us'), /24 Dec\), morning/, 'the LLM made up the 24th');
 });
+test('"20% off, or else take it back" is a return, also when the LLM reads it as a wish for the parcel', async () => {
+  answer = { ...EMPTY, language: 'english', request: 'deliver', answer: 'yes', facts: ['wants_discount_or_refund'] };
+  const c = await w.chat({ reason_code: 'CUSTOMER_REFUSED' });
+  assert.match(
+    await c.say('If you give me 20% off I will take it, otherwise just take it back'),
+    /cannot offer discounts[\s\S]*Should we return it/,
+  );
+  const d = await w.chat({ reason_code: 'CUSTOMER_REFUSED' });
+  assert.match(
+    await d.say('If you give me 20% off I will take it for sure my friend'),
+    /Which would you like/,
+    'no word about sending it back',
+  );
+});
 test('an angry customer is not opted out unless they talk about messages', async () => {
   answer = { ...EMPTY, request: 'stop_messages', facts: ['insult'] };
   const c = await w.chat();

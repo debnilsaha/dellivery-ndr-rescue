@@ -45,6 +45,7 @@ export interface Draft {
   address?: AddressDraft;
   prepaid?: boolean;
   rto?: string;
+  noDiscount?: boolean; // "20% off or send it back": the return is their second choice
 }
 
 export type Hours = [from: number | null, to: number | null];

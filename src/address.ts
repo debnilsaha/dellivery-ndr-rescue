@@ -88,7 +88,7 @@ const RELATIONS: [Side, 'after' | 'before', RegExp][] = [
     'opposite',
     'before',
     words(
-      'ke (?:bilkul |theek |thik |just )?(?:saamne|samne|saamney|samney|saame)|के (?:ठीक |बिल्कुल )?सामने|opposite-?la|edh?ir\\w*|eth?ir\\w*',
+      'ke (?:bilkul |bilkool |ekdum |theek |thik |just |exactly |right )?(?:saamne|samne|saamney|samney|saame|opposite|opp)|के (?:ठीक |बिल्कुल |बिलकुल |एकदम )?(?:सामने|अपोजिट|अपोज़िट|ऑपोजिट|ऑपोज़िट)|opposite-?la|edh?ir\\w*|eth?ir\\w*',
       'எதிரி|எதிரே|எதிர்',
     ),
   ],
@@ -96,7 +96,7 @@ const RELATIONS: [Side, 'after' | 'before', RegExp][] = [
     'behind',
     'before',
     words(
-      'ke (?:theek |thik |just )?(?:peeche|piche|peechhe|pichhe|peechay)|के (?:ठीक )?पीछे|pinnaa?l\\w*|pinnaa?di\\w*|pin ?pur\\w*|pin ?pakk?\\w*|behind-?la',
+      'ke (?:bilkul |ekdum |theek |thik |just |exactly |right )?(?:peeche|piche|peechhe|pichhe|peechay|behind)|के (?:ठीक |बिल्कुल |बिलकुल |एकदम )?पीछे|pinnaa?l\\w*|pinnaa?di\\w*|pin ?pur\\w*|pin ?pakk?\\w*|behind-?la',
       'பின்னால|பின்னாடி|பின்புற|பின்பக்க|பின்புறம்',
     ),
   ],

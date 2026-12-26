@@ -88,12 +88,14 @@ export function combine(u: Understanding, r: Reading, raw: string, now: number, 
   const slot = r.slot === 'none' || r.slot === 'any' ? (r.from_hour === null ? null : slotAt(r.from_hour)) : r.slot;
   const received = says('already_received') && (r.request !== 'return' || u.delivered); // "don't need it, got one already" is no delivery
   const elsewhere = says('wrong_number') || received;
+  // "20% off, or else take it back": there is never 20% off, so what counts is "take it back".
+  const orElse = says('wants_discount_or_refund') && u.returnIt && !date;
   const rto =
-    elsewhere || says('relative_ordered') || r.request === 'deliver'
+    elsewhere || says('relative_ordered') || (r.request === 'deliver' && !orElse)
       ? null
       : says('never_ordered')
         ? 'not_ordered'
-        : r.request === 'return'
+        : r.request === 'return' || orElse
           ? 'refused'
           : null;
   const wantsOther = r.request === 'deliver' || r.request === 'return' || r.request === 'person' || Boolean(date);
@@ -110,7 +112,6 @@ export function combine(u: Understanding, r: Reading, raw: string, now: number, 
     promise: says('wants_discount_or_refund'),
     human: r.request === 'person',
     rto,
-    strongRto: Boolean(rto),
     familyOrdered: says('relative_ordered'),
     prepaid: r.payment === 'online',
     noPrepaid: r.payment === 'cash',

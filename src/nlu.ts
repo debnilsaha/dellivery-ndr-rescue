@@ -20,7 +20,7 @@ export interface Understanding {
   promise: boolean; // asks for a discount, refund, free delivery...
   human: boolean;
   rto: 'not_ordered' | 'refused' | null;
-  strongRto: boolean;
+  returnIt: boolean; // "send it back" in so many words, not only "I don't want it"
   familyOrdered: boolean;
   prepaid: boolean;
   noPrepaid: boolean;
@@ -590,7 +590,6 @@ export function understand(
   const refuse =
     !notCancel && REFUSE.test(noMoney.replace(new RegExp(NO_PAY.source, 'gu'), ' ').replace(new RegExp(NO_LANDMARK.source, 'gu'), ' '));
   const scheduling = Boolean(date || slot || anyDay || anySlot || days.negated || slots.negated || address);
-  const strongRto = (notOrdered && !family) || returnIt;
   const wrongNumber = has(WRONG_NUMBER) && !/pin|house|flat|address|पिन|मकान|பின்/iu.test(s);
   const received = has(DELIVERED) && !/(?:message|msg|sms|call|link|मैसेज|कॉल|लिंक|மெசேஜ்)\S* (?:mil|मिल|வந்)/iu.test(s);
   const rto =
@@ -638,7 +637,7 @@ export function understand(
     promise,
     human: !callFirst && has(HUMAN) && !has(NO_ATTEMPT) && !/(?:not|n't|nahi|missed (?:the|your)) (?:a )?call|call nahi/.test(s),
     rto,
-    strongRto,
+    returnIt,
     familyOrdered: family,
     prepaid,
     noPrepaid,

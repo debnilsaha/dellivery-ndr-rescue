@@ -429,7 +429,10 @@ const facts = (rows) =>
     rows.filter(Boolean).map(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]),
   );
 const plain = (code) => code.replaceAll('_', ' ').toLowerCase().replace('cod', 'COD');
-const place = (a) => [a.line1, a.landmark && `near ${a.landmark}`, a.city, a.pincode].filter(Boolean).join(', ');
+const place = (a) =>
+  [a.line1, a.landmark && (/^(near|opposite|behind|next to)\b/i.test(a.landmark) ? a.landmark : `near ${a.landmark}`), a.city, a.pincode]
+    .filter(Boolean)
+    .join(', ');
 function side(c) {
   const s = c.shipment,
     booked = c.outcome_detail?.booked,

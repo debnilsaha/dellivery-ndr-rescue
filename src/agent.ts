@@ -121,8 +121,6 @@ export async function decide(input: TurnInput): Promise<Turn> {
     u.prepaid = false;
   }
   if ((u.damaged || (u.paid && !state.prepaidDone)) && !appointment && !u.address && !(u.damaged && u.rto)) return handoff(state.flag!);
-  // "Make it cheaper, or else I do not want it": first say no to the money, then ask what they want.
-  if (u.promise && u.rto === 'refused' && state.stage !== 'want' && state.stage !== 'confirm') u.rto = null;
 
   // 4. Abuse without a request: end politely, write nothing.
   const confirming = state.stage === 'confirm';
@@ -205,7 +203,7 @@ export async function decide(input: TurnInput): Promise<Turn> {
   if (u.rto) {
     if (state.rtoDone) return say(t('all_set', lang));
     if (!allowed('rto')) return handoff('Customer wants to return; brand does not allow RTO over chat', t('not_allowed', lang, v));
-    state.draft = { rto: u.rto };
+    state.draft = { rto: u.rto, ...(u.promise && { noDiscount: true }) };
     state.stage = 'confirm';
     state.awaiting = undefined;
     return ask();
