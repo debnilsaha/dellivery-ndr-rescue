@@ -59,6 +59,7 @@ export async function simulate(svc: Service, tenant: string, until = Infinity): 
     left = () => Date.now() < until;
   if ((await db.q(`SELECT 1 FROM writes WHERE tenant_id = $1 AND status = 'pending' LIMIT 1`, [tenant])).length) return; // the TMS has trouble; go on in a later round
 
+  await db.q(`UPDATE conversations SET sim = NULL WHERE sim IS NOT NULL AND status <> 'active'`); // nothing left to say
   for (const { id, sim } of await db.q(`SELECT id, sim FROM conversations WHERE (sim->>'due')::float8 < $1 ORDER BY sim->>'due' LIMIT 20`, [
     Date.now(),
   ])) {
@@ -92,6 +93,13 @@ const NAMES: Record<string, string[]> = {
   hinglish: ['Pooja Sharma', 'Amit Chauhan', 'Neha Saxena'],
   ta: ['Karthik Raman', 'Lakshmi Narayanan', 'Priya Murugan'],
 };
+// The sample scripts end while the agent may still ask for a day. A real customer would answer that, too.
+const THEN: Record<string, string[]> = {
+  en: ['Tomorrow evening please', 'Yes'],
+  hi: ['कल शाम को भेज दीजिए', 'हाँ'],
+  hinglish: ['kal shaam ko bhej do', 'haan'],
+  ta: ['நாளை மாலை அனுப்புங்கள்', 'ஆம்'],
+};
 async function newCustomer(svc: Service, tenant: string, s: Sample, i: number): Promise<void> {
   try {
     const names = NAMES[s.language] ?? NAMES.en!;
@@ -106,12 +114,13 @@ async function newCustomer(svc: Service, tenant: string, s: Sample, i: number): 
           { reason_code: s.reason_code, language: s.language, customer_name: names[i % names.length]! },
           'simulated',
         );
-    // One in six never answers: they get their one reminder, then the desk has them.
-    if (i % 6 !== 5)
-      await svc.db.q(`UPDATE conversations SET sim = $2 WHERE id = $1`, [
-        id,
-        JSON.stringify({ turns: s.customer_turns, due: Date.now() + between(1, 30) }),
-      ]);
+    // Of twelve customers one never answers and goes to the desk, and one answers only after the reminder.
+    if (!s.customer_turns.length || i % 12 === 5) return;
+    const due = Date.now() + (i % 12 === 11 ? between(config.reminderAfterMin + 5, config.reminderAfterMin + 40) : between(1, 30));
+    await svc.db.q(`UPDATE conversations SET sim = $2 WHERE id = $1`, [
+      id,
+      JSON.stringify({ turns: [...s.customer_turns, ...(THEN[s.language] ?? THEN.en!)], due }),
+    ]);
   } catch (e) {
     log('warn', 'demo_customer_failed', { error: e });
   }

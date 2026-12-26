@@ -202,7 +202,7 @@ test('living demo: customers appear, answer minutes later, and old desk cases ar
     await demo.db.q(`UPDATE conversations SET sim = sim || '{"due": 0}' WHERE sim IS NOT NULL`);
     await simulate(demo.svc, main);
   }
-  assert.equal((await state()).filter((c) => c.first_reply_at).length, 5, 'one in six never answers');
+  assert.equal((await state()).filter((c) => c.first_reply_at).length, 5, 'the sixth of twelve never answers');
   assert.ok((await state()).every((c) => !c.sim));
   await demo.db.q(`UPDATE conversations SET status = 'needs_ops', last_out_at = now() - interval '3 days'`);
   await simulate(demo.svc, main);
