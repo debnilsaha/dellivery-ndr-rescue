@@ -397,6 +397,7 @@ export class Service {
         const r = await this.writeback.send(w.id, await this.tms(w.tenant_id, { urgent: false, maxAttempts: 2 })); // few tries per round, so an outage does not hold up the other jobs
         const c = await this.conv(w.conv_id);
         if (r.status === 'pending') await this.db.q(`UPDATE conversations SET status = 'needs_ops', attention = $2 WHERE id = $1 AND status IN ('active','resolved') AND EXISTS (SELECT 1 FROM writes WHERE id = $3 AND attempts >= 10)`, [c.id, TMS_DOWN, w.id]);
+        if (r.status === 'done') await this.db.q(`UPDATE conversations SET resolved_at = $2 WHERE id = $1 AND resolved_at IS NOT NULL`, [c.id, new Date(this.now())]); // it counts from when the TMS accepted it
         if (r.status === 'done') await this.db.q(`UPDATE conversations SET attention = NULL, status = CASE WHEN status <> 'needs_ops' THEN status WHEN state->>'stage' = 'done' THEN 'resolved' ELSE 'active' END WHERE id = $1 AND attention = $2`, [c.id, TMS_DOWN]);
         if (r.status === 'done' && w.action !== 'opt_out' && !c.opted_out) await this.say(c, [this.doneText(w.action, w.payload, c.ndr, c.lang, this.now(), r)]);
         if (r.status === 'rejected') await this.db.q(`UPDATE conversations SET status = CASE WHEN status IN ('human','opted_out') THEN status ELSE 'needs_ops' END, attention = $2 WHERE id = $1`, [c.id, `TMS rejected ${w.action}: ${r.code}`]);

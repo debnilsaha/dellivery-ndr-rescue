@@ -40,9 +40,20 @@ jobs:
             -e DEMO_SEED=60 -e EVAL_HOOKS=1 -e APP_SECRET=ci -e OPS_PASSWORD=ci app
           curl --retry 20 --retry-delay 2 --retry-all-errors -fsS http://localhost:3000/healthz
           test "$(docker exec app stat -c %U /proc/1)" = node
+      - name: Is the TMS sandbox accepting new tenants?
+        id: tms
+        run: |
+          for i in 1 2 3 4 5; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X POST https://d2fx6o52qv8n2b.cloudfront.net/v1/sandbox/tenants -H 'content-type: application/json' -d '{"name":"ci"}')
+            case $code in 2*) echo "up=yes" >> "$GITHUB_OUTPUT"; exit 0;; esac
+            sleep 3
+          done
+          echo "::warning::The TMS sandbox is down (HTTP $code), so the live steps were SKIPPED, not passed."
       - name: Play customers against the image and the real TMS sandbox
+        if: steps.tms.outputs.up == 'yes'
         run: node eval/live-smoke.ts http://localhost:3000
       - name: A conversation survives a restart
+        if: steps.tms.outputs.up == 'yes'
         run: node eval/restart-check.ts http://localhost:3000 docker restart app
       - name: Peak memory
         run: docker exec app cat /sys/fs/cgroup/memory.peak

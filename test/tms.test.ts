@@ -1,6 +1,7 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { world } from './helpers.ts';
+import { metrics } from '../src/metrics.ts';
 import { Tms, TmsError } from '../src/tms.ts';
 
 let w: Awaited<ReturnType<typeof world>>;
@@ -29,10 +30,15 @@ test('TMS down at confirmation: customer is told the truth, the outbox finishes 
   assert.match(r, /system is slow/);
   assert.doesNotMatch(r, /Done/);
   assert.equal(c.count('REATTEMPT_SCHEDULED'), 0);
+  const before = await metrics(w.db);
+  assert.ok(before.outcomes.some((o: any) => o.outcome === 'awaiting_tms'), 'not shown as booked yet');
   reset();
   await w.db.q(`UPDATE writes SET created_at = now() - interval '1 minute' WHERE status = 'pending'`);
   await w.svc.drainOutbox(); await w.svc.drainOutbox();
   assert.equal(c.count('REATTEMPT_SCHEDULED'), 1);
+  const after = await metrics(w.db);
+  assert.equal(after.rescued, before.rescued + 1, 'counts as rescued only once the TMS has it');
+  assert.equal(after.resolved, before.resolved + 1);
   const last = (await w.db.q(`SELECT text FROM messages WHERE conv_id = $1 ORDER BY id DESC LIMIT 1`, [c.id]))[0]!;
   assert.match(last.text, /We will deliver/);
 });

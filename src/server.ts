@@ -124,8 +124,9 @@ app.post('/api/demo/start', perMinute(6), async (req, res) => {
     // The sandbox cannot make parcels right now: use a real failed one from the feed that nobody has contacted.
     const [row] = e instanceof TmsError ? await db.q(`SELECT ndr FROM shipments s WHERE tenant_id = $1 AND reason = $2 AND NOT opted_out AND awb NOT LIKE 'DLVS%' AND NOT EXISTS (SELECT 1 FROM conversations c WHERE c.tenant_id = s.tenant_id AND c.awb = s.awb) ORDER BY random() LIMIT 1`, [tenant, reason_code]) : [];
     if (!row) throw e;
-    const known = row.ndr as Ndr;
-    return { ...known, customer: { ...known.customer, name: customer_name, preferred_language: language } } as Ndr;
+    const known = row.ndr as Ndr, ndr = { ...known, customer: { ...known.customer, name: customer_name, preferred_language: language } } as Ndr;
+    await db.q(`UPDATE shipments SET ndr = $3 WHERE tenant_id = $1 AND awb = $2`, [tenant, ndr.awb, JSON.stringify(ndr)]);
+    return ndr;
   });
   // Our own webhook may have been faster than this line.
   const c = await svc.start(tenant, ndr, 'demo').catch(async (e) => {
@@ -178,6 +179,7 @@ ops.get('/conversations', async (req, res) => {
   const [{ n }] = await db.q(`SELECT count(*)::int AS n ${from}`, args) as [{ n: number }];
   const rows = await db.q(`SELECT c.id, c.awb, c.source, c.brand, c.reason, c.lang, c.status, c.outcome, c.outcome_detail, c.attention, c.taken_by, c.started_at, c.resolved_at,
       GREATEST(c.last_in_at, c.last_out_at, c.started_at) AS last_at, s.ndr->'customer'->>'name' AS customer, s.ndr->'address'->>'city' AS city,
+      EXISTS (SELECT 1 FROM writes w WHERE w.conv_id = c.id AND w.status = 'pending') AS awaiting_tms,
       (SELECT left(m.text, 120) FROM messages m WHERE m.conv_id = c.id ORDER BY m.id DESC LIMIT 1) AS last_text
     ${from} ORDER BY (c.status IN ('needs_ops','human')) DESC, last_at DESC LIMIT ${size} OFFSET ${(page - 1) * size}`, args);
   res.json({ total: n, page, pages: Math.max(1, Math.ceil(n / size)), rows });

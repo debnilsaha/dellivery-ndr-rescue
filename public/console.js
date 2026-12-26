@@ -1,7 +1,7 @@
 import { api, dateTime, h, LANG, REASON, time } from '/static/ui.js';
 const $ = (s) => document.querySelector(s);
 const STATUS = { active: 'Waiting for customer', needs_ops: 'Needs desk', human: 'Desk handling', resolved: 'Resolved', closed: 'Closed', opted_out: 'Opted out' };
-const OUTCOME = { reattempt: 'Re-attempt booked', address_update: 'Address fixed', prepaid: 'Switched to online', rto: 'Return confirmed', no_reply: 'No reply', opt_out: 'Opted out', close_politely: 'Closed politely', in_progress: 'In progress' };
+const OUTCOME = { reattempt: 'Re-attempt booked', address_update: 'Address fixed', prepaid: 'Switched to online', rto: 'Return confirmed', no_reply: 'No reply', opt_out: 'Opted out', close_politely: 'Closed politely', in_progress: 'In progress', awaiting_tms: 'Waiting for TMS' };
 const SOURCE = { pilot: 'Live NDR', demo: 'Try-it visitor', eval: 'Test hook', simulated: 'Simulated' };
 const EVENT = { ndr_received: 'Delivery failed (NDR received)', webhook_received: 'NDR arrived by webhook', conversation_started: 'Conversation started', not_contacted_opted_out: 'Not contacted: customer opted out', customer_confirmed: 'Customer confirmed', tms_write_requested: 'TMS update requested', tms_write_done: 'TMS updated', tms_write_delayed: 'TMS did not answer, will retry', tms_write_rejected: 'TMS rejected the update', reminder_sent: 'Reminder sent', handed_to_ops: 'Handed to desk', human_takeover: 'Desk took over', returned_to_agent: 'Handed back to agent', ops_message: 'Desk wrote to customer', customer_message_for_ops: 'Customer wrote to desk', opted_out: 'Customer opted out (STOP)', closed_politely: 'Closed politely', discount_or_refund_declined: 'Discount or refund declined', pincode_checked: 'Pincode checked', pincode_rejected: 'Pincode rejected', customer_disputes_attempt: 'Customer says nobody came', not_understood: 'Message not understood', llm_call: 'LLM asked (masked text only)', voice_call_ringing: 'Voice call started', voice_call_answered: 'Voice call answered', voice_call_declined: 'Voice call declined', voice_call_ended: 'Voice call ended' };
 const filters = {}; let page = 1, open = null, stamp = '', draftText = '', tmsPanel = h('div');
@@ -23,7 +23,7 @@ function buildFilters(brands) {
     h('input', { type: 'search', placeholder: 'Search AWB or name', 'aria-label': 'Search', oninput: (e) => { clearTimeout(wait); wait = setTimeout(() => { filters.q = e.target.value; page = 1; refresh(); }, 300); } }),
     pick('status', 'Any status', STATUS), pick('outcome', 'Any outcome', OUTCOME_FILTER), pick('reason', 'Any reason', REASON), pick('lang', 'Any language', LANG), pick('brand', 'Any brand', Object.fromEntries(brands.map((b) => [b.brand, b.brand]))), pick('source', 'All sources', SOURCE));
 }
-const { in_progress: _, ...OUTCOME_FILTER } = OUTCOME;
+const { in_progress: _, awaiting_tms: _w, ...OUTCOME_FILTER } = OUTCOME;
 const query = (o) => new URLSearchParams(Object.entries(o).filter(([, v]) => v)).toString();
 
 // ---- metrics ----
@@ -52,7 +52,7 @@ async function loadList() {
   $('#list').replaceChildren(...(d.rows.length ? d.rows.map((c) => h('button', { class: 'item' + (c.id === open ? ' on' : ''), onclick: () => { open = c.id; stamp = ''; draftText = ''; tmsPanel = h('div'); guard(loadChat)(); loadList(); } },
     h('div', { class: 'top' }, h('b', {}, c.customer), h('small', {}, dateTime(c.last_at).replace(/:\d\d(?= |$)/, ''))),
     h('p', {}, c.last_text ?? ''),
-    h('span', { class: 'tag ' + c.status }, STATUS[c.status]), c.outcome && h('span', { class: 'tag' }, OUTCOME[c.outcome] ?? c.outcome), h('span', { class: 'tag' }, REASON[c.reason] ?? c.reason), h('span', { class: 'tag' }, LANG[c.lang]), h('span', { class: 'tag' }, SOURCE[c.source]))) : [h('div', { class: 'empty' }, 'No conversations match these filters.')]),
+    c.awaiting_tms && c.status === 'resolved' ? '' : h('span', { class: 'tag ' + c.status }, STATUS[c.status]), c.awaiting_tms ? h('span', { class: 'tag pending' }, 'Waiting for TMS') : c.outcome && h('span', { class: 'tag' }, OUTCOME[c.outcome] ?? c.outcome), h('span', { class: 'tag' }, REASON[c.reason] ?? c.reason), h('span', { class: 'tag' }, LANG[c.lang]), h('span', { class: 'tag' }, SOURCE[c.source]))) : [h('div', { class: 'empty' }, 'No conversations match these filters.')]),
     h('div', { class: 'pager' }, h('button', { disabled: page <= 1, onclick: () => { page--; guard(loadList)(); } }, '‹ Newer'), `${d.total} total · page ${d.page} of ${d.pages}`, h('button', { disabled: page >= d.pages, onclick: () => { page++; guard(loadList)(); } }, 'Older ›')));
 }
 
@@ -73,7 +73,7 @@ async function loadChat() {
     c.attention && !out ? h('div', { class: 'alert' }, c.attention) : '', log, compose(c, mine, out));
   log.scrollTop = log.scrollHeight;
   $('#side').replaceChildren(
-    h('h3', {}, 'Shipment'), h('dl', {}, pair('AWB', c.awb), pair('Phone', s.customer.phone), pair('Item', s.items.map((i) => i.name).join(', ')), pair('Payment', `${s.payment_mode} ₹${s.cod_amount}`), pair('Address at failure', `${s.address.line1}, ${s.address.city} ${s.address.pincode}`), pair('Courier note', `${s.courier_remark} (attempt ${s.attempt_no})`), pair('Outcome', c.outcome ? OUTCOME[c.outcome] ?? c.outcome : 'In progress'), c.outcome_detail?.booked ? pair('Slot', `${c.outcome_detail.booked.date} ${c.outcome_detail.booked.slot}`) : '', pair('Chat cost', `₹${c.cost_inr.toFixed(2)}`)),
+    h('h3', {}, 'Shipment'), h('dl', {}, pair('AWB', c.awb), pair('Phone', s.customer.phone), pair('Item', s.items.map((i) => i.name).join(', ')), pair('Payment', `${s.payment_mode} ₹${s.cod_amount}`), pair('Address at failure', `${s.address.line1}, ${s.address.city} ${s.address.pincode}`), pair('Courier note', `${s.courier_remark} (attempt ${s.attempt_no})`), pair('Outcome', c.writes.some((w) => w.status === 'pending') ? 'Waiting for TMS' : c.outcome ? OUTCOME[c.outcome] ?? c.outcome : 'In progress'), c.outcome_detail?.booked ? pair('Slot', `${c.outcome_detail.booked.date} ${c.outcome_detail.booked.slot}`) : '', pair('Chat cost', `₹${c.cost_inr.toFixed(2)}`)),
     h('h3', {}, 'TMS updates'), c.writes.length ? h('dl', {}, c.writes.map((w) => [h('dt', {}, w.action.replace('_', ' ')), h('dd', {}, h('span', { class: 'tag ' + w.status }, w.status), `${w.attempts} ${w.attempts === 1 ? 'try' : 'tries'}, by ${w.requested_by}`)]).flat()) : h('div', { class: 'hint' }, 'None yet.'),
     h('button', { style: 'margin-top:10px', onclick: guard(showTms) }, 'Compare with live TMS'), tmsPanel,
     h('h3', {}, 'Timeline'), h('ul', { class: 'tl' }, c.timeline.slice().reverse().map((e) => h('li', {}, EVENT[e.type] ?? e.type, h('small', {}, dateTime(e.at)), Object.keys(e.detail).length ? h('small', {}, Object.entries(e.detail).filter(([, v]) => v !== null && v !== false && v !== '').map(([k, v]) => `${k.replaceAll('_', ' ')}: ${typeof v === 'object' ? JSON.stringify(v) : v}`).join(' · ')) : ''))));

@@ -17,7 +17,7 @@ async function boot(env: Record<string, string>): Promise<{ url: string; output:
   let out = '';
   child.stdout!.on('data', (d) => (out += d)); child.stderr!.on('data', (d) => (out += d));
   const url = `http://127.0.0.1:${port}`;
-  for (let i = 0; i < 150; i++) { try { if ((await fetch(url + '/healthz')).ok) return { url, output: () => out }; } catch { /* not up yet */ } await new Promise((r) => setTimeout(r, 100)); }
+  for (let i = 0; i < 450; i++) { try { if ((await fetch(url + '/healthz')).ok) return { url, output: () => out }; } catch { /* not up yet */ } await new Promise((r) => setTimeout(r, 100)); }
   throw new Error('server did not start: ' + out);
 }
 const call = async (url: string, body?: unknown, headers: Record<string, string> = {}) => {

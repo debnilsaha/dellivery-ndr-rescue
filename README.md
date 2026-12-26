@@ -2,7 +2,7 @@
 
 When a cash-on-delivery parcel fails, this agent chats with the customer in English, Hindi, Hinglish or Tamil, agrees on a fix (new slot, corrected address, online payment or return), and writes it to Dellivery's transport system. The NDR desk sees every conversation and can take over.
 
-**Live:** _add the URL after deploying_ · **Console:** `/console`, user `ops`, password _add after deploying_
+**Live:** https://dellivery-ndr-rescue-theta.vercel.app · **Console:** https://dellivery-ndr-rescue-theta.vercel.app/console, user `ops`, password `ndr-2694dbae72` (test login, sandbox data only)
 
 | Read | For |
 |---|---|
@@ -55,10 +55,10 @@ The second call returns after all TMS writes are finished. After STOP it returns
 
 **Free hosting: Vercel + Supabase.** The app starts on demand on Vercel; Supabase holds the data and triggers the background jobs.
 
-1. Create a Supabase project and copy its *Transaction pooler* connection string.
-2. Import this repo in Vercel and set `DATABASE_URL`, `APP_SECRET` (any long random text), `OPS_PASSWORD`, `EVAL_HOOKS=1`, `DEMO_SEED=60` and optionally `OPENAI_API_KEY`. [vercel.json](vercel.json) holds the rest.
-3. Start the scheduler with the same `DATABASE_URL` and `APP_SECRET`: `node deploy/schedule.ts https://your-app.vercel.app`. Every two minutes it polls for new NDRs, retries unfinished writes and sends reminders.
-4. Check it: `npm run smoke -- https://your-app.vercel.app`.
+1. Create a Supabase project and copy its *Transaction pooler* connection string and its SSL certificate (*Database settings → SSL configuration*).
+2. Import this repo in Vercel and set `DATABASE_URL`, `DATABASE_CA` (the certificate text), `APP_SECRET` (any long random text), `OPS_PASSWORD`, `EVAL_HOOKS=1`, `DEMO_SEED=60` and optionally `OPENAI_API_KEY`. [vercel.json](vercel.json) holds the rest.
+3. Start the scheduler with the same `DATABASE_URL`, `DATABASE_CA` and `APP_SECRET`: `node deploy/schedule.ts https://your-app.vercel.app`. This also closes Supabase's public web API for our tables. Every two minutes it polls for new NDRs, retries unfinished writes and sends reminders.
+4. Check it: `npm run smoke -- https://your-app.vercel.app`. If the sandbox cannot create tenants, set `SMOKE_TMS_KEYS` (for the test) and `TMS_API_KEY` (for the app) to existing keys.
 
 **Any Docker host** works too, and needs no scheduler. Set the same variables. Without `DATABASE_URL` the app uses an embedded Postgres in `/data`: mount a disk there and allow 1 GB of memory, since it needs about 600 MB while starting, against about 70 MB with a separate Postgres.
 
