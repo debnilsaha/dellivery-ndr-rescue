@@ -233,7 +233,7 @@ app.use('/api/ops', ops);
 
 // ---------- pages ----------
 const page = (file: string) => (_req: Request, res: Response) => res.sendFile(fileURLToPath(new URL(`../public/${file}`, import.meta.url)));
-app.get('/', page('home.html'));
+app.get(['/', '/home'], page('home.html'));
 app.get('/console', page('console.html'));
 app.get('/chat/:token', page('chat.html'));
 app.use('/static', express.static(fileURLToPath(new URL('../public', import.meta.url)), { maxAge: '5m' }));

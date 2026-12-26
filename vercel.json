@@ -3,8 +3,9 @@
   "framework": "express",
   "regions": ["bom1"],
   "functions": { "src/server.ts": { "maxDuration": 300, "includeFiles": "{config,data,public}/**" } },
+  "redirects": [{ "source": "/", "destination": "/home", "permanent": false }],
   "rewrites": [
-    { "source": "/", "destination": "/home.html" },
+    { "source": "/home", "destination": "/home.html" },
     { "source": "/console", "destination": "/console.html" },
     { "source": "/chat/:token", "destination": "/chat.html" },
     { "source": "/static/:file", "destination": "/:file" }
