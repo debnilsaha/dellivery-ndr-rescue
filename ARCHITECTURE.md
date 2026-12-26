@@ -11,8 +11,9 @@ flowchart LR
   IN --> SVC[Orchestrator<br/>service.ts]
   CH[Customer web chat<br/>and browser voice call] <--> SVC
   EV[Eval hooks] <--> SVC
-  SVC --> NLU[Rules<br/>nlu.ts, address.ts]
-  NLU -. "unclear, masked,<br/>no address text" .-> LLM[LLM classifier<br/>llm.ts]
+  SVC --> RD[Reader<br/>reader.ts]
+  RD --> NLU[Rules<br/>nlu.ts, address.ts]
+  RD -. "masked, never<br/>an address" .-> LLM[LLM fills in a form<br/>llm.ts]
   SVC --> POL[Policy<br/>agent.ts]
   POL --> TPL[Fixed templates<br/>i18n.ts]
   SVC --> OUT[Outbox<br/>writeback.ts]
@@ -24,8 +25,8 @@ flowchart LR
 ## One customer message, step by step
 
 1. `service.receive` takes a lock for that shipment, so two quick "yes" messages are handled one after the other. The lock is a row in the database, so this also holds across several app instances.
-2. `nlu.understand` reads the message with rules: language, day, slot, address, refusal, STOP, abuse and so on.
-3. If the rules find nothing, or a contradiction, the text is masked and an LLM classifies it into a fixed schema. Optional.
+2. `reader.read` reads the message twice. The rules (`nlu.ts`, `address.ts`) read all of it: language, day, slot, address, STOP and so on. If it has more than four words, or the rules are unsure, an LLM also gets a masked version and fills in a fixed form.
+3. `reader.combine` makes one result: the LLM decides what the customer means, the rules decide what is an address, and an explicit STOP always counts. If the LLM fails or is switched off, the rules decide alone.
 4. `agent.decide` applies the policy. It is a function of (state, understanding) with no I/O except the pincode check. It either asks, reads back for confirmation, or says "commit".
 5. On commit, `writeback` stores each write with its key, sends it, and records the result.
 6. The reply is worded from what the TMS actually answered. "Done" is only said when it is done.
@@ -44,9 +45,10 @@ flowchart LR
 
 | Concern | What it does |
 |---|---|
-| Rate limit | Sliding window of 28 a minute per key (limit is 30). Customer-facing calls overtake background ones, which may use two thirds at most |
+| Rate limit | Sliding window of 28 a minute per key (limit is 30), counted in the database, so all instances share it. Background work may use two thirds at most, so a customer never waits behind a poll |
 | 429 | Waits for `Retry-After`, for every caller of that key |
 | 5xx, timeout, dropped connection, unreadable body | Up to 6 tries, exponential backoff with jitter |
+| Patience | Errors may cost a customer 45 seconds. Then the write stays in the outbox and the customer is told it is not confirmed yet |
 | Other 4xx | Not retried |
 | Pagination | Full walk at boot and every 3 hours. In between it reads from the last page backwards, because the TMS appends new events: 2 to 3 requests instead of 40 |
 
@@ -61,14 +63,15 @@ flowchart LR
 | `events` | Append-only timeline per shipment |
 | `writes` | Outbox: key, content, status, tries, who asked for it |
 | `leases` | Who is working on a shipment or job right now. A lease expires after 30 s unless renewed, so a crash blocks nobody for long |
+| `tms_budget` | Times of the TMS requests of the last minute, per key |
 | `brands`, `settings` | Rule overrides from the console; which tenant is ours, last full sync |
 
 Conversation status: `active` → `resolved`, `closed`, `opted_out` or `needs_ops` → `human` → back to `active`.
 
 ## Safety
 
-- **Promises:** customers only ever receive templates from `i18n.ts` or text typed by a person. The LLM returns labels, never sentences, so prompt injection has nothing to say.
-- **PII and LLM:** names, phones, pincodes, emails, links and AWBs are masked. If a message contains address text, or an address is being collected, it is not sent at all. Each LLM call is in the timeline with the exact masked prompt.
+- **Promises:** customers only ever receive templates from `i18n.ts` or text typed by a person. The LLM fills in a form and never writes a sentence, so prompt injection has nothing to say.
+- **PII and LLM:** names, phones, pincodes, emails, links and AWBs are masked. While an address is discussed the rule is stricter: only words from a [public list of everyday words](config/everyday-words.txt), times and dates are sent, and everything else becomes `[X]`. So an address cannot reach the LLM, even one we fail to recognise. Each LLM call is in the timeline with the exact prompt.
 - **Logs:** every field goes through the same masking, and message text is never logged.
 - **STOP:** checked before anything else, by rules only, also during a human takeover. The local flag is set first, so it works even when the TMS is down. It blocks the agent, reminders, calls and the desk.
 - **Webhook:** unauthenticated by design of the TMS, so the body is only a hint. We re-read the NDR with our own key.
@@ -77,11 +80,10 @@ Conversation status: `active` → `resolved`, `closed`, `opted_out` or `needs_op
 
 | Choice | Instead of | Because | The price |
 |---|---|---|---|
-| Rules first, LLM second | LLM for everything | Free, instant, testable, and most messages never leave our server | Rules need upkeep; unusual phrasing relies on the LLM or a second question |
+| Two readers, rules and LLM | One of them alone | The LLM understands unusual phrasing ([measured](docs/reading-check.md)). The rules know addresses and STOP, cost nothing, and still work when the LLM is down | 1 to 3 seconds more per longer message, ₹0.02 each |
 | Template replies | Generated replies | No false promises, correct Hindi and Tamil script | Less natural conversation |
 | Address parsing by rules only | LLM extraction | Legal does not allow addresses in third-party AI | Odd formats need an extra question; the read-back catches mistakes |
-| Locks as database rows | Postgres advisory locks, Redis | Works through a connection pooler and across instances, nothing extra to run | Two more queries per message |
-| Rate limiter in memory | Shared limiter | One instance serves this load | Two instances can exceed 30 requests a minute together; the TMS then answers 429 and we wait as told |
+| Locks and request budget as database rows | Postgres advisory locks, Redis | Works through a connection pooler and across instances, nothing extra to run | Two more queries per message |
 | Serverless with a 2-minute scheduler | A server that is always on | Free, and no sleeping server to wake | New NDRs and retries can wait up to 2 minutes if the webhook does not arrive |
 | Polling in the browser (2.5 to 4 s) | WebSockets | Simple, and works behind any proxy | Small delay |
 | Voice call in the browser | Phone call through a telephony provider | No provider account in five days; same agent behind it | It rings only when the customer has the chat open |

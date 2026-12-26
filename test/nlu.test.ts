@@ -37,7 +37,7 @@ const cases: [string, Want][] = [
   ['புதன்கிழமை மதியம் வாங்க', { day: 2, slot: 'afternoon' }],
   ['naalaiku kaalai vaanga', { day: 1, slot: 'morning', lang: 'ta' }],
   ['Sunday morning', { day: 6, slot: 'morning' }],
-  // found by the real-model check (eval/llm-check.ts)
+  // found by calling the real LLM
   ['before lunch tomorrow', { day: 1, slot: 'morning' }], ['kal dopahar se pehle', { day: 1, slot: 'morning' }], ['कल दोपहर से पहले', { day: 1, slot: 'morning' }],
   ['you came last night, come tomorrow afternoon', { day: 1, slot: 'afternoon' }], ['nobody came yesterday evening', { slot: null }],
   ['Kindly take my number off your list for good', { stop: true }], ['remove my number', { stop: true }], ['mera number apni list se hata do', { stop: true }],

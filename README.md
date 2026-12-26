@@ -9,7 +9,8 @@ When a cash-on-delivery parcel fails, this agent chats with the customer in Engl
 | [docs/discovery.md](docs/discovery.md) | Users, process, metrics, scope, risks |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Diagram, data model, trade-offs |
 | [docs/eval-report.md](docs/eval-report.md) | Accuracy on the 300 samples, ₹ per rescue |
-| [docs/llm-check.md](docs/llm-check.md) | What the LLM adds, measured with real calls |
+| [docs/simulation.md](docs/simulation.md) | 230 whole conversations with an LLM playing the customer |
+| [docs/reading-check.md](docs/reading-check.md) | What the LLM adds to the rules, message by message |
 | [docs/runbook.md](docs/runbook.md) | Investigating a wrong booking, week 1 of a rollout |
 
 ## Run it
@@ -28,7 +29,8 @@ npm run dev               # http://localhost:3000
 |---|---|
 | `npm test` | Unit, integration and HTTP tests, with a TMS that fails and loses responses |
 | `npm run eval` | The 300 sample conversations, checked against the final TMS state (about 10 s) |
-| `npm run eval:llm` | Unusual messages read by the real LLM (needs its key, costs under ₹1) |
+| `npm run eval:sim` | An LLM plays customers with a secret goal; the TMS decides if they got it (needs a key, about ₹12) |
+| `npm run eval:reading` | Single messages, rules alone against rules with the LLM (needs a key, about ₹2) |
 | `npm run smoke -- <url>` | Eight customers against a running deployment and the real sandbox |
 | `npm run typecheck` | TypeScript |
 
@@ -62,7 +64,7 @@ The second call returns after all TMS writes are finished. After STOP it returns
 
 **Any Docker host** works too, and needs no scheduler. Set the same variables. Without `DATABASE_URL` the app uses an embedded Postgres in `/data`: mount a disk there and allow 1 GB of memory, since it needs about 600 MB while starting, against about 70 MB with a separate Postgres.
 
-An LLM is optional: set `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`, or point to any OpenAI-compatible server (see [.env.example](.env.example)). Without it, messages the rules cannot read get a clarifying question, and go to the desk after three.
+An LLM is recommended but optional: set `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`, or point to any OpenAI-compatible server (see [.env.example](.env.example)). Without it the rules work alone: messages they cannot read get a clarifying question, and go to the desk after three.
 
 ## Feature status
 
@@ -78,7 +80,7 @@ An LLM is optional: set `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`, or point to any
 | G2 | Rules per brand (tone, actions, languages), editable in the console | Done |
 | Bonus | Pincode serviceability check, Hindi and Tamil script | Done |
 | Bonus | Outbound voice call | Partly: it rings in the customer's browser chat, not on a phone. Started by the desk |
-| – | LLM for unclear messages | Done, with OpenAI `gpt-6-luna`. On 28 fresh, unusual messages, correct readings rose from 1 to 25 ([results](docs/llm-check.md)). The Anthropic and self-hosted options are tested against stub servers only |
+| – | LLM as second reader | Done, with OpenAI `gpt-6-luna`: it reads every message of more than four words ([results](docs/reading-check.md)). The Anthropic and self-hosted options are tested against stub servers only |
 | – | Real WhatsApp number | Not built, see scope |
 
 ## AI usage log
@@ -87,7 +89,7 @@ An LLM is optional: set `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`, or point to any
 |---|---|
 | Building | Claude Code (Claude Opus 5.6) wrote most of the code, tests, message translations and documents from the problem statement, and probed the TMS sandbox to find undocumented behaviour |
 | Checking | Tests, the eval harness, live sandbox runs and browser checks were run by Claude Code |
-| Product | Optional LLM classifier, described in [ARCHITECTURE.md](ARCHITECTURE.md#safety) |
+| Product | An LLM reads customer messages into a fixed form, described in [ARCHITECTURE.md](ARCHITECTURE.md#safety). It never writes to a customer |
 | Not checked yet | Hindi and Tamil texts have not been reviewed by a native speaker |
 
 ## Assumptions

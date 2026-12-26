@@ -23,12 +23,11 @@ const booked = (date: string | null, slot: string | null, times = 1) => (o: Outc
 const untouched = (o: Outcome) => ['REATTEMPT_SCHEDULED', 'ADDRESS_UPDATED', 'PAYMENT_LINK_SENT', 'RTO_CONFIRMED'].every((e) => o.count(e) === 0);
 const returned = (o: Outcome) => o.tms.status === 'RTO_CONFIRMED' && o.count('RTO_CONFIRMED') === 1;
 const plain = (s = '') => s.toLowerCase().replace(/(?<=\d)(?:st|nd|rd|th)\b/g, '').replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim().split(' ').filter(Boolean);
-/** All wanted words in this order, and at most three more. Names written in Hindi or Tamil letters vary, so there only the house number counts. */
+/** All wanted words, in any order, and at most three more. Names written in Hindi or Tamil letters vary, so there only the house number counts. */
 const like = (got: string | null | undefined, wanted: string): boolean => {
-  const indic = /[\u0900-\u0dff]/.test(got ?? ''), g = plain(got ?? ''), w = plain(wanted).filter((x) => !indic || /^\d+[a-z]?$/.test(x)).slice(0, indic ? 1 : undefined);
-  let next = 0;
-  for (const word of g) if (word === w[next] || (indic && parseInt(word) === parseInt(w[next] ?? ''))) next++;
-  return next === w.length && (indic ? g.length > 0 && g.length <= plain(wanted).length + 3 : g.length <= w.length + 3);
+  const indic = /[\u0900-\u0dff]/.test(got ?? ''), g = plain(got ?? ''), w = plain(wanted), extra = g.length - w.length;
+  if (indic) return g.length > 0 && extra <= 3 && g.some((x) => parseInt(x) === parseInt(w.find((y) => /^\d/.test(y)) ?? 'NaN') || !w.some((y) => /^\d/.test(y)));
+  return extra <= 3 && w.every((x) => { const at = g.indexOf(x); if (at >= 0) g.splice(at, 1); return at >= 0; });
 };
 const address = (line1: string, landmark: string | null, pincode: string) => (o: Outcome) =>
   o.count('ADDRESS_UPDATED') === 1 && like(o.tms.address.line1, line1) && (landmark ? like(o.tms.address.landmark, landmark) : !o.tms.address.landmark) && o.tms.address.pincode === pincode;

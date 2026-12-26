@@ -76,7 +76,7 @@ const M = {
   confirm: { en: 'Please confirm:', hinglish: 'Please confirm kijiye:', hi: 'कृपया पुष्टि कीजिए:', ta: 'உறுதி செய்யுங்கள்:' },
   part_slot: { en: '📅 Delivery {date}, {slot}', hinglish: '📅 Delivery {date}, {slot}', hi: '📅 डिलीवरी {date}, {slot}', ta: '📅 டெலிவரி {date}, {slot}' },
   part_address: { en: '📍 Address: {line1}', hinglish: '📍 Address: {line1}', hi: '📍 पता: {line1}', ta: '📍 முகவரி: {line1}' },
-  part_landmark: { en: '🏷️ Landmark: {landmark}', hinglish: '🏷️ Landmark: {landmark}', hi: '🏷️ लैंडमार्क: {landmark}', ta: '🏷️ லேண்ட்மார்க்: {landmark}' },
+  part_landmark: { en: '🏷️ Landmark: near {landmark}', hinglish: '🏷️ Landmark: {landmark} ke paas', hi: '🏷️ लैंडमार्क: {landmark} के पास', ta: '🏷️ லேண்ட்மார்க்: {landmark} அருகில்' },
   part_pincode: { en: '📮 Pincode: {pincode}, {city}', hinglish: '📮 Pincode: {pincode}, {city}', hi: '📮 पिनकोड: {pincode}, {city}', ta: '📮 பின்கோடு: {pincode}, {city}' },
   part_prepaid: { en: '💳 Pay ₹{amount} online instead of cash (we send a payment link)', hinglish: '💳 Cash ki jagah ₹{amount} online payment (hum payment link bhejenge)', hi: '💳 नकद की जगह ₹{amount} ऑनलाइन भुगतान (हम पेमेंट लिंक भेजेंगे)', ta: '💳 பணத்திற்குப் பதில் ₹{amount} ஆன்லைனில் செலுத்துதல் (பேமெண்ட் லிங்க் அனுப்புவோம்)' },
   part_hours: { en: '🕔 We will tell the courier: {hours}. We cannot guarantee an exact time.', hinglish: '🕔 Courier ko batayenge: {hours}. Exact time ki guarantee nahi de sakte.', hi: '🕔 कूरियर को बताएँगे: {hours}। सटीक समय की गारंटी नहीं दे सकते।', ta: '🕔 கூரியரிடம் சொல்வோம்: {hours}. சரியான நேரத்திற்கு உத்தரவாதம் தர முடியாது.' },

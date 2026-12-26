@@ -1,14 +1,26 @@
+import { after } from 'node:test';
 process.env.LOG_LEVEL = 'silent';
 process.env.TMS_RATE_PER_MIN = '0';
 const { openDb } = await import('../src/db.ts');
 const { Service } = await import('../src/service.ts');
 const { MockTms } = await import('./mock-tms.ts');
+import type { Db } from '../src/db.ts';
 import type { Ndr } from '../src/types.ts';
 
 export const MONDAY = Date.parse('2026-12-21T05:00:00Z'); // Mon 10:30 IST: +1, +2, +3 are all bookable
+/** Starting a database takes a second, so the tests of one file share one. It is emptied after each test. */
+const free: Db[] = [];
+async function empty(db: Db) {
+  const tables = await db.q(`SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> 'settings'`);
+  await db.q(`TRUNCATE ${tables.map((t) => t.tablename).join(', ')}`);
+  await db.q(`DELETE FROM settings WHERE key <> 'schema'`);
+  free.push(db);
+}
+after(() => Promise.all(free.splice(0).map((db) => db.close())));
 /** Embedded Postgres by default; set TEST_DATABASE_URL (a server where we may create databases) to test the pg driver. */
 async function testDb() {
   const server = process.env.TEST_DATABASE_URL;
+  if (free.length) return free.pop()!;
   if (!server) return openDb('memory://');
   const { default: pg } = await import('pg');
   const name = `ndr_test_${process.pid}_${Math.random().toString(36).slice(2, 8)}`;
@@ -41,6 +53,6 @@ export async function world(now = MONDAY) {
         row: async () => svc.conv(c.id),
       };
     },
-    close: async () => { mock.stop(); await db.close(); },
+    close: async () => { mock.stop(); await empty(db); },
   };
 }
