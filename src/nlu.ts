@@ -171,13 +171,16 @@ function choose(s: string, hits: Hit[]): { value: string | null; negated: boolea
 }
 
 // ---------- slots ----------
+const LAST_NIGHT = /(?<![a-z])(?:last|yesterday(?:'s)?) (?:night|evening|morning|afternoon)(?![a-z])/gu;
 const SLOTS: [Slot, RegExp][] = [
+  ['morning', rx('before lunch( time)?|(lunch|dopahar|dopeher) (se|ke) pehle', '(दोपहर|लंच) (से|के) पहले')],
   ['afternoon', rx('after ?noon|dopahar|dopahr|dopeher|dopehar|dupahar|dophar|lunch( time)?|second half|madhiyam|mathiyam|post noon|after 12', 'दोपहर|दुपहर', 'மதிய|பிற்பகல்|மத்தியான')],
   ['morning', rx('morning|mornin|subah|subha|savere|sawere|before noon|before 12|first half|kaalai\\w*|kalaila', 'सुबह|सवेरे|सुबह-सुबह|प्रातः', 'காலை|காலைல')],
   ['evening', rx('evening|evng|shaam|sham|shyam|night|tonight|raat|after office|maalai\\w*|saayangalam|sayangalam', 'शाम|सायं|रात', 'மாலை|சாயங்கால|சாயந்திர|இரவு|ராத்திரி')],
 ];
-function slotHits(s: string): Hit[] {
+function slotHits(text: string): Hit[] {
   const hits: Hit[] = [];
+  const s = text.replace(LAST_NIGHT, (m) => ' '.repeat(m.length)); // same length, so positions still fit the text
   for (const [slot, re] of SLOTS) for (const m of all(re, s)) if (!hits.some((h) => m.index! < h.end && m.index! + m[0].length > h.at)) hits.push({ at: m.index!, end: m.index! + m[0].length, value: slot });
   const byHour = (h: number, half?: string): Slot => {
     let hour = h % 12;
@@ -203,13 +206,15 @@ const STOP_EXACT = /^(?:(?:please|pls|plz|kindly|just|i said)\s+)?(?:stop|unsubs
 const MSG = "messages?|messaging|msgs?|msg karna|texts?|texting|sms|whatsapp|bhejna|contacting|pinging|spam|spamming|मैसेज|संदेश|मेसेज|भेजना|மெசேஜ்|செய்தி|மெசேஜ";
 const STOP_MSG = new RegExp(`(?:stop|dont|don't|do not|never|no more|quit|mat|band|unsubscribe|remove me|बंद|मत|न करें)(?![a-z\\p{M}])[^.!?]{0,24}(?:${MSG})|(?:${MSG})[^.!?]{0,24}(?:(?<![a-z])(?:band|mat|stop|na karo|nahi chahiye)(?![a-z])|बंद|मत|नहीं चाहिए|வேண்டாம்|அனுப்பாதீ|அனுப்ப வேண்டாம்|அனுப்பாதே|நிறுத்து)|(?:don't|dont|do not|never|stop) contact(?:ing)? me|(?:contact|sampark) mat|संपर्क मत|தொடர்பு கொள்ளாதீ`, 'u');
 
+// "Take my number off your list" is a request to stop, without the word.
+const STOP_LIST = rx("(remove|delete|erase|take) (me|my (phone |mobile |contact )?number)( off| out)?( of| from)?( your| the| this)? (list|database|system|records)|(remove|delete|erase) my (phone |mobile )?number|(mera|mere|apni list se mera) (phone |mobile )?(number|no) (\\w+ ){0,3}(hata\\w*|delete|remove|nikaal\\w*|nikal\\w*)", '(मेरा|मेरे) (फोन |फ़ोन |मोबाइल )?(नंबर|नम्बर) ([\\p{L}\\p{M}]+ ){0,3}(हटा|डिलीट|निकाल)[\\p{L}\\p{M}]*', '(என் |என்னுடைய )?(எண்ணை|நம்பரை) ([\\p{L}\\p{M}]+ ){0,2}(நீக்க|நீக்கு|எடுத்து ?விடு)');
 const ABUSE = rx("idiots?|useless|stupid|fools?|morons?|dumb|go to hell|hell with|worst|shut up|bloody|f+u+c+k\\w*|fck|wtf|shit\\w*|bastards?|assholes?|bitch|crap|nonsense|pathetic|stop wasting|wasting my time|again and again|why (are|do) (you|u)( guys| people)? (keep |always )?(messag|text|disturb|spam)\\w*|leave me alone|get lost|don't disturb|dont disturb|bekaar|bekar|bakwas|bakwaas|pagal|paagal|dimaag (mat|kharab)|dimag (mat|kharab)|chutiy\\w*|ch+u+t\\w*|madarchod|behenchod|bhenchod|bc|mc|gandu|gaandu|harami|haramkhor|kutt[ae]|saal[ae]|kamin[ae]|nikamm[ae]|ghatiya|bewakoof ho|bewakoof log|pareshan mat|baar baar message|bhaad mein|chor ho|chor log|muttal|loosu|naaye|poda|thollai", 'बेकार|बेवकूफ|बेवकूफ़|पागल|परेशान|भाड़ में|दिमाग मत|दिमाग़ मत|चोर|हरामी|कुत्ते|कमीने|साले|निकम्मे|बकवास|घटिया|चूतिया|चूतिये|मूर्ख', 'பயனற்ற|தொல்லை|முட்டா|போடா|நாயே|நாய்|லூசு|வேஸ்ட்|மோசமான|திருட');
 const PROMISE = rx("discounts?|\\d+ ?% ?(off|kam)?|percent off|coupons?|cash ?back|promo( code)?|voucher|compensation|compensate|refunds?|money back|refund karo|(give|send|return) (me )?my money( back)?|pais[ae] (wapas|vapas|wapis|waapas|return)|free (delivery|shipping)|kam (kar|karo|kardo|kijiye)|(reduce|lower|less) (the )?(price|amount|rate)|less (kar|karo)|concession|sasta|thallupadi", 'छूट|डिस्काउंट|कूपन|कैशबैक|रिफंड|रिफ़ंड|पैसे वापस|पैसा वापस|मुआवज़ा|मुआवजा|(दाम|कीमत|पैसे) कम|मुफ्त|मुफ़्त', 'தள்ளுபடி|டிஸ்கவுண்ட்|கூப்பன்|ரீஃபண்ட்|ரீபண்ட்|பணத்தை திரும்ப|பணம் திரும்ப|விலை குறை|விலையை குறை|இலவச|கேஷ்பேக்');
 const HUMAN = rx("human|real person|representative|(talk|speak|connect|baat).{0,18}(someone|person|agent|manager|team|support|executive)|customer (care|support|service)|supervisor|manager( se)?|(collect|pick ?up)( it| this| my parcel| the parcel| myself)* (from|at) (your|the) (office|hub|warehouse|branch|centre|center)|insaan|kisi (aadmi |insaan )?se baat|(please |pls |can you |kindly )?call me( back| now| please)?|give me a call|(mujhe )?(call|phone|fon) (karo|kijiye|kariye|kar lo|kardo|kar do)|pesanum", 'इंसान|मैनेजर|किसी से बात|कस्टमर केयर|(मुझे )?(कॉल|फोन|फ़ोन) (करो|करें|कीजिए|कर दो)', 'மேலாள|மேனேஜர்|பேச வேண்டும்|பேசணும்|(கால்|போன்) பண்ணுங்க|அழைக்கவும்|அழையுங்கள்|மனித');
 const CALL_FIRST = rx("(call|phone|ring)( me| karke| kar ke| karna| up)?( once)? (before|when|prior|pehle)|(aane|delivery|ane) se pehle (call|phone)|pehle (call|phone)|(call|phone) kar ?ke (aana|aao|aaye|ana)", '(आने|डिलीवरी) से पहले (कॉल|फोन|फ़ोन)|(कॉल|फोन|फ़ोन) करके', 'வருவதற்கு முன்|வர்றதுக்கு முன்');
 const GUARD = rx("(leave|give|drop|handover|hand over|de do|dedo|de dena|chhod|chod).{0,25}(security|guard|neighbou?r|watchman|reception|gate|padosi)|(security|guard|neighbou?r|watchman|reception|padosi).{0,16}(ko|ke paas|pe|par)? ?(de|leave|chhod|chod|rakh)", '(गार्ड|पड़ोसी|सिक्योरिटी|चौकीदार).{0,12}(दे|छोड़)', '(செக்யூரிட்டி|பக்கத்து வீட்டு|காவலாளி).{0,16}(கொடு|குடு)');
 
-const NOT_ORDERED = rx("(never|didn't|didnt|did not|haven't|havent|have not|not|dont remember|don't remember) (even )?(placed?|plac\\w+|made|make|order\\w*|book\\w*|buy|bought)( (any|this|an|the))?( order)?|not (my order|mine|my parcel|for me)|(this|it) (is not|isn't|isnt|not) (my order|mine|my parcel)|no such order|unknown order|(order|mangaya|mangwaya|mangvaya|book) ((maine|humne|to|toh|hamne) )?(hi )?(nahi|nahin|nhi|nai) (kiya|kia|kari|karaya|tha|diya|ki)|(nahi|nahin|nhi) (mangaya|mangwaya|mangvaya|order kiya)|(mangaya|mangwaya|mangvaya) (hi )?(nahi|nahin|nhi)|mera order nahi|order pannala|order pannalai|order seiyavillai|(nobody|no ?one|none)( \\w+){0,4} (ordered|order|did|has|placed)|kisi ne (bhi )?(order )?(nahi|nahin|nhi)", 'ऑर्डर (मैंने )?(ही )?(नहीं|नही) (किया|दिया|की)|(नहीं|नही) (मंगाया|मँगाया|मंगवाया|मँगवाया|ऑर्डर किया)|(मंगाया|मँगाया|मंगवाया|मँगवाया) (ही )?(नहीं|नही)|मेरा ऑर्डर (नहीं|नही)|(यह|ये) मेरा (नहीं|नही)|किसी ने (भी )?(ऑर्डर )?(नहीं|नही)', 'ஆர்டர் (செய்யவில்லை|செய்யல|பண்ணல|பண்ணவில்லை|போடல|போடவில்லை|கொடுக்கவில்லை)|என்னுடைய ஆர்டர் இல்ல|என் ஆர்டர் இல்ல|யாரும் (ஆர்டர் )?(செய்யவில்ல|செய்யல|பண்ணல|பண்ணவில்ல)');
+const NOT_ORDERED = rx("(never|didn't|didnt|did not|haven't|havent|have not|not|dont remember|don't remember) (even )?(placed?|plac\\w+|made|make|order\\w*|book\\w*|buy|bought)( (any|this|an|the))?( order)?|not (my order|mine|my parcel|for me)|(this|it) (is not|isn't|isnt|not) (my order|mine|my parcel)|no such order|unknown order|(order|mangaya|mangwaya|mangvaya|book) ((maine|humne|to|toh|hamne) )?(hi )?(nahi|nahin|nhi|nai) (kiya|kia|kari|karaya|tha|diya|ki)|(nahi|nahin|nhi) (mangaya|mangwaya|mangvaya|order kiya)|(mangaya|mangwaya|mangvaya) (hi )?(nahi|nahin|nhi)|mera order nahi|order pannala|order pannalai|order seiyavillai|(nobody|no ?one|none)( \\w+){0,4} (ordered|order|did|has|placed)|kisi ne (bhi )?(order )?(nahi|nahin|nhi)", 'ऑर्डर (मैंने )?(ही )?(नहीं|नही) (किया|दिया|की)|(नहीं|नही) (मंगाया|मँगाया|मंगवाया|मँगवाया|ऑर्डर किया)|(मंगाया|मँगाया|मंगवाया|मँगवाया) (ही )?(नहीं|नही)|मेरा ऑर्डर (नहीं|नही)|(यह|ये) मेरा (नहीं|नही)|किसी ने (भी )?(ऑर्डर )?(नहीं|नही)', 'ஆர்டர் (செய்யவில்லை|செய்யல|பண்ணல|பண்ணவில்லை|போடல|போடவில்லை|கொடுக்கவில்லை)|என்னுடைய ஆர்டர் இல்ல|என் ஆர்டர் இல்ல|(எதையும்|எதுவும்|ஒன்றும்) (வாங்கவே இல்ல|வாங்கவில்ல|வாங்கல)|யாரும் (ஆர்டர் )?(செய்யவில்ல|செய்யல|பண்ணல|பண்ணவில்ல)');
 const RETURN = rx("return (it|this|the|my|order|parcel|karo|kar|kardo|please|pls|back|to)|want to return|^return[.! ]*$|(please )?return( kar do| karo| it)?$|(send|take|ship|bhej)( \\w+)? back|rto|(wapas|vapas|wapis|waapas|vaapas)(?! (aa|aau|aaunga|aaungi|aata|aane|aake|aana|mil|call|se))( le jao| kar do| karo| bhej do| le lo)?|thirupi|thiruppi", 'वापस(?! (आ|आऊँगा|आऊंगा|आने|मिल))|लौटा|रिटर्न', 'திருப்பி|ரிட்டர்ன்|திரும்ப (அனுப்ப|எடுத்து)');
 const REFUSE = rx("(don't|dont|do not|didn't|not|no longer|never) (really )?(want|need|wanted|require|interested|accept)( it| this)?|not interested|no longer (want|need)|no need|not (required|needed)|cancel\\w*|reject|refuse\\w*|keep it|(nahi|nahin|nhi|nai) (chahiye|chaiye|chahie|chaheye|mangta|lena|lunga|lungi|leni)|(chahiye|lena) (hi )?(nahi|nahin|nhi)|mat (bhejo|bhejna|lao|laana|lana)|zaroorat nahi|vendam|venam|venaam", '(नहीं|नही) (चाहिए|लेना|लूँगा|लूंगा|लूँगी|लूंगी)|रद्द|कैंसिल|कैंसल|मत (भेजो|भेजिए|लाओ|भेजना)|ज़रूरत नहीं|जरूरत नहीं', 'வேண்டாம்|வேணாம்|ரத்து|கேன்சல்|தேவையில்ல|தேவை இல்ல');
 const NOT_CANCEL = rx("(don't|dont|do not|not|never|why|kyun|kyu|who) (want to |did you |you )?(cancel\\w*|return\\w*|reject|send back|send it back)|(cancel|return|wapas|vapas) (mat|nahi|na|kyun|kyu)( kar\\w*)?|mat (cancel|return)|didn't (cancel|refuse|reject)|(did not|never) (cancel|refuse|reject)\\w*|refuse nahi|mana nahi|cancel nahi", '(रद्द|कैंसिल|वापस|कैंसल) (मत|नहीं|न)|मना नहीं', '(ரத்து|கேன்சல்) (செய்யாதீ|பண்ணாதீ|செய்ய வேண்டாம்|பண்ண வேண்டாம்|வேண்டாம்)|திருப்பி அனுப்பாதீ|திருப்பி அனுப்ப வேண்டாம்|மறுக்கவில்ல');
@@ -252,7 +257,7 @@ export function understand(raw: string, current: Lang, brand = '', now = Date.no
   const days = choose(time, dayHits(time, now));
   const slots = choose(slotSource, slotHits(slotSource));
   let slot = slots.value as Slot | null;
-  if (!slot && !slots.negated && rx('any ?time|kabhi bhi|kisi bhi (time|samay)|whole day|all day|whenever|din bhar', 'कभी भी|किसी भी समय|पूरे दिन', 'எப்போது வேண்டுமானாலும்|எப்ப வேணாலும்|எந்த நேரமும்').test(slotSource)) slot = 'morning';
+  if (!slot && !slots.negated && rx('any ?time|kabhi bhi|kisi bhi (time|samay)|whole day|all day|whenever(?! (the|my|our|i|he|she|they|we)(?![a-z]))|din bhar', 'कभी भी|किसी भी समय|पूरे दिन', 'எப்போது வேண்டுமானாலும்|எப்ப வேணாலும்|எந்த நேரமும்').test(slotSource)) slot = 'morning';
   let date = days.value;
   if (!date && slot && /(?<![a-z])ton(?:ight|ite)(?![a-z])/u.test(time)) date = istDate(0, now);
   if (!date && has(rx('any ?day|kisi bhi din|as soon as possible|asap|jaldi se jaldi|earliest', 'किसी भी दिन|जल्द से जल्द', 'எந்த நாளும்|சீக்கிரம்'))) date = istDate(1, now);
@@ -283,7 +288,7 @@ export function understand(raw: string, current: Lang, brand = '', now = Date.no
 
   return {
     lang, unsupportedLang: unsupported,
-    stop: STOP_EXACT.test(s) || (STOP_MSG.test(s) && !callFirst && !/call me|(?:didn't|did not|not) (?:get|receive)/.test(s)),
+    stop: STOP_EXACT.test(s) || has(STOP_LIST) || (STOP_MSG.test(s) && !callFirst && !/call me|(?:didn't|did not|not) (?:get|receive)/.test(s)),
     yes, no, but: has(BUT),
     abuse: has(ABUSE) || bewakoof,
     promise,
@@ -302,6 +307,8 @@ export function understand(raw: string, current: Lang, brand = '', now = Date.no
 }
 
 /** True when the rules found something the agent can act on or answer. */
-export function isUnderstood(u: Understanding): boolean {
-  return u.stop || u.yes || u.no || u.abuse || u.promise || u.human || Boolean(u.rto) || u.prepaid || u.noPrepaid || u.paid || u.delivered || u.damaged || Boolean(u.date) || u.dateRejected || Boolean(u.slot) || Boolean(u.address) || u.addressOk || u.addressTopic || u.noLandmark || u.wantsDelivery || u.later || u.noAttempt || Boolean(u.question) || u.offtopic || u.greeting || u.thanks || Boolean(u.note);
+export function isUnderstood(u: Understanding, raw = ''): boolean {
+  const clear = u.stop || u.yes || u.abuse || u.promise || u.human || Boolean(u.rto) || u.prepaid || u.noPrepaid || u.paid || u.delivered || u.damaged || Boolean(u.date) || u.dateRejected || Boolean(u.slot) || Boolean(u.address) || u.addressOk || u.addressTopic || u.noLandmark || u.wantsDelivery || u.later || u.noAttempt || Boolean(u.question) || u.offtopic || Boolean(u.note);
+  // "No notes in the house, can I..." is more than a no: in a longer message these words alone explain too little.
+  return clear || ((u.no || u.greeting || u.thanks) && raw.trim().split(/\s+/).length < 6);
 }

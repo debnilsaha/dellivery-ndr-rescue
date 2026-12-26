@@ -182,7 +182,7 @@ export class Service {
       const contradiction = Boolean(u.rto && (u.date || u.slot) && !u.strongRto);
       // While an address is still being worked out, any free text might be part of it, so none of it is sent.
       const addressText = Boolean(u.address || u.addressTopic || state.awaiting || state.draft.address || (ndr.reason_code === 'ADDRESS_ISSUE' && !state.addressDone));
-      if (llmEnabled() && !u.stop && !addressText && (!isUnderstood(u) || contradiction)) {
+      if (llmEnabled() && !u.stop && !addressText && (!isUnderstood(u, raw) || contradiction)) {
         const masked = maskForLlm(raw, ndr);
         const r = await readWithLlm(masked, state.stage === 'confirm' ? 'confirming the details we read back' : 'when to deliver, or whether to return the parcel', this.now());
         await this.db.q(`UPDATE conversations SET cost_inr = cost_inr + $2, llm_calls = llm_calls + 1 WHERE id = $1`, [convId, r.costInr]);

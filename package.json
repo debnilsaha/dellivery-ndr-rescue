@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test --test-concurrency=4 'test/*.test.ts'",
     "eval": "node --env-file-if-exists=.env eval/run.ts",
+    "eval:llm": "node --env-file-if-exists=.env eval/llm-check.ts",
     "smoke": "node eval/live-smoke.ts"
   },
   "dependencies": {

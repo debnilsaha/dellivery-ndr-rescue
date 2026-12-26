@@ -9,6 +9,7 @@ When a cash-on-delivery parcel fails, this agent chats with the customer in Engl
 | [docs/discovery.md](docs/discovery.md) | Users, process, metrics, scope, risks |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Diagram, data model, trade-offs |
 | [docs/eval-report.md](docs/eval-report.md) | Accuracy on the 300 samples, ₹ per rescue |
+| [docs/llm-check.md](docs/llm-check.md) | What the LLM adds, measured with real calls |
 | [docs/runbook.md](docs/runbook.md) | Investigating a wrong booking, week 1 of a rollout |
 
 ## Run it
@@ -27,6 +28,7 @@ npm run dev               # http://localhost:3000
 |---|---|
 | `npm test` | Unit, integration and HTTP tests, with a TMS that fails and loses responses |
 | `npm run eval` | The 300 sample conversations, checked against the final TMS state (about 10 s) |
+| `npm run eval:llm` | Unusual messages read by the real LLM (needs its key, costs under ₹1) |
 | `npm run smoke -- <url>` | Eight customers against a running deployment and the real sandbox |
 | `npm run typecheck` | TypeScript |
 
@@ -76,7 +78,7 @@ An LLM is optional: set `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`, or point to any
 | G2 | Rules per brand (tone, actions, languages), editable in the console | Done |
 | Bonus | Pincode serviceability check, Hindi and Tamil script | Done |
 | Bonus | Outbound voice call | Partly: it rings in the customer's browser chat, not on a phone. Started by the desk |
-| – | LLM for unclear messages | Built and tested against stub servers. Not yet measured with a real model |
+| – | LLM for unclear messages | Done, with OpenAI `gpt-6-luna`. On 28 fresh, unusual messages, correct readings rose from 1 to 25 ([results](docs/llm-check.md)). The Anthropic and self-hosted options are tested against stub servers only |
 | – | Real WhatsApp number | Not built, see scope |
 
 ## AI usage log
