@@ -78,7 +78,18 @@ export async function simulate(svc: Service, tenant: string, until = Infinity): 
   const filling = n < config.demoSeed,
     daily = config.demoPerDay && hour >= 9 && hour < 21 && Date.now() - +(last ?? 0) > (12 * 60 * MINUTE) / config.demoPerDay;
   const samples = loadSamples();
-  for (let i = n; i < (filling ? Math.min(n + 4, config.demoSeed) : daily ? n + 1 : n) && left(); i++)
+  // New failures of the sandbox feed were contacted automatically. Nobody would answer there, so these customers get a voice as well.
+  const mute = await db.q(
+    `SELECT id, reason, lang FROM conversations WHERE tenant_id = $1 AND source = 'pilot' AND status = 'active' AND last_in_at IS NULL
+      AND awb NOT LIKE 'DLVS%' AND started_at < now() - interval '2 minutes' LIMIT 20`,
+    [tenant],
+  );
+  for (const [i, c] of mute.entries()) {
+    const fitting = samples.filter((s) => s.reason_code === c.reason && s.language === c.lang);
+    await db.q(`UPDATE conversations SET source = 'simulated' WHERE id = $1`, [c.id]);
+    if (fitting.length) await play(svc, c.id, fitting[Math.floor(Math.random() * fitting.length)]!, n + i);
+  }
+  for (let i = n + mute.length; i < (filling ? Math.min(n + 4, config.demoSeed) : daily ? n + 1 : n) && left(); i++)
     await newCustomer(svc, tenant, samples[(i * 7) % samples.length]!, i);
 
   // In a real pilot the desk works through its queue. Here nobody does, so what is two days old is closed and labelled as such.
@@ -114,14 +125,17 @@ async function newCustomer(svc: Service, tenant: string, s: Sample, i: number): 
           { reason_code: s.reason_code, language: s.language, customer_name: names[i % names.length]! },
           'simulated',
         );
-    // Of twelve customers one never answers and goes to the desk, and one answers only after the reminder.
-    if (!s.customer_turns.length || i % 12 === 5) return;
-    const due = Date.now() + (i % 12 === 11 ? between(config.reminderAfterMin + 5, config.reminderAfterMin + 40) : between(1, 30));
-    await svc.db.q(`UPDATE conversations SET sim = $2 WHERE id = $1`, [
-      id,
-      JSON.stringify({ turns: [...s.customer_turns, ...(THEN[s.language] ?? THEN.en!)], due }),
-    ]);
+    await play(svc, id, s, i);
   } catch (e) {
     log('warn', 'demo_customer_failed', { error: e });
   }
+}
+/** What this customer will say, and when. Of twelve one never answers and goes to the desk, and one answers only after the reminder. */
+async function play(svc: Service, id: string, s: Sample, i: number): Promise<void> {
+  if (!s.customer_turns.length || i % 12 === 5) return;
+  const due = Date.now() + (i % 12 === 11 ? between(config.reminderAfterMin + 5, config.reminderAfterMin + 40) : between(1, 30));
+  await svc.db.q(`UPDATE conversations SET sim = $2 WHERE id = $1`, [
+    id,
+    JSON.stringify({ turns: [...s.customer_turns, ...(THEN[s.language] ?? THEN.en!)], due }),
+  ]);
 }

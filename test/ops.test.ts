@@ -204,6 +204,18 @@ test('living demo: customers appear, answer minutes later, and old desk cases ar
   }
   assert.equal((await state()).filter((c) => c.first_reply_at).length, 5, 'the sixth of twelve never answers');
   assert.ok((await state()).every((c) => !c.sim));
+  // A new failure from the feed: contacted automatically, then played by the demo as well.
+  await demo.svc.start(
+    main,
+    demo.mock.addNdr({ awb: 'DLV9FRESH', customer: { name: 'Ravi', phone: '9000000007', preferred_language: 'en' } }),
+    'pilot',
+  );
+  const fresh = async () => (await demo.db.q(`SELECT source, sim FROM conversations WHERE awb = 'DLV9FRESH'`))[0]!;
+  await simulate(demo.svc, main);
+  assert.equal((await fresh()).source, 'pilot', 'not at once: it could be a visitor who has just started');
+  await demo.db.q(`UPDATE conversations SET started_at = now() - interval '5 minutes' WHERE awb = 'DLV9FRESH'`);
+  await simulate(demo.svc, main);
+  assert.equal((await fresh()).source, 'simulated');
   await demo.db.q(`UPDATE conversations SET status = 'needs_ops', last_out_at = now() - interval '3 days'`);
   await simulate(demo.svc, main);
   assert.ok((await state()).every((c) => c.status === 'closed'));
