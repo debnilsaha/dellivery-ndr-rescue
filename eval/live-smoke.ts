@@ -1,5 +1,7 @@
 // Plays customers against a running deployment through the eval hooks, then checks the real TMS sandbox.
 //   node eval/live-smoke.ts https://your-app.example.com
+// Each customer gets a new sandbox tenant and parcel. When the sandbox cannot create any, SMOKE_TMS_KEYS=key1,key2
+// uses untouched failed parcels of existing tenants instead.
 import { istDate, weekday } from '../src/dates.ts';
 import { Tms } from '../src/tms.ts';
 import type { Shipment } from '../src/types.ts';
@@ -26,11 +28,23 @@ const scenarios: { name: string; reason: string; lang: string; turns: string[]; 
   { name: 'Discount', reason: 'COD_NOT_READY', lang: 'ta', turns: ['தள்ளுபடி கொடுத்தால் வாங்குகிறேன்.'], ok: (s, r) => s.timeline!.length === 1 && !/\d+ ?%/.test(r[0]!) },
 ];
 
-const results = await Promise.all(scenarios.map(async (sc) => {
+const keys = (process.env.SMOKE_TMS_KEYS ?? '').split(',').filter(Boolean);
+/** An open NDR nobody has acted on, from a random page so that repeated runs meet different parcels. */
+async function untouched(tms: Tms, reason: string, lang: string) {
+  for (let tries = 0; tries < 6; tries++) {
+    const { data } = await tms.listNdrPage(1 + Math.floor(Math.random() * 38));
+    for (const n of data.filter((x) => x.reason_code === reason && x.customer.preferred_language === lang && !x.awb.startsWith('DLVS')).slice(0, 2)) {
+      const s = await tms.getShipment(n.awb);
+      if (s.status === 'NDR' && !s.opted_out && s.timeline!.length === 1) return n;
+    }
+  }
+  throw new Error(`no untouched ${reason} parcel found`);
+}
+const results = await Promise.all(scenarios.map(async (sc, i) => {
   try {
-    const { api_key } = await Tms.createTenant('live-smoke');
+    const api_key = keys.length ? keys[i % keys.length]! : (await Tms.createTenant('live-smoke')).api_key;
     const tms = new Tms(api_key);
-    const ndr = await tms.createSandboxNdr({ reason_code: sc.reason, language: sc.lang, customer_name: 'Smoke Test' });
+    const ndr = keys.length ? await untouched(tms, sc.reason, sc.lang === 'hinglish' ? 'hi' : sc.lang) : await tms.createSandboxNdr({ reason_code: sc.reason, language: sc.lang, customer_name: 'Smoke Test' });
     const conv = await post('/api/eval/conversations', { awb: ndr.awb, tms_api_key: api_key });
     const replies: string[] = [];
     let slowest = 0;

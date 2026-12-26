@@ -14,6 +14,7 @@ export async function seedDemo(svc: Service, tenantId: string, count = config.de
   const [{ n }] = await svc.db.q(`SELECT count(*)::int AS n FROM conversations WHERE source = 'simulated'`) as [{ n: number }];
   const samples = loadSamples();
   for (let i = n; i < count && Date.now() < until; i++) {
+    if ((await svc.db.q(`SELECT 1 FROM writes WHERE tenant_id = $1 AND status = 'pending' LIMIT 1`, [tenantId])).length) return; // the TMS has trouble; go on in a later round
     const s = samples[i % samples.length]!;
     // Newest matching NDR that nobody has contacted. Older ones stay in the backlog.
     const [row] = await svc.db.q(`SELECT ndr FROM shipments s WHERE tenant_id = $1 AND reason = $2 AND NOT opted_out AND awb NOT LIKE 'DLVS%' AND NOT EXISTS (SELECT 1 FROM conversations c WHERE c.tenant_id = s.tenant_id AND c.awb = s.awb) ORDER BY attempted_at DESC LIMIT 1`, [tenantId, s.reason_code]);

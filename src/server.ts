@@ -74,10 +74,10 @@ app.post('/api/jobs/tick', async (req, res) => {
   // One tick at a time: a long full sync or seeding run makes the next ticks skip.
   later('tick', () => svc.lease('jobs', async () => {
     const until = Date.now() + 200_000; // the host stops us after 300 s
-    const tenant = await main();
     const step = (name: string, job: () => Promise<void>) => job().catch((e) => log('warn', `${name}_failed`, { error: e }));
     await step('outbox', () => svc.drainOutbox());
     await step('chase', () => svc.chase());
+    const tenant = await main(); // last: the steps above must run even while our own tenant cannot connect
     await step('poll', () => svc.sync(tenant));
     if (config.demoSeed) await step('demo_seed', () => seedDemo(svc, tenant, config.demoSeed, until));
   }, false));

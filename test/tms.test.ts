@@ -37,6 +37,25 @@ test('TMS down at confirmation: customer is told the truth, the outbox finishes 
   assert.match(last.text, /We will deliver/);
 });
 
+test('a long outage: the desk is alerted, retries slow down but never stop, and the alert clears by itself', async () => {
+  const c = await w.chat();
+  await c.say('tomorrow evening');
+  w.mock.faults.down = true;
+  await c.say('yes');
+  const age = (minutes: number, attempts: number) => w.db.q(`UPDATE writes SET created_at = now() - $2 * interval '1 minute', attempts = $3 WHERE conv_id = $1`, [c.id, minutes, attempts]);
+  const attempts = async () => (await w.db.q(`SELECT attempts FROM writes WHERE conv_id = $1`, [c.id]))[0]!.attempts;
+  await age(9, 9); await w.svc.drainOutbox();
+  assert.equal(await attempts(), 10);
+  assert.equal((await c.row()).status, 'needs_ops');
+  assert.match((await c.row()).attention, /still retrying/);
+  await w.svc.drainOutbox();
+  assert.equal(await attempts(), 10, 'waits 10 minutes between later tries');
+  await age(24 * 60, 60); reset(); await w.svc.drainOutbox();
+  assert.equal(c.count('REATTEMPT_SCHEDULED'), 1, 'still delivered after a day');
+  assert.equal((await c.row()).attention, null);
+  assert.equal((await c.row()).status, 'resolved');
+});
+
 test('an unsent booking is dropped when the customer decides otherwise', async () => {
   const c = await w.chat();
   await c.say('tomorrow evening');

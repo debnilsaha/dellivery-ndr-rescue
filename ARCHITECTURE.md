@@ -35,7 +35,7 @@ flowchart LR
 - The key is `conversation + number of finished writes + action + hash of the content`, saved **before** the first send. Retries, restarts and repeated turns all produce the same key.
 - The content is part of the key because the TMS replays the old answer when a key is reused with different content (we tested this). A changed slot therefore needs a new key.
 - Before booking, we read the shipment. If that slot is already booked, we do not write.
-- If all retries fail, the write stays `pending`. The customer is told it is not confirmed yet, a worker resends it, and then confirms.
+- If all retries fail, the write stays `pending`. The customer is told it is not confirmed yet, a worker resends it, and then confirms. After 10 failures the desk is alerted, and retries go on every 10 minutes until the TMS answers. This happened for real on 26 December, when the sandbox refused every write for a while.
 - If the customer changes their mind meanwhile, the unsent write is marked `superseded`, so it cannot be applied late.
 
 `test/tms.test.ts` runs 80 shipments with 40% lost responses and 15% random errors, and expects exactly one booking each.

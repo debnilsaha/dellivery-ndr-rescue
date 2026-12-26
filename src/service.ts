@@ -29,6 +29,7 @@ function decrypt(enc: string): string {
   return Buffer.concat([d.update(b.subarray(12, -16)), d.final()]).toString('utf8');
 }
 
+const TMS_DOWN = 'TMS has not accepted an update yet; still retrying';
 export class Service {
   readonly db: Db;
   readonly writeback: Writeback;
@@ -386,12 +387,17 @@ export class Service {
       await this.event(c.tenant_id, c.awb, c.id, 'handed_to_ops', { reason: 'No reply after one reminder' });
   }
 
-  /** Re-sends writes whose result is unknown, with their original key, and tells the customer once it is through. */
+  /**
+   * Re-sends writes whose result is unknown, with their original key, and tells the customer once it is through.
+   * It never gives up: after 10 failures it alerts the desk and goes on trying every 10 minutes.
+   */
   async drainOutbox(): Promise<void> {
-    for (const w of await this.db.q(`SELECT w.id, w.conv_id, w.tenant_id, w.awb, w.action, w.payload FROM writes w WHERE w.status = 'pending' AND w.attempts < 40 AND w.created_at < now() - interval '5 seconds' ORDER BY w.created_at LIMIT 10`)) {
+    for (const w of await this.db.q(`SELECT w.id, w.conv_id, w.tenant_id, w.awb, w.action, w.payload FROM writes w WHERE w.status = 'pending' AND w.created_at < now() - interval '1 second' * CASE WHEN w.attempts < 10 THEN 5 ELSE (w.attempts - 9) * 600 END ORDER BY w.attempts, w.created_at LIMIT 10`)) {
       await this.lock(`${w.tenant_id}:${w.awb}`, async () => {
-        const r = await this.writeback.send(w.id, await this.tms(w.tenant_id, { urgent: false }));
+        const r = await this.writeback.send(w.id, await this.tms(w.tenant_id, { urgent: false, maxAttempts: 2 })); // few tries per round, so an outage does not hold up the other jobs
         const c = await this.conv(w.conv_id);
+        if (r.status === 'pending') await this.db.q(`UPDATE conversations SET status = 'needs_ops', attention = $2 WHERE id = $1 AND status IN ('active','resolved') AND EXISTS (SELECT 1 FROM writes WHERE id = $3 AND attempts >= 10)`, [c.id, TMS_DOWN, w.id]);
+        if (r.status === 'done') await this.db.q(`UPDATE conversations SET attention = NULL, status = CASE WHEN status <> 'needs_ops' THEN status WHEN state->>'stage' = 'done' THEN 'resolved' ELSE 'active' END WHERE id = $1 AND attention = $2`, [c.id, TMS_DOWN]);
         if (r.status === 'done' && w.action !== 'opt_out' && !c.opted_out) await this.say(c, [this.doneText(w.action, w.payload, c.ndr, c.lang, this.now(), r)]);
         if (r.status === 'rejected') await this.db.q(`UPDATE conversations SET status = CASE WHEN status IN ('human','opted_out') THEN status ELSE 'needs_ops' END, attention = $2 WHERE id = $1`, [c.id, `TMS rejected ${w.action}: ${r.code}`]);
       });
