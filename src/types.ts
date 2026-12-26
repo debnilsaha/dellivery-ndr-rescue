@@ -40,22 +40,32 @@ export interface AddressDraft {
 export interface Draft {
   date?: string;
   slot?: Slot;
+  hours?: Hours; // "between 5 and 7 pm": passed on to the courier as a wish
   note?: string;
   address?: AddressDraft;
   prepaid?: boolean;
   rto?: string;
 }
 
+export type Hours = [from: number | null, to: number | null];
+export type AddressPart = 'address' | 'house' | 'landmark' | 'pincode';
 export type Stage = 'open' | 'want' | 'slot' | 'address' | 'confirm' | 'done';
 
 export interface AgentState {
   stage: Stage;
   draft: Draft;
   unknowns: number;
-  /** Which address part we asked for last. While set, messages may hold address text and never reach the LLM. */
-  awaiting?: 'address' | 'house' | 'landmark' | 'pincode';
-  askedHouse?: boolean;
+  /** Which address part we asked for last. */
+  awaiting?: AddressPart;
+  asked?: Partial<Record<AddressPart, number>>; // how often, so that we never ask in circles
   pincodeRejects?: number;
+  /** A person has this chat now. The agent only acts again on a clear new wish. */
+  handed?: boolean;
+  /** Why a person must look at this chat, even if the parcel is booked. */
+  flag?: string;
+  disputed?: boolean; // the customer says nobody came
+  link?: string; // payment link
+  shown?: { text: string; times: number }; // the last read-back: after two identical ones a person takes over
   booked?: { date: string; slot: Slot } | null;
   bookings: number;
   addressDone?: boolean;

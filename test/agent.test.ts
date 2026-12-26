@@ -102,7 +102,7 @@ test('address given piece by piece, landmark in plain words', async () => {
   assert.match(await c.say('The address is wrong'), /full address/);
   assert.match(await c.say('B-17, Green Park Extension'), /pincode/);
   assert.match(await c.say('110016'), /landmark/);
-  assert.match(await c.say('Hanuman temple'), /B-17, Green Park Extension \(Hanuman temple\), Delhi, 110016/);
+  assert.match(await c.say('Hanuman temple'), /B-17, Green Park Extension\n.*Landmark: Hanuman temple\n.*110016, Delhi/);
   await c.say('yes');
   assert.equal(c.tms().address.landmark, 'Hanuman temple');
   assert.equal(c.tms().address.city, 'Delhi');

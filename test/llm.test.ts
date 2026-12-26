@@ -4,8 +4,9 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
+const EMPTY = { language: 'english', answer: 'none', request: 'none', day: 'none', date: null, second_day: 'none', slot: 'none', from_hour: null, to_hour: null, payment: 'none', address: 'none', facts: [], question: 'none' };
 const seen: string[] = [];
-let answer: unknown = {};
+let answer: unknown = EMPTY;
 let broken = false;
 const stub = createServer((req, res) => {
   let raw = '';
@@ -25,12 +26,14 @@ const { world } = await import('./helpers.ts');
 const { config } = await import('../src/config.ts');
 const w = await world();
 after(async () => { stub.closeAllConnections(); stub.close(); await w.close(); });
+/** The customer message as the LLM got it. */
+const sent = (i = -1) => JSON.parse(seen.at(i)!).messages.at(-1).content.match(/"""([\s\S]*)"""/)[1] as string;
 
 for (const provider of ['anthropic', 'openai', 'compatible'] as const) {
   test(`${provider}: an unusual phrasing is read by the LLM, confirmed, then booked; cost is recorded`, async () => {
     config.llmProvider = provider;
     config.llmBaseUrl = `${url}/v1`;
-    answer = { intent: 'reschedule', day_offset: 2, slot: 'evening' };
+    answer = { ...EMPTY, request: 'deliver', day: 'day_after_tomorrow', slot: 'evening' };
     seen.length = 0;
     const c = await w.chat();
     assert.match(await c.say('Kavya here, somebody gets back once the kids finish school, ring 9167021521'), /correct/);
@@ -38,6 +41,7 @@ for (const provider of ['anthropic', 'openai', 'compatible'] as const) {
     for (const leak of ['Kavya', 'Sharma', '9167021521', 'Civil Lines', '400021']) assert.ok(!seen[0]!.includes(leak), `${leak} reached the LLM`);
     assert.equal(c.count('REATTEMPT_SCHEDULED'), 0, 'the LLM alone can never cause a write');
     await c.say('yes');
+    assert.equal(seen.length, 1, 'short messages do not need the LLM');
     assert.deepEqual(c.tms().next_attempt, { date: '2026-12-23', slot: 'evening' });
     if (provider === 'openai') assert.equal(JSON.parse(seen[0]!).store, false, 'OpenAI is told not to keep the request');
     const row = await c.row();
@@ -45,18 +49,49 @@ for (const provider of ['anthropic', 'openai', 'compatible'] as const) {
     assert.ok(row.cost_inr > 0.25, 'LLM cost is added');
   });
 }
-test('address text is never sent, whatever the state', async () => {
-  seen.length = 0;
+test('while an address is discussed, only everyday words are sent', async () => {
+  answer = EMPTY;
   const c = await w.chat({ reason_code: 'ADDRESS_ISSUE' });
-  for (const text of ['Blue gate beside the old well', 'behind Ganesh temple', 'Flat 9, Rose Villa, 400021', 'qwerty zxcv']) await c.say(text);
-  assert.equal(seen.length, 0);
+  await c.say('Please deliver to Flat 9, Rose Villa, Baner Road, near Ganesh temple, 400021 tomorrow evening');
+  assert.equal(sent(), 'please deliver to flat [X], near [X], [PIN] tomorrow evening');
+  await c.say('My cousin Raghav lives there now, his number is 98765 43210 and the gate is blue');
+  for (const leak of ['Rose', 'Villa', 'Baner', 'Ganesh', 'Raghav', '98765', '400021', ' 9']) assert.ok(!sent(-2).includes(leak) && !sent().includes(leak), `${leak} reached the LLM`);
 });
-test('a failing or nonsensical LLM falls back to asking again', async () => {
+test('an address in the middle of another conversation is not sent either', async () => {
+  answer = { ...EMPTY, day: 'tomorrow', slot: 'morning' };
+  const c = await w.chat();
+  assert.match(await c.say('come tomorrow morning to my new place Flat 302 Shanti Apartments MG Road 400021'), /landmark/);
+  assert.match((await c.row()).state.draft.address!.line1!, /Flat 302 Shanti Apartments MG Road/, 'the rules still found it');
+  for (const leak of ['302', 'Shanti', 'MG', '400021']) assert.ok(!sent().includes(leak), `${leak} reached the LLM`);
+});
+test('the rules keep the last word: STOP, and dates that nobody typed', async () => {
+  answer = { ...EMPTY, request: 'deliver', day: 'tomorrow', slot: 'morning' };
+  seen.length = 0;
+  const c = await w.chat();
+  await c.say('STOP');
+  assert.equal(c.tms().opted_out, true);
+  assert.equal(seen.length, 0);
+  answer = { ...EMPTY, day: 'none', date: 24, slot: 'morning' };
+  const d = await w.chat();
+  assert.doesNotMatch(await d.say('some day in the morning would be good for all of us'), /24 Dec\), morning/, 'the LLM made up the 24th');
+});
+test('an angry customer is not opted out unless they talk about messages', async () => {
+  answer = { ...EMPTY, request: 'stop_messages', facts: ['insult'] };
+  const c = await w.chat();
+  await c.say('you people are hopeless, just leave me in peace');
+  assert.equal(c.tms().opted_out, false);
+  const d = await w.chat();
+  await d.say('you people are hopeless, do not text me one more time');
+  assert.equal(d.tms().opted_out, true);
+});
+test('a failing or nonsensical LLM: the rules carry on alone', async () => {
   const c = await w.chat();
   broken = true;
-  assert.match(await c.say('blah blah something odd'), /did not understand/);
+  assert.match(await c.say('blah blah something odd right there'), /did not understand/);
+  assert.match(await c.say('ok so please come tomorrow in the evening'), /tomorrow \(Tue, 22 Dec\), evening/);
   broken = false;
   answer = { intent: 'give_refund', day_offset: 'x' };
-  assert.match(await c.say('more odd words entirely'), /did not understand/);
-  assert.equal(c.tms().timeline!.length, 0);
+  const d = await w.chat();
+  assert.match(await d.say('more odd words entirely without sense'), /did not understand/);
+  assert.equal(d.tms().timeline!.length, 0);
 });

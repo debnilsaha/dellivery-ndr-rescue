@@ -2,12 +2,12 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { config } from './config.ts';
-import { checkDate, istDate, showDate } from './dates.ts';
-import { decide, mergeReading, opening, prompt, type Turn } from './agent.ts';
-import { lastDate, SLOT_NAME, t, vars } from './i18n.ts';
-import { llmEnabled, readWithLlm } from './llm.ts';
-import { log, maskForLlm } from './mask.ts';
-import { isUnderstood, understand } from './nlu.ts';
+import { checkDate, showDate } from './dates.ts';
+import { decide, opening, prompt, type Turn } from './agent.ts';
+import { hoursText, lastDate, SLOT_NAME, t, vars } from './i18n.ts';
+import { log } from './mask.ts';
+import { understand } from './nlu.ts';
+import { read } from './reader.ts';
 import { Tms, type TmsOptions } from './tms.ts';
 import { Writeback, type WriteResult } from './writeback.ts';
 import type { Db, Row } from './db.ts';
@@ -133,7 +133,7 @@ export class Service {
       const lang = brand.languages.includes(wish) ? wish : brand.languages[0]!;
       const booked = shipment?.status === 'REATTEMPT_SCHEDULED' ? shipment.next_attempt : null;
       const state: AgentState = { stage: 'open', draft: {}, unknowns: 0, bookings: 0, booked };
-      if (ndr.reason_code === 'ADDRESS_ISSUE') state.awaiting = 'address';
+      if (ndr.reason_code === 'ADDRESS_ISSUE') { state.awaiting = 'address'; state.asked = { address: 1 }; }
       const [ship] = await this.db.q(`SELECT opted_out FROM shipments WHERE tenant_id = $1 AND awb = $2`, [tenantId, ndr.awb]);
       const optedOut = Boolean(ship?.opted_out || shipment?.opted_out);
       if (shipment?.opted_out && !ship?.opted_out) await this.db.q(`UPDATE shipments SET opted_out = true WHERE tenant_id = $1 AND awb = $2`, [tenantId, ndr.awb]);
@@ -172,27 +172,19 @@ export class Service {
 
       const brand = await this.brand(conv.brand);
       const state = conv.state as AgentState;
-      let u = understand(raw, conv.lang, conv.brand, this.now());
       if (conv.status === 'human') {
         // A person is handling this chat. The agent stays quiet, except that STOP is always honoured.
-        if (!u.stop) { await this.event(tenant_id, awb, convId, 'customer_message_for_ops'); return []; }
+        if (!understand(raw, conv.lang, conv.brand, this.now()).stop) { await this.event(tenant_id, awb, convId, 'customer_message_for_ops'); return []; }
+      }
+      const { u, llm } = await read(raw, conv.lang, ndr, state, this.now());
+      if (llm) { // what was sent is masked, and stored so that anyone can check it
+        await this.db.q(`UPDATE conversations SET cost_inr = cost_inr + $2, llm_calls = llm_calls + 1 WHERE id = $1`, [convId, llm.costInr]);
+        await this.event(tenant_id, awb, convId, 'llm_call', { prompt: llm.prompt, reading: llm.reading, model: llm.model, tokens_in: llm.tokensIn, tokens_out: llm.tokensOut, cost_inr: Number(llm.costInr.toFixed(4)) });
       }
       const lang: Lang = brand.languages.includes(u.lang) ? u.lang : conv.lang;
 
-      // Contradictory or unreadable, and certainly not address text: ask the LLM. Everything sent is masked and stored for audit.
-      const contradiction = Boolean(u.rto && (u.date || u.slot) && !u.strongRto);
-      // While an address is still being worked out, any free text might be part of it, so none of it is sent.
-      const addressText = Boolean(u.address || u.addressTopic || state.awaiting || state.draft.address || (ndr.reason_code === 'ADDRESS_ISSUE' && !state.addressDone));
-      if (llmEnabled() && !u.stop && !addressText && (!isUnderstood(u, raw) || contradiction)) {
-        const masked = maskForLlm(raw, ndr);
-        const r = await readWithLlm(masked, state.stage === 'confirm' ? 'confirming the details we read back' : 'when to deliver, or whether to return the parcel', this.now());
-        await this.db.q(`UPDATE conversations SET cost_inr = cost_inr + $2, llm_calls = llm_calls + 1 WHERE id = $1`, [convId, r.costInr]);
-        await this.event(tenant_id, awb, convId, 'llm_call', { prompt: masked, reading: r.reading, model: r.model, tokens_in: r.tokensIn, tokens_out: r.tokensOut, cost_inr: Number(r.costInr.toFixed(4)) });
-        if (r.reading) u = mergeReading(u, r.reading, (o) => istDate(o, this.now()));
-      }
-
       const alreadyClosed = conv.status === 'closed' && conv.outcome === 'close_politely';
-      const turn = await decide({ ndr, brand, state, u, raw, lang, now: this.now(), checkPincode: async (pin) => {
+      const turn = await decide({ ndr, brand, state, u, lang, now: this.now(), checkPincode: async (pin) => {
         try { return await (await this.tms(tenant_id)).checkPincode(pin); } catch (e) { log('warn', 'pincode_check_failed', { error: e }); return null; }
       } });
       for (const e of turn.events) await this.event(tenant_id, awb, convId, e.type, e.detail);
@@ -250,9 +242,12 @@ export class Service {
     }
     const jobs: [Action, Record<string, unknown>][] = [];
     if (d.rto) jobs.push(['rto', { reason: d.rto === 'not_ordered' ? 'Customer says not ordered' : 'Customer refused' }]);
+    // "The address is right": nothing to update.
+    const same = d.address && d.address.line1 === ndr.address.line1 && d.address.pincode === ndr.address.pincode && (d.address.landmark ?? '') === (ndr.address.landmark ?? '');
+    if (same) { state.addressDone = true; delete d.address; }
     if (d.address) jobs.push(['address_update', { line1: d.address.line1, landmark: d.address.landmark ?? '', city: d.address.city, pincode: d.address.pincode }]);
     if (d.prepaid) jobs.push(['prepaid', { mode: 'prepaid' }]);
-    if (d.date && d.slot) jobs.push(['reattempt', { date: d.date, slot: d.slot, note: d.note || 'Confirmed by customer on chat' }]);
+    if (d.date && d.slot) jobs.push(['reattempt', { date: d.date, slot: d.slot, note: [d.hours && `Customer is available ${hoursText(d.hours, 'en')}`, d.note].filter(Boolean).join('. ') || 'Confirmed by customer on chat' }]);
 
     let slow = false;
     const leftover: AgentState['draft'] = d.date && !d.slot ? { date: d.date } : {};
@@ -276,6 +271,7 @@ export class Service {
       }
       if (result.status === 'pending') slow = true;
       this.applied(state, patch, action, payload, now);
+      if (action === 'prepaid') state.link = result.shipment?.payment_link ?? undefined;
       if (result.status === 'done') lines.push(this.doneText(action, payload, ndr, lang, now, result));
     }
     state.draft = leftover;
@@ -283,8 +279,8 @@ export class Service {
     state.unknowns = 0;
     const finished = Boolean(state.rtoDone || state.booked);
     state.stage = finished ? 'done' : 'slot';
-    patch.status = finished ? 'resolved' : 'active';
-    if (finished && !turn.attention) patch.attention = null;
+    patch.status = state.flag ? 'needs_ops' : finished ? 'resolved' : 'active'; // a flag means that a person still has something to do
+    patch.attention = state.flag ?? null;
     if (slow) lines.push(t('pending', lang));
     // The address or payment is fixed, but the parcel only moves once a slot is booked.
     if (!finished) lines.push(prompt(state, ndr, lang, now));
@@ -317,8 +313,8 @@ export class Service {
   async release(convId: string, by: string): Promise<void> {
     const c = await this.conv(convId);
     if (c.status !== 'human') throw new UserError(409, 'nobody has taken over this conversation');
-    const done = (c.state as AgentState).stage === 'done';
-    await this.db.q(`UPDATE conversations SET status = $2, taken_by = NULL, attention = NULL WHERE id = $1`, [convId, done ? 'resolved' : 'active']);
+    const { handed: _, flag: __, ...state } = c.state as AgentState; // the desk has dealt with it
+    await this.db.q(`UPDATE conversations SET status = $2, state = $3, taken_by = NULL, attention = NULL WHERE id = $1`, [convId, state.stage === 'done' ? 'resolved' : 'active', JSON.stringify(state)]);
     await this.event(c.tenant_id, c.awb, convId, 'returned_to_agent', { by });
   }
   async opsMessage(convId: string, text: string, by: string): Promise<void> {

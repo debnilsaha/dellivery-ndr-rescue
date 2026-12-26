@@ -1,6 +1,7 @@
 // PII masking. Used for every log line and for every LLM prompt.
-// Address text is additionally kept away from the LLM altogether (see nlu.ts: mayUseLlm).
+// The LLM never sees an address: while one is discussed it only gets the words on the list of everyday words.
 import type { Ndr } from './types.ts';
+import { everyday, WHEN } from './words.ts';
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -35,6 +36,19 @@ export function maskForLlm(input: string, ndr: Ndr): string {
     .replace(/\b(near|opposite|opp|behind|beside|next to|landmark)\b[^,.;!?]*/giu, '$1 [ADDR]')
     .replace(/[^,.;!?]*?(\bke (paas|samne|peeche)\b|के (पास|सामने|पीछे)|அருகில்|எதிரில்)/giu, '[ADDR] $1')
     .replace(/\d+[a-z]?[/-]\d+\w*/gi, '[ADDR]');
+}
+
+/** While an address is discussed: only listed everyday words, times and dates pass. All else becomes [X], whatever it is. */
+export function everydayOnly(input: string): string {
+  const text = maskText(input), word = /[\p{L}\p{M}\p{N}]+(?:['’][\p{L}]+)*/uy, tag = /\[[A-Z]+\]/uy;
+  const read = (re: RegExp, at: number) => { re.lastIndex = at; return re.exec(text)?.[0]; };
+  let out = '';
+  for (let at = 0; at < text.length;) {
+    const keep = read(tag, at) ?? WHEN.map((re) => read(re, at)).find(Boolean), w = keep ? undefined : read(word, at);
+    out += keep ?? (w ? everyday(w) ?? '[X]' : text[at]);
+    at += (keep ?? w ?? ' ').length;
+  }
+  return out.replace(/\[X\](?:[\s,./&#-]*\[X\])+/g, '[X]');
 }
 
 export function log(level: 'info' | 'warn' | 'error', msg: string, fields: Record<string, unknown> = {}): void {

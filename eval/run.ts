@@ -19,7 +19,7 @@ const db = await openDb('memory://');
 const mock = await new MockTms().start();
 mock.now = () => NOW;
 mock.faults = { ...mock.faults, error500: 0.1, loseResponse: 0.25 };
-const svc = new Service(db, { baseUrl: mock.url, baseDelayMs: 1, timeoutMs: 2000 });
+const svc = new Service(db, { baseUrl: mock.url, baseDelayMs: 1, timeoutMs: 10_000 });
 let clock = NOW;
 svc.now = () => clock;
 const tenant = await svc.tenant('eval', 'tms_eval');
@@ -82,7 +82,7 @@ const good = results.filter((r) => r.ok).length;
 const [m] = await db.q(`SELECT sum(cost_inr) AS cost, sum(llm_calls)::int AS calls, count(*) FILTER (WHERE outcome IN ('reattempt','address_update','prepaid'))::int AS rescued FROM conversations`) as any[];
 const report = `# Eval report: 300 sample conversations
 
-Produced by \`npm run eval -- --write\`. Understanding: ${llmEnabled() ? `rules + ${config.llmModel}` : 'rules only (no LLM key set)'}.
+Produced by \`npm run eval -- --write\`. Understanding: ${llmEnabled() ? `rules + ${config.llmModel}` : 'rules only (no LLM key set)'}. The CI runs it without an LLM key as well: the agent must also work when the LLM is down.
 TMS: in-process copy of the sandbox with 10% random 500s and 25% of successful writes losing their response.
 A case counts as correct only if the final TMS state matches the gold outcome, with exactly one write.
 

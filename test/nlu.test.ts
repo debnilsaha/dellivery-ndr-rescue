@@ -19,7 +19,7 @@ const cases: [string, Want][] = [
   ['24th December evening', { day: 3, slot: 'evening' }],
   ['deliver on 23 dec between 1 and 3 pm', { day: 2, slot: 'afternoon' }],
   ['tonight is fine', { day: 0, slot: 'evening' }],
-  ['Anytime tomorrow', { day: 1, slot: 'morning' }],
+  ['Anytime tomorrow', { day: 1, slot: null, anySlot: true }],
   ['in 2 days, morning', { day: 2, slot: 'morning' }],
   ['next week please', { day: 7 }],
   ['good morning, please deliver tomorrow', { day: 1, slot: null }],

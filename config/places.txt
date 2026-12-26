@@ -1,0 +1,90 @@
+# Cities and states: they are taken out of line 1 of an address. One place per line: name, other spellings.
+# Only the start of the Tamil spelling is needed, because Tamil adds endings (சென்னையில்).
+Delhi, New Delhi, दिल्ली, नई दिल्ली, டெல்லி, புது டெல்லி, டில்லி, புது தில்லி, தில்லி
+Mumbai, Bombay, मुंबई, मुम्बई, மும்பை
+Navi Mumbai, नवी मुंबई, நவி மும்பை
+Thane, ठाणे, தானே
+Pune, Poona, पुणे, புனே
+Nagpur, नागपुर, நாக்பூர்
+Nashik, Nasik, नासिक, நாசிக்
+Aurangabad, औरंगाबाद
+Bengaluru, Bangalore, बेंगलुरु, बेंगलुरू, बैंगलोर, बंगलौर, பெங்களூர, பெங்களூ
+Mysuru, Mysore, मैसूर, மைசூர
+Hyderabad, हैदराबाद, ஹைதராபாத், ஐதராபாத்
+Secunderabad, सिकंदराबाद
+Vijayawada, विजयवाड़ा, விஜயவாடா
+Visakhapatnam, Vizag, विशाखापत्तनम
+Chennai, Madras, चेन्नई, சென்னை
+Coimbatore, Kovai, कोयंबटूर, கோயம்புத்தூர், கோயமுத்தூர், கோவை
+Madurai, मदुरै, மதுரை
+Tiruchirappalli, Trichy, Tiruchi, திருச்சி, திருச்சிராப்பள்ளி
+Salem, சேலம
+Tirunelveli, Nellai, திருநெல்வேலி, நெல்லை
+Erode, ஈரோடு, ஈரோட்ட
+Vellore, வேலூர
+Thoothukudi, Tuticorin, தூத்துக்குடி
+Thanjavur, Tanjore, தஞ்சாவூர
+Tiruppur, Tirupur, திருப்பூர
+Puducherry, Pondicherry, புதுச்சேரி, பாண்டிச்சேரி
+Kochi, Cochin, Ernakulam, कोच्चि, கொச்சி
+Thiruvananthapuram, Trivandrum, திருவனந்தபுரம
+Kozhikode, Calicut
+Kolkata, Calcutta, कोलकाता, கொல்கத்தா
+Patna, पटना, பாட்னா
+Ranchi, रांची
+Bhubaneswar, Bhubaneshwar, भुवनेश्वर
+Guwahati, गुवाहाटी
+Lucknow, लखनऊ, லக்னோ
+Kanpur, कानपुर
+Varanasi, Banaras, वाराणसी, बनारस
+Prayagraj, Allahabad, प्रयागराज, इलाहाबाद
+Agra, आगरा
+Ghaziabad, गाजियाबाद, ग़ाज़ियाबाद
+Noida, Greater Noida, नोएडा, ग्रेटर नोएडा, நொய்டா, நோய்டா
+Gurugram, Gurgaon, गुरुग्राम, गुड़गांव
+Faridabad, फरीदाबाद
+Jaipur, जयपुर, ஜெய்ப்பூர
+Jodhpur, जोधपुर
+Udaipur, उदयपुर
+Kota, कोटा
+Ahmedabad, Amdavad, अहमदाबाद, அகமதாபாத்
+Surat, सूरत
+Vadodara, Baroda, वडोदरा
+Rajkot, राजकोट
+Bhopal, भोपाल
+Indore, इंदौर, इन्दौर
+Gwalior, ग्वालियर
+Jabalpur, जबलपुर
+Raipur, रायपुर
+Chandigarh, चंडीगढ़
+Ludhiana, लुधियाना
+Amritsar, अमृतसर
+Jalandhar, जालंधर
+Dehradun, देहरादून
+Haridwar, हरिद्वार
+Shimla, शिमला
+Jammu, जम्मू
+Srinagar, श्रीनगर
+# states
+Maharashtra, महाराष्ट्र, மகாராஷ்டிரா
+Karnataka, कर्नाटक, கர்நாடக
+Tamil Nadu, Tamilnadu, तमिलनाडु, தமிழ்நாடு, தமிழ் நாடு
+Kerala, केरल, கேரள
+Telangana, तेलंगाना, தெலங்கானா
+Andhra Pradesh, आंध्र प्रदेश, ஆந்திர
+Uttar Pradesh, उत्तर प्रदेश, உத்தரப் பிரதேச, உத்தர பிரதேச, உத்தரபிரதேச
+Madhya Pradesh, मध्य प्रदेश
+Rajasthan, राजस्थान, ராஜஸ்தான்
+Gujarat, गुजरात, குஜராத்
+Bihar, बिहार, பீகார்
+Jharkhand, झारखंड
+West Bengal, पश्चिम बंगाल
+Odisha, Orissa, ओडिशा
+Assam, असम
+Punjab, पंजाब
+Haryana, हरियाणा
+Himachal Pradesh, हिमाचल प्रदेश
+Uttarakhand, उत्तराखंड
+Chhattisgarh, छत्तीसगढ़
+Goa, गोवा
+India, भारत, இந்தியா

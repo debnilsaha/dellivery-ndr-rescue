@@ -47,6 +47,7 @@ export const config = {
   llmBaseUrl: (process.env.LLM_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, ''),
   llmApiKey: process.env.OPENAI_API_KEY || process.env.LLM_API_KEY || '',
   llmTimeoutMs: num('LLM_TIMEOUT_MS', 12_000),
+  llmEffort: process.env.LLM_EFFORT || 'low', // how long an OpenAI model may think
   // USD per million tokens, for the cost metric. Defaults match the default model of each provider.
   llmUsdPerMIn: num('LLM_USD_PER_M_INPUT', llmProvider === 'anthropic' ? 4 : llmProvider === 'openai' ? 0.1 : 0),
   llmUsdPerMOut: num('LLM_USD_PER_M_OUTPUT', llmProvider === 'anthropic' ? 20 : llmProvider === 'openai' ? 0.5 : 0),

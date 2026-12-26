@@ -1,5 +1,5 @@
 // Every sentence the agent can say. Fixed templates are why it cannot promise a refund or a discount.
-import type { AddressDraft, Draft, Lang, Ndr, Slot } from './types.ts';
+import type { AddressDraft, Draft, Hours, Lang, Ndr, Slot } from './types.ts';
 import { checkDate, istDate, showDate } from './dates.ts';
 
 type T = Record<Lang, string>;
@@ -64,7 +64,8 @@ const M = {
   ask_address: { en: 'Please send the full address: house number, street, a landmark and the 6-digit pincode.', hinglish: 'Please poora address bhejiye: ghar ka number, gali, ek landmark aur 6 digit ka pincode.', hi: 'कृपया पूरा पता भेजिए: मकान नंबर, गली, एक लैंडमार्क और 6 अंकों का पिनकोड।', ta: 'முழு முகவரியை அனுப்புங்கள்: வீட்டு எண், தெரு, ஒரு லேண்ட்மார்க், 6 இலக்க பின்கோடு.' },
   ask_house: { en: 'Thanks. What is the house or flat number?', hinglish: 'Thanks. Ghar ya flat ka number kya hai?', hi: 'धन्यवाद। मकान या फ्लैट नंबर क्या है?', ta: 'நன்றி. வீடு அல்லது பிளாட் எண் என்ன?' },
   ask_landmark: { en: 'Thanks. Is there a landmark nearby (shop, school, temple)? If not, say "no landmark".', hinglish: 'Thanks. Paas mein koi landmark hai (dukaan, school, mandir)? Nahi hai toh "no landmark" likhiye.', hi: 'धन्यवाद। पास में कोई लैंडमार्क है (दुकान, स्कूल, मंदिर)? नहीं है तो "लैंडमार्क नहीं" लिखिए।', ta: 'நன்றி. அருகில் ஏதேனும் லேண்ட்மார்க் உள்ளதா (கடை, பள்ளி, கோவில்)? இல்லை என்றால் "லேண்ட்மார்க் இல்லை" என்று எழுதுங்கள்.' },
-  ask_pincode: { en: 'Thanks. What is the 6-digit pincode?', hinglish: 'Thanks. 6 digit ka pincode kya hai?', hi: 'धन्यवाद। 6 अंकों का पिनकोड क्या है?', ta: 'நன்றி. 6 இலக்க பின்கோடு என்ன?' },
+  ask_pincode: { en: 'Thanks. What is the 6-digit pincode? If it is still {pin}, reply "same".', hinglish: 'Thanks. 6 digit ka pincode kya hai? Agar abhi bhi {pin} hai toh "same" likhiye.', hi: 'धन्यवाद। 6 अंकों का पिनकोड क्या है? अगर अब भी {pin} है तो "वही" लिखिए।', ta: 'நன்றி. 6 இலக்க பின்கோடு என்ன? இன்னும் {pin} தான் என்றால் "அதே" என்று எழுதுங்கள்.' },
+  ask_other_pincode: { en: 'Which pincode is it? If you have no other address, reply "agent" and a person will help.', hinglish: 'Pincode kya hai? Koi doosra address nahi hai toh "agent" likhiye, ek vyakti madad karega.', hi: 'पिनकोड क्या है? कोई दूसरा पता नहीं है तो "agent" लिखिए, एक व्यक्ति मदद करेगा।', ta: 'பின்கோடு என்ன? வேறு முகவரி இல்லை என்றால் "agent" என்று அனுப்புங்கள், ஒருவர் உதவுவார்.' },
   bad_pincode: { en: 'The pincode {pin} is not valid: a pincode has 6 digits. Please check and send it again.', hinglish: 'Pincode {pin} sahi nahi hai: pincode 6 digit ka hota hai. Please check karke dobara bhejiye.', hi: 'पिनकोड {pin} सही नहीं है: पिनकोड 6 अंकों का होता है। कृपया जाँचकर दोबारा भेजिए।', ta: 'பின்கோடு {pin} சரியாக இல்லை: பின்கோடு 6 இலக்கங்கள் கொண்டது. சரிபார்த்து மீண்டும் அனுப்புங்கள்.' },
   unserviceable: { en: 'Sorry, we do not deliver to pincode {pin}. Please check the pincode, or send another address where we can deliver.', hinglish: 'Sorry, hum pincode {pin} par deliver nahi karte. Pincode check kijiye, ya koi doosra address bhejiye.', hi: 'माफ़ कीजिए, हम पिनकोड {pin} पर डिलीवरी नहीं करते। कृपया पिनकोड जाँचिए, या कोई दूसरा पता भेजिए।', ta: 'மன்னிக்கவும், பின்கோடு {pin}-க்கு நாங்கள் டெலிவரி செய்வதில்லை. பின்கோடைச் சரிபாருங்கள், அல்லது வேறு முகவரி அனுப்புங்கள்.' },
 
@@ -74,9 +75,14 @@ const M = {
 
   confirm: { en: 'Please confirm:', hinglish: 'Please confirm kijiye:', hi: 'कृपया पुष्टि कीजिए:', ta: 'உறுதி செய்யுங்கள்:' },
   part_slot: { en: '📅 Delivery {date}, {slot}', hinglish: '📅 Delivery {date}, {slot}', hi: '📅 डिलीवरी {date}, {slot}', ta: '📅 டெலிவரி {date}, {slot}' },
-  part_address: { en: '📍 Address: {address}', hinglish: '📍 Address: {address}', hi: '📍 पता: {address}', ta: '📍 முகவரி: {address}' },
+  part_address: { en: '📍 Address: {line1}', hinglish: '📍 Address: {line1}', hi: '📍 पता: {line1}', ta: '📍 முகவரி: {line1}' },
+  part_landmark: { en: '🏷️ Landmark: {landmark}', hinglish: '🏷️ Landmark: {landmark}', hi: '🏷️ लैंडमार्क: {landmark}', ta: '🏷️ லேண்ட்மார்க்: {landmark}' },
+  part_pincode: { en: '📮 Pincode: {pincode}, {city}', hinglish: '📮 Pincode: {pincode}, {city}', hi: '📮 पिनकोड: {pincode}, {city}', ta: '📮 பின்கோடு: {pincode}, {city}' },
   part_prepaid: { en: '💳 Pay ₹{amount} online instead of cash (we send a payment link)', hinglish: '💳 Cash ki jagah ₹{amount} online payment (hum payment link bhejenge)', hi: '💳 नकद की जगह ₹{amount} ऑनलाइन भुगतान (हम पेमेंट लिंक भेजेंगे)', ta: '💳 பணத்திற்குப் பதில் ₹{amount} ஆன்லைனில் செலுத்துதல் (பேமெண்ட் லிங்க் அனுப்புவோம்)' },
-  part_note: { en: '📝 Note for courier added', hinglish: '📝 Courier ke liye note add kiya', hi: '📝 कूरियर के लिए नोट जोड़ा गया', ta: '📝 கூரியருக்குக் குறிப்பு சேர்க்கப்பட்டது' },
+  part_hours: { en: '🕔 We will tell the courier: {hours}. We cannot guarantee an exact time.', hinglish: '🕔 Courier ko batayenge: {hours}. Exact time ki guarantee nahi de sakte.', hi: '🕔 कूरियर को बताएँगे: {hours}। सटीक समय की गारंटी नहीं दे सकते।', ta: '🕔 கூரியரிடம் சொல்வோம்: {hours}. சரியான நேரத்திற்கு உத்தரவாதம் தர முடியாது.' },
+  part_call: { en: '📝 We will ask the courier to call before coming', hinglish: '📝 Courier ko aane se pehle call karne ko kahenge', hi: '📝 कूरियर को आने से पहले कॉल करने को कहेंगे', ta: '📝 வருவதற்கு முன் அழைக்கும்படி கூரியரிடம் சொல்வோம்' },
+  part_neighbour: { en: '📝 If you are out, we will ask the courier to give it to your neighbour', hinglish: '📝 Aap ghar par na hon toh courier ko padosi ko dene ko kahenge', hi: '📝 आप घर पर न हों तो कूरियर को पड़ोसी को देने को कहेंगे', ta: '📝 நீங்கள் இல்லையென்றால் பக்கத்து வீட்டில் கொடுக்கும்படி கூரியரிடம் சொல்வோம்' },
+  part_security: { en: '📝 If you are out, we will ask the courier to leave it with security', hinglish: '📝 Aap ghar par na hon toh courier ko security ko dene ko kahenge', hi: '📝 आप घर पर न हों तो कूरियर को सिक्योरिटी को देने को कहेंगे', ta: '📝 நீங்கள் இல்லையென்றால் செக்யூரிட்டியிடம் கொடுக்கும்படி கூரியரிடம் சொல்வோம்' },
   is_it_right: { en: 'Is this correct? (Yes / No)', hinglish: 'Kya ye sahi hai? (Haan / Nahi)', hi: 'क्या यह सही है? (हाँ / नहीं)', ta: 'இது சரியா? (ஆம் / இல்லை)' },
   confirm_rto: { en: 'Okay. We will cancel the delivery and return the parcel to {brand}. Is this correct? (Yes / No)', hinglish: 'Theek hai. Hum delivery cancel karke parcel {brand} ko return kar denge. Kya ye sahi hai? (Haan / Nahi)', hi: 'ठीक है। हम डिलीवरी रद्द करके पार्सल {brand} को वापस भेज देंगे। क्या यह सही है? (हाँ / नहीं)', ta: 'சரி. டெலிவரியை ரத்து செய்து பார்சலை {brand}-க்கு திருப்பி அனுப்புவோம். இது சரியா? (ஆம் / இல்லை)' },
   confirm_rto_not_ordered: { en: 'Sorry about that. Sometimes a family member places the order. If nobody at home ordered it, we will return the parcel to {brand}. Is this correct? (Yes / No)', hinglish: 'Sorry. Kabhi kabhi ghar mein kisi aur ne order kiya hota hai. Agar kisi ne nahi kiya, toh hum parcel {brand} ko return kar denge. Kya ye sahi hai? (Haan / Nahi)', hi: 'माफ़ कीजिए। कभी-कभी घर में किसी और ने ऑर्डर किया होता है। अगर किसी ने नहीं किया, तो हम पार्सल {brand} को वापस भेज देंगे। क्या यह सही है? (हाँ / नहीं)', ta: 'மன்னிக்கவும். சில நேரம் வீட்டில் வேறு யாராவது ஆர்டர் செய்திருக்கலாம். யாரும் செய்யவில்லை என்றால் பார்சலை {brand}-க்கு திருப்பி அனுப்புவோம். இது சரியா? (ஆம் / இல்லை)' },
@@ -96,6 +102,11 @@ const M = {
   stop_ok: { en: 'You are opted out. We will not message you again.', hinglish: 'Aapko opt out kar diya gaya hai. Ab hum message nahi karenge.', hi: 'आपको ऑप्ट-आउट कर दिया गया है। अब हम संदेश नहीं भेजेंगे।', ta: 'நீங்கள் விலக்கப்பட்டுவிட்டீர்கள். இனி செய்தி அனுப்ப மாட்டோம்.' },
   redirect: { en: 'I can only help with your {brand} delivery.', hinglish: 'Main sirf aapki {brand} delivery mein madad kar sakta hoon.', hi: 'मैं केवल आपकी {brand} डिलीवरी में मदद कर सकता हूँ।', ta: 'உங்கள் {brand} டெலிவரி பற்றி மட்டுமே என்னால் உதவ முடியும்.' },
   clarify: { en: 'Sorry, I did not understand that.', hinglish: 'Sorry, main samajh nahi paya.', hi: 'माफ़ कीजिए, मैं समझ नहीं पाया।', ta: 'மன்னிக்கவும், எனக்குப் புரியவில்லை.' },
+  desk_has_it: { en: 'Our support team has your message and will reply to you here.', hinglish: 'Humari support team ke paas aapka message hai, woh aapko yahin jawab denge.', hi: 'हमारी सपोर्ट टीम के पास आपका संदेश है, वे आपको यहीं जवाब देंगे।', ta: 'உங்கள் செய்தி எங்கள் ஆதரவுக் குழுவிடம் உள்ளது, அவர்கள் இங்கேயே பதிலளிப்பார்கள்.' },
+  wrong_number: { en: 'Sorry for the trouble. We will have the phone number checked and will not write to you about this parcel again.', hinglish: 'Pareshani ke liye maafi. Hum phone number check karwayenge aur is parcel ke baare mein aapko dobara message nahi karenge.', hi: 'परेशानी के लिए माफ़ी। हम फ़ोन नंबर की जाँच करवाएँगे और इस पार्सल के बारे में आपको दोबारा संदेश नहीं भेजेंगे।', ta: 'சிரமத்திற்கு மன்னிக்கவும். தொலைபேசி எண்ணைச் சரிபார்க்கச் சொல்கிறோம், இந்தப் பார்சல் பற்றி உங்களுக்கு மீண்டும் செய்தி அனுப்ப மாட்டோம்.' },
+  sorry: { en: 'I am sorry about the trouble.', hinglish: 'Pareshani ke liye maafi chahte hain.', hi: 'परेशानी के लिए हम माफ़ी चाहते हैं।', ta: 'சிரமத்திற்கு வருந்துகிறோம்.' },
+  cannot_answer: { en: 'I cannot answer that myself, so I have passed your question to our team.', hinglish: 'Iska jawab main khud nahi de sakta, isliye aapka sawaal humari team ko bhej diya hai.', hi: 'इसका जवाब मैं खुद नहीं दे सकता, इसलिए आपका सवाल हमारी टीम को भेज दिया है।', ta: 'இதற்கு என்னால் பதில் சொல்ல முடியாது, அதனால் உங்கள் கேள்வியை எங்கள் குழுவிடம் அனுப்பியுள்ளேன்.' },
+  passed_on: { en: 'I have passed this to our team.', hinglish: 'Maine ye humari team ko bata diya hai.', hi: 'मैंने यह हमारी टीम को बता दिया है।', ta: 'இதை எங்கள் குழுவிடம் சொல்லிவிட்டேன்.' },
   handoff: { en: 'I am passing this to our support team. A person will reply to you here.', hinglish: 'Main ise humari support team ko de raha hoon. Ek vyakti aapko yahin jawab dega.', hi: 'मैं इसे हमारी सपोर्ट टीम को दे रहा हूँ। एक व्यक्ति आपको यहीं जवाब देगा।', ta: 'இதை எங்கள் ஆதரவுக் குழுவிடம் ஒப்படைக்கிறேன். ஒருவர் உங்களுக்கு இங்கேயே பதிலளிப்பார்.' },
   sorry_missed: { en: 'I am sorry nobody reached you. I have noted this for our team.', hinglish: 'Maaf kijiye ki koi aap tak nahi pahuncha. Maine team ke liye note kar liya hai.', hi: 'माफ़ कीजिए कि कोई आप तक नहीं पहुँचा। मैंने टीम के लिए नोट कर लिया है।', ta: 'யாரும் உங்களை அடையாததற்கு மன்னிக்கவும். எங்கள் குழுவுக்குக் குறிப்பு வைத்துள்ளேன்.' },
   who: { en: 'I am an automated assistant from Dellivery, the courier for your {brand} order (tracking number {awb}). I will never ask for an OTP, PIN or card details.', hinglish: 'Main Dellivery ka automated assistant hoon, aapke {brand} order ka courier (tracking number {awb}). Main kabhi OTP, PIN ya card details nahi maangunga.', hi: 'मैं Dellivery का ऑटोमेटेड असिस्टेंट हूँ, आपके {brand} ऑर्डर का कूरियर (ट्रैकिंग नंबर {awb})। मैं कभी OTP, PIN या कार्ड की जानकारी नहीं माँगूँगा।', ta: 'நான் Dellivery-யின் தானியங்கி உதவியாளர், உங்கள் {brand} ஆர்டரின் கூரியர் (டிராக்கிங் எண் {awb}). OTP, PIN அல்லது கார்டு விவரங்களை நான் ஒருபோதும் கேட்க மாட்டேன்.' },
@@ -115,6 +126,18 @@ export function windowText(lang: Lang, now = Date.now()): string {
   const open = [0, 1, 2, 3].map((o) => istDate(o, now)).filter((d) => !checkDate(d, undefined, now));
   return t('window', lang, { from: showDate(open[0]!, lang, now), to: showDate(open.at(-1)!, lang, now) });
 }
+const clock = (h: number) => `${h % 12 || 12} ${h < 12 || h === 24 ? 'am' : 'pm'}`;
+/** "between 5 pm and 7 pm" in the customer's language. */
+export function hoursText([from, to]: Hours, lang: Lang): string {
+  const a = from === null ? '' : clock(from), b = to === null ? '' : clock(to);
+  const text: Record<'between' | 'around' | 'after' | 'before', T> = {
+    between: { en: `between ${a} and ${b}`, hinglish: `${a} se ${b} ke beech`, hi: `${a} से ${b} के बीच`, ta: `${a} முதல் ${b} வரை` },
+    around: { en: `around ${a}`, hinglish: `${a} ke aas-paas`, hi: `${a} के आसपास`, ta: `${a} அளவில்` },
+    after: { en: `after ${a}`, hinglish: `${a} ke baad`, hi: `${a} के बाद`, ta: `${a}-க்கு பிறகு` },
+    before: { en: `before ${b}`, hinglish: `${b} se pehle`, hi: `${b} से पहले`, ta: `${b}-க்கு முன்` },
+  };
+  return text[!a ? 'before' : !b ? 'after' : a === b ? 'around' : 'between'][lang];
+}
 export const showAddress = (a: AddressDraft) => [a.line1, a.landmark && `(${a.landmark})`, a.city, a.pincode].filter(Boolean).join(', ').replace(/, \(/, ' (');
 export const lastDate = (now = Date.now()) => [3, 2, 1].map((o) => istDate(o, now)).find((d) => !checkDate(d, undefined, now))!;
 
@@ -127,9 +150,16 @@ export function confirmText(draft: Draft, ndr: Ndr, lang: Lang, now: number): st
   const v = vars(ndr);
   if (draft.rto) return t(draft.rto === 'not_ordered' ? 'confirm_rto_not_ordered' : 'confirm_rto', lang, v);
   const parts = [t('confirm', lang)];
-  if (draft.address) parts.push(t('part_address', lang, { address: showAddress(draft.address) }));
+  if (draft.address) {
+    parts.push(t('part_address', lang, { line1: draft.address.line1 ?? '' }));
+    if (draft.address.landmark) parts.push(t('part_landmark', lang, { landmark: draft.address.landmark }));
+    parts.push(t('part_pincode', lang, { pincode: draft.address.pincode ?? '', city: draft.address.city ?? '' }));
+  }
   if (draft.prepaid) parts.push(t('part_prepaid', lang, v));
   if (draft.date && draft.slot) parts.push(t('part_slot', lang, { date: showDate(draft.date, lang, now), slot: SLOT_NAME[draft.slot][lang] }));
-  if (draft.note) parts.push(t('part_note', lang));
+  if (draft.hours) parts.push(t('part_hours', lang, { hours: hoursText(draft.hours, lang) }));
+  if (/Call customer/.test(draft.note ?? '')) parts.push(t('part_call', lang));
+  if (/neighbour/.test(draft.note ?? '')) parts.push(t('part_neighbour', lang));
+  if (/security/.test(draft.note ?? '')) parts.push(t('part_security', lang));
   return [...parts, t('is_it_right', lang)].join('\n');
 }

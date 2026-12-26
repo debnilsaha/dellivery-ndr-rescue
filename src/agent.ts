@@ -1,11 +1,10 @@
 // The agent's policy: given the conversation state and what the customer said, decide what to do.
 // No I/O except the injected pincode check, so every rule here is unit-testable.
 import { cityForPincode, hasHouseNumber, mergeLine1 } from './address.ts';
-import { checkDate, nearestDate, showDate } from './dates.ts';
+import { checkDate, istDate, nearestDate, showDate } from './dates.ts';
 import { confirmText, lastDate, SLOT_NAME, t, vars, windowText } from './i18n.ts';
-import type { Reading } from './llm.ts';
-import type { Understanding } from './nlu.ts';
-import type { AgentState, BrandConfig, Draft, Lang, Ndr } from './types.ts';
+import { slotAt, type Understanding } from './nlu.ts';
+import type { AddressDraft, AddressPart, AgentState, BrandConfig, Lang, Ndr, Slot } from './types.ts';
 
 export interface Turn {
   state: AgentState;
@@ -20,14 +19,15 @@ export interface TurnInput {
   brand: BrandConfig;
   state: AgentState;
   u: Understanding;
-  raw: string;
   lang: Lang;
   now: number;
   checkPincode: (pin: string) => Promise<{ valid: boolean; serviceable: boolean } | null>;
 }
 
 const OPENINGS = ['CUSTOMER_NOT_REACHABLE', 'ADDRESS_ISSUE', 'CUSTOMER_REFUSED', 'COD_NOT_READY', 'FUTURE_DELIVERY_REQUESTED'] as const;
+const SLOTS: Slot[] = ['morning', 'afternoon', 'evening'];
 export const MAX_BOOKINGS = 2; // first booking + one change of mind; after that a person decides
+const PAID = 'Customer says they already paid';
 
 export function opening(ndr: Ndr, brand: BrandConfig, lang: Lang, now: number): string {
   const reason = OPENINGS.find((r) => r === ndr.reason_code) ?? 'CUSTOMER_NOT_REACHABLE';
@@ -41,113 +41,120 @@ export function prompt(state: AgentState, ndr: Ndr, lang: Lang, now: number): st
   const d = state.draft;
   if (state.stage === 'confirm') return confirmText(d, ndr, lang, now);
   if (state.stage === 'done') return t('all_set', lang);
-  if (state.awaiting === 'pincode') return t('ask_pincode', lang);
-  if (state.awaiting === 'landmark') return t('ask_landmark', lang);
-  if (state.awaiting === 'house') return t('ask_house', lang);
-  if (state.awaiting === 'address') return t('ask_address', lang);
+  if (state.awaiting === 'pincode') return state.pincodeRejects ? t('ask_other_pincode', lang) : t('ask_pincode', lang, { pin: ndr.address.pincode });
+  if (state.awaiting) return t(`ask_${state.awaiting}`, lang);
   if (state.stage === 'want') return t('want_or_return', lang);
   if (d.date && !d.slot) return t('ask_slot', lang, { date: showDate(d.date, lang, now) });
   if (d.slot && !d.date) return t('ask_day', lang, { slot: SLOT_NAME[d.slot][lang], window: windowText(lang, now) });
   return t('ask_when', lang, { window: windowText(lang, now) });
 }
 
-/** Adds the LLM's reading to what the rules found. Rules win: the LLM only fills gaps. */
-export function mergeReading(u: Understanding, r: Reading, dateFor: (offset: number) => string): Understanding {
-  const m = { ...u };
-  if (r.day_offset !== null && !m.date && !m.dateRejected && r.day_offset >= 0) m.date = dateFor(Math.min(30, Math.round(r.day_offset)));
-  if (r.slot && !m.slot) m.slot = r.slot;
-  switch (r.intent) {
-    case 'reschedule': case 'wants_delivery': m.wantsDelivery = true; m.rto = null; break;
-    case 'not_ordered': m.rto = 'not_ordered'; m.date = m.slot = null; break;
-    case 'refuse_and_return': m.rto = 'refused'; m.date = m.slot = null; break;
-    case 'pay_online': m.prepaid = !m.noPrepaid; break;
-    case 'talk_to_human': m.human = true; break;
-    case 'abuse': m.abuse = true; break;
-    case 'asks_discount_or_refund': m.promise = true; break;
-    case 'stop_messages': m.stop = true; break;
-    case 'question_about_order': m.question ??= 'status'; break;
-    case 'off_topic': m.offtopic = true; break;
-    case 'yes': m.yes = !m.no; break;
-    case 'no': m.no = !m.yes; break;
-  }
-  return m;
-}
-
 export async function decide(input: TurnInput): Promise<Turn> {
-  const { ndr, brand, u, lang, now, raw } = input;
+  const { ndr, brand, lang, now } = input;
+  const u = { ...input.u };
   const state: AgentState = structuredClone(input.state);
   const events: Turn['events'] = [];
   const v = vars(ndr);
   const pre: string[] = []; // sentences that go in front of the next question
-  const say = (...text: string[]): Turn => ({ state, replies: [[...pre, ...text].filter(Boolean).join('\n')], act: 'none', events, attention });
-  const ask = () => say(prompt(state, ndr, lang, now));
-  const handoff = (reason: string, first = ''): Turn => ({ state, replies: [[...pre, first, t('handoff', lang)].filter(Boolean).join('\n')], act: 'handoff', attention: reason, events });
   const allowed = (a: BrandConfig['allowed_actions'][number]) => brand.allowed_actions.includes(a);
-  let attention: string | undefined;
+  const say = (...text: string[]): Turn => ({ state, replies: [[...pre, ...text].filter(Boolean).join('\n')], act: 'none', attention: state.flag, events });
+  const commit = (): Turn => ({ state, replies: [], act: 'commit', attention: state.flag, events });
+  const handoff = (reason: string, first = '', last = t('handoff', lang)): Turn => {
+    state.handed = true;
+    return { state, replies: [[...pre, first, last].filter(Boolean).join('\n')], act: 'handoff', attention: reason, events };
+  };
+  const ask = (...first: string[]): Turn => {
+    if (state.awaiting && state.stage !== 'confirm') state.asked = { ...state.asked, [state.awaiting]: (state.asked?.[state.awaiting] ?? 0) + 1 };
+    const text = prompt(state, ndr, lang, now);
+    if (state.stage === 'confirm' && !u.question && !u.offtopic) {
+      state.shown = { text, times: state.shown?.text === text ? state.shown.times + 1 : 1 };
+      if (state.shown.times > 2) return handoff('Customer does not agree with what we read back');
+    }
+    return say(...first, text);
+  };
+  const booked = () => t('already_booked', lang, { date: showDate(state.booked!.date, lang, now), slot: SLOT_NAME[state.booked!.slot][lang] });
+  const answer = () => !u.question ? '' : u.question === 'other' ? t('cannot_answer', lang) : u.question !== 'status' ? t(u.question, lang, v) : state.booked ? booked() : t('status_failed', lang);
 
   // 1. Legal first: STOP always wins.
   if (u.stop) return { state, replies: [t('stop_ok', lang)], act: 'opt_out', events };
   if (u.unsupportedLang) return handoff('Customer writes in a language the agent does not support');
-  if (u.human) return handoff('Customer asked for a person');
 
-  const confirming = state.stage === 'confirm';
-  const pending = state.draft;
-  const wantsAction = Boolean(u.rto || u.prepaid || u.noPrepaid || u.date || u.slot || u.address || u.dateRejected || u.addressOk || u.addressTopic);
-
-  // 2. Things only a person can sort out.
-  if (u.delivered && !wantsAction) return handoff('Customer says the parcel was already delivered');
-  if (u.damaged && !u.date && !u.slot && !u.address) return handoff('Customer reports a damaged or wrong item');
-  if (u.paid && !state.prepaidDone) {
-    attention = 'Customer says they already paid';
-    if (!u.date && !u.slot) return handoff(attention);
-    u.prepaid = false;
+  // 2. A person has this chat already. Only a clear new wish brings the agent back.
+  const appointment = Boolean(u.date || u.slot);
+  if (state.flag === PAID) u.prepaid = false; // never send a payment link to somebody who says it is paid
+  if (state.handed) {
+    if (u.human || u.paid || u.delivered || u.wrongNumber || !(appointment || u.address || u.rto || u.prepaid || u.anyDay || u.anySlot)) return say(u.question === 'other' ? '' : answer(), t('desk_has_it', lang));
+    state.handed = false;
   }
 
-  // 3. Abuse without a request: end politely, write nothing.
-  if (u.abuse && !wantsAction && !u.wantsDelivery && !u.noAttempt && !u.promise && !(confirming && u.yes)) {
+  // 3. Things only a person can sort out.
+  if (u.human) return handoff('Customer asked for a person');
+  if (u.wrongNumber) return handoff('Wrong phone number: a stranger answered', t('wrong_number', lang), '');
+  if (u.delivered && !appointment && !u.address) return handoff('Customer says the parcel was already delivered');
+  if (u.damaged) state.flag = 'Customer reports a damaged or wrong item';
+  if (u.paid && !state.prepaidDone) { state.flag = PAID; u.prepaid = false; }
+  if ((u.damaged || (u.paid && !state.prepaidDone)) && !appointment && !u.address && !(u.damaged && u.rto)) return handoff(state.flag!);
+  // "Make it cheaper, or else I do not want it": first say no to the money, then ask what they want.
+  if (u.promise && u.rto === 'refused' && state.stage !== 'want' && state.stage !== 'confirm') u.rto = null;
+
+  // 4. Abuse without a request: end politely, write nothing.
+  const confirming = state.stage === 'confirm';
+  const wish = appointment || Boolean(u.rto || u.prepaid || u.address || u.dateRejected || u.addressOk || u.addressTopic || u.anyDay || u.anySlot);
+  if (u.abuse && !wish && !u.noPrepaid && !u.wantsDelivery && !u.noAttempt && !u.promise && !(confirming && u.yes)) {
     state.draft = {};
-    state.stage = state.stage === 'done' ? 'done' : 'open';
     state.awaiting = undefined;
+    if (state.stage !== 'done') state.stage = 'open';
     return { state, replies: [t('abuse_close', lang)], act: 'close', events };
   }
-
-  if (u.noAttempt) {
+  if (u.noAttempt && !state.disputed) {
+    state.disputed = true;
     pre.push(t('sorry_missed', lang));
     events.push({ type: 'customer_disputes_attempt' });
   }
 
-  // 4. Never promise money. Then carry on with whatever else they asked.
+  if (u.complaint && !u.noAttempt && !u.abuse) pre.push(t('sorry', lang));
+
+  // 5. Never promise money. Then carry on with whatever else they asked.
   if (u.promise) {
     events.push({ type: 'discount_or_refund_declined' });
-    if (!wantsAction) {
-      if (confirming) return say(t('no_promise_short', lang), prompt(state, ndr, lang, now));
-      if (state.stage !== 'done') state.stage = 'want';
+    if (!wish && !confirming) {
+      if (state.stage === 'done') return say(t('no_promise_short', lang));
+      state.stage = 'want';
       state.awaiting = undefined;
-      return say(state.stage === 'done' ? t('no_promise_short', lang) : t('no_promise', lang));
+      return say(t('no_promise', lang));
     }
     pre.push(t('no_promise_short', lang));
   }
 
-  // 5. Answer to "is this correct?"
-  if (u.note) state.draft.note = [state.draft.note, u.note].filter((x, i, a) => x && a.indexOf(x) === i).join('. ');
+  const d = state.draft;
+  if (u.note) d.note = [...new Set(`${/hand over/.test(u.note) ? (d.note ?? '').replace(/(?:\. )?If customer is out[^.]*/, '') : d.note ?? ''}. ${u.note}`.split('. ').filter(Boolean))].join('. ');
+
+  // 6. Answer to "is this correct?"
   if (confirming) {
-    const changes = Boolean(
-      (u.date && u.date !== pending.date) || (u.slot && u.slot !== pending.slot) || u.dateRejected || (u.prepaid && !pending.prepaid) || (u.noPrepaid && pending.prepaid) || (u.addressTopic && !u.yes) ||
-      (u.address && (u.address.badPincode || (['line1', 'landmark', 'pincode'] as const).some((k) => u.address![k] && u.address![k] !== pending.address?.[k]))));
-    if (pending.rto && u.rto) return { state, replies: [], act: 'commit', events, attention }; // they insist: do not argue
-    const wantsItAfterAll = Boolean(pending.rto) && (u.wantsDelivery || u.familyOrdered || changes);
-    if (u.yes && !u.rto && !changes && !u.promise && !wantsItAfterAll && (!u.but || u.note)) return { state, replies: [], act: 'commit', events, attention };
-    if (wantsItAfterAll || (pending.rto && u.no)) {
-      state.draft = { note: pending.note };
-      state.stage = wantsItAfterAll ? 'slot' : 'want'; // a bare "no" is ambiguous here, so ask which of the two they want
-      if (!changes) return ask();
-    } else if (!u.rto && !changes && (u.no || (u.yes && u.but))) {
-      state.stage = 'slot';
-      return say(t('ask_change', lang));
+    const newAddress = u.address && (u.address.badPincode || (u.address.landmark === null && d.address?.landmark) || (['line1', 'landmark', 'pincode'] as const).some((k) => u.address![k] && u.address![k] !== d.address?.[k]));
+    const changes = Boolean((u.date && u.date !== d.date) || (u.slot && u.slot !== d.slot) || u.dateRejected || (u.prepaid && !d.prepaid) || (u.noPrepaid && d.prepaid) || (u.addressTopic && !u.yes) || newAddress);
+    if (d.rto) {
+      const keep = !u.rto && (u.wantsDelivery || u.familyOrdered || changes);
+      if (!keep && (u.rto || u.yes) && !u.promise) return commit(); // they insist: do not argue
+      if (keep || u.no) {
+        state.draft = { note: d.note };
+        state.stage = keep ? 'slot' : 'want'; // a bare "no" is ambiguous here, so ask which of the two they want
+        if (!changes) return ask();
+      }
+    } else if (!u.rto && !changes) {
+      if (u.hours && slotAt(u.hours[0] ?? u.hours[1]!) === d.slot) d.hours = u.hours;
+      const sameAgain = Boolean(u.date && u.slot);
+      if (u.promise) return ask();
+      if (u.no && sameAgain) return ask(); // "No, I said ..." and we understand the same thing again: never act against a no
+      if ((u.yes && (!u.but || u.note || u.hours)) || sameAgain) return commit();
+      if (u.no || (u.yes && u.but)) {
+        state.stage = 'slot';
+        return say(answer(), t('ask_change', lang));
+      }
     }
   }
 
-  // 6. Return to origin: always confirmed before it is written.
+  // 7. Return to origin: always confirmed before it is written.
   if (u.rto) {
     if (state.rtoDone) return say(t('all_set', lang));
     if (!allowed('rto')) return handoff('Customer wants to return; brand does not allow RTO over chat', t('not_allowed', lang, v));
@@ -156,137 +163,173 @@ export async function decide(input: TurnInput): Promise<Turn> {
     state.awaiting = undefined;
     return ask();
   }
+  return moveOn();
 
-  // 7. Merge new facts into the draft.
-  const d: Draft = state.draft;
-  delete d.rto;
-  let progressed = false;
+  /** 8. Merge new facts into the draft, then ask for what is missing or read everything back. */
+  async function moveOn(): Promise<Turn> {
+    const d = state.draft;
+    delete d.rto;
+    let progress = false;
 
-  if (u.prepaid && !state.prepaidDone) {
-    if (!allowed('prepaid')) return handoff('Customer wants to pay online; brand does not allow it over chat', t('not_allowed', lang, v));
-    if (ndr.payment_mode === 'COD') { d.prepaid = true; progressed = true; }
-  }
-  if (u.noPrepaid) { delete d.prepaid; progressed = true; }
-
-  // Address: from the extractor, or the plain answer to the part we just asked for.
-  const plain = raw.trim().replace(/\s+/g, ' ');
-  const isPlainAnswer = !u.address && !u.addressOk && !u.noLandmark && !u.date && !u.slot && !u.prepaid && !u.yes && !u.no && !u.question && !u.offtopic && !u.greeting && !u.thanks && !u.later && !u.promise && !u.abuse && plain.length >= 2 && plain.length <= 120;
-  let part = u.address ? { line1: u.address.line1, landmark: u.address.landmark as string | null | undefined, pincode: u.address.pincode, city: u.address.city } : null;
-  if (state.awaiting === 'landmark' && (u.noLandmark || (u.no && !u.address))) part = { ...part, landmark: null } as typeof part;
-  else if (state.awaiting === 'landmark' && isPlainAnswer) part = { landmark: plain } as typeof part;
-  else if (state.awaiting === 'house' && (isPlainAnswer || u.address?.badPincode) && /\d/.test(plain)) part = { line1: `${plain.replace(/[.,\s]+$/, '')}, ${d.address?.line1 ?? ndr.address.line1}` } as typeof part;
-  else if (state.awaiting === 'address' && isPlainAnswer && plain.split(' ').length >= 3) part = { line1: plain } as typeof part;
-  if (u.addressOk && state.awaiting === 'pincode') part = { ...part, pincode: ndr.address.pincode } as typeof part;
-  else if (u.addressOk && ndr.reason_code === 'ADDRESS_ISSUE' && !state.addressDone && !d.address) part = { line1: ndr.address.line1, pincode: ndr.address.pincode } as typeof part;
-
-  if (part || u.address?.badPincode) {
-    if (!allowed('address_update')) return handoff('Customer wants to change the address; brand does not allow it over chat', t('not_allowed', lang, v));
-    progressed = true;
-    const a = (d.address ??= {});
-    if (part?.line1) a.line1 = mergeLine1(part.line1, ndr.address.line1);
-    if (part?.landmark !== undefined) a.landmark = part.landmark;
-    if (part?.city) a.city = part.city;
-    if (part?.pincode) a.pincode = part.pincode;
-    // Only one part was corrected: the rest of the address on file still stands (and is shown for confirmation).
-    if (!a.line1 && (a.landmark || a.pincode) && !u.address?.badPincode) {
-      a.line1 = ndr.address.line1;
-      a.pincode ??= ndr.address.pincode;
-      a.landmark ??= ndr.address.landmark ?? null;
+    if (u.prepaid && state.prepaidDone) return say(t('done_prepaid', lang, { ...v, link: state.link ?? '' }));
+    if (u.prepaid && ndr.payment_mode === 'COD') {
+      if (!allowed('prepaid')) return handoff('Customer wants to pay online; brand does not allow it over chat', t('not_allowed', lang, v));
+      d.prepaid = progress = true;
     }
-    const bad = part?.pincode ? undefined : u.address?.badPincode;
-    if (bad && state.awaiting !== 'house') {
-      events.push({ type: 'pincode_rejected', detail: { pincode: bad, why: 'not 6 digits' } });
-      delete a.pincode;
-      state.stage = 'address';
-      state.awaiting = 'pincode';
-      return say(t('bad_pincode', lang, { pin: bad }));
-    }
-    if (part?.pincode) {
-      const check = await input.checkPincode(part.pincode); // null: TMS is down, the address write will check it again
-      events.push({ type: 'pincode_checked', detail: { pincode: part.pincode, serviceable: check?.serviceable ?? null } });
-      if (check && !check.serviceable) {
-        state.pincodeRejects = (state.pincodeRejects ?? 0) + 1;
-        delete a.pincode;
-        state.stage = 'address';
-        state.awaiting = 'pincode';
-        const text = t(check.valid ? 'unserviceable' : 'bad_pincode', lang, { pin: part.pincode });
-        return state.pincodeRejects >= 3 ? handoff('Customer lives in a pincode we do not serve', text) : say(text);
-      }
-      if (!part.city) a.city = cityForPincode(part.pincode) ?? a.city;
-    }
-    a.city ??= ndr.address.city;
-  }
+    if (u.noPrepaid) { delete d.prepaid; progress = true; }
 
-  if (u.addressTopic && !part && !(confirming && u.yes)) {
-    delete d.address;
-    if (u.date) d.date = u.date;
-    if (u.slot) d.slot = u.slot;
-    state.stage = 'address';
-    state.awaiting = 'address';
-    return say(t('ask_address', lang));
-  }
+    const stopped = await mergeAddress();
+    if (stopped === true) progress = true;
+    else if (stopped) return stopped;
 
-  if (u.dateRejected) { delete d.date; pre.push(t('not_that_day', lang)); progressed = true; }
-  if (u.date || u.slot) {
-    if (!allowed('reattempt')) return handoff('Customer wants a new slot; brand does not allow it over chat', t('not_allowed', lang, v));
-    progressed = true;
-    // After a booking, "make it evening" changes one thing and keeps the other.
-    d.date = u.date ?? d.date ?? state.booked?.date;
-    d.slot = u.slot ?? d.slot ?? state.booked?.slot;
-    if (d.date) {
-      const problem = checkDate(d.date, d.slot, now);
+    if (u.dateRejected) { delete d.date; pre.push(t('not_that_day', lang)); progress = true; }
+    if (appointment || u.anyDay || u.anySlot) {
+      if (!allowed('reattempt')) return handoff('Customer wants a new slot; brand does not allow it over chat', t('not_allowed', lang, v));
+      progress = true;
+      // After a booking, "make it evening" changes one thing and keeps the other.
+      d.slot = u.slot ?? d.slot ?? state.booked?.slot;
+      d.date = u.date ?? d.date ?? (u.anyDay || u.anySlot ? nearestDate(istDate(d.slot ? 0 : 1, now), d.slot, now) : state.booked?.date);
+      if (u.anySlot && d.date) d.slot ??= SLOTS.find((s) => !checkDate(d.date!, s, now));
+      if (u.hours && slotAt(u.hours[0] ?? u.hours[1]!) === d.slot) d.hours = u.hours;
+      else if (u.slot) delete d.hours;
+      const problem = d.date && checkDate(d.date, d.slot, now);
       if (problem) {
         pre.push(t(problem, lang, { to: showDate(lastDate(now), lang, now) }));
-        d.date = nearestDate(d.date, d.slot, now); // a proposal; it is confirmed like any other
+        // A proposal, confirmed like any other: the second day they named, or the nearest one we can offer.
+        d.date = u.otherDate && !checkDate(u.otherDate, d.slot, now) ? u.otherDate : nearestDate(d.date!, d.slot, now);
       }
+      if (d.date && d.slot && state.booked?.date === d.date && state.booked.slot === d.slot && !d.address && !d.prepaid) {
+        state.draft = {};
+        state.stage = 'done';
+        return say(booked());
+      }
+      if (state.bookings >= MAX_BOOKINGS) return handoff('Customer wants to change the slot again');
     }
-    if (d.date && d.slot && state.booked?.date === d.date && state.booked.slot === d.slot && !d.address && !d.prepaid) {
-      const done = t('already_booked', lang, { date: showDate(d.date, lang, now), slot: SLOT_NAME[d.slot][lang] });
-      state.draft = {};
-      state.stage = 'done';
-      return say(done);
+
+    const chat = u.question || u.offtopic;
+    if (progress) {
+      state.unknowns = 0;
+      if (u.question && u.question !== 'other' && u.question !== 'status') pre.push(answer());
+      return nextQuestion();
     }
-    if (state.bookings >= MAX_BOOKINGS) return handoff('Customer wants to change the slot again');
+    if (state.awaiting && !chat && !u.later) return noAnswer();
+    return smallTalk();
   }
 
-  // 8. Ask for what is missing, or confirm what is complete.
-  if (progressed) {
-    state.unknowns = 0;
-    const a = d.address;
-    const need = !a ? undefined : !a.line1 ? 'address' : !a.pincode ? 'pincode' : !hasHouseNumber(a.line1) && !state.askedHouse ? 'house' : a.landmark === undefined ? 'landmark' : undefined;
-    state.awaiting = need;
-    if (need) {
-      if (need === 'house') state.askedHouse = true;
+  /** Returns true when something was added, or a finished turn when we have to stop here. */
+  async function mergeAddress(): Promise<Turn | boolean> {
+    const d = state.draft, file = ndr.address;
+    let part: AddressDraft & { badPincode?: string } | null = u.address && { line1: u.address.line1, landmark: u.address.landmark, pincode: u.address.pincode, city: u.address.city, badPincode: u.address.badPincode };
+    if (state.awaiting === 'landmark' && !part?.landmark && (u.noLandmark || u.no)) part = { ...part, landmark: null };
+    if (state.awaiting === 'pincode' && !part?.pincode && !part?.badPincode && !state.pincodeRejects && (u.addressOk || u.yes)) part = { ...part, pincode: file.pincode };
+    else if (u.addressOk && ndr.reason_code === 'ADDRESS_ISSUE' && !state.addressDone && !d.address) part = { ...part, line1: file.line1, pincode: part?.pincode ?? file.pincode };
+
+    if (!part) {
+      if (!u.addressTopic || (confirming && u.yes)) return false;
+      if (u.date) d.date = u.date;
+      if (u.slot) d.slot = u.slot;
+      delete d.address;
       state.stage = 'address';
+      state.awaiting = 'address';
       return ask();
     }
-    state.stage = a || d.prepaid || (d.date && d.slot) ? 'confirm' : 'slot';
-    return ask();
+    if (!allowed('address_update')) return handoff('Customer wants to change the address; brand does not allow it over chat', t('not_allowed', lang, v));
+    const a = (d.address ??= {});
+    if (part.line1) {
+      a.line1 = mergeLine1(part.line1, a.line1 ?? file.line1);
+      if (a.line1 !== part.line1) a.pincode ??= file.pincode; // only the house number was wrong
+    }
+    if (part.landmark !== undefined) a.landmark = part.landmark;
+    if (part.city) a.city = part.city;
+    // Only one part was corrected: the rest of the address on file still stands (and is read back).
+    if (!a.line1 && !part.badPincode) {
+      a.line1 = file.line1;
+      a.pincode ??= file.pincode;
+      a.landmark ??= file.landmark ?? null;
+    }
+    if (part.pincode) {
+      const check = await input.checkPincode(part.pincode); // null: the TMS is down, the address write will check it again
+      events.push({ type: 'pincode_checked', detail: { pincode: part.pincode, serviceable: check?.serviceable ?? null } });
+      if (!check || check.serviceable) {
+        a.pincode = part.pincode;
+        a.city = part.city ?? cityForPincode(part.pincode) ?? a.city;
+        state.pincodeRejects = 0;
+      } else {
+        state.pincodeRejects = (state.pincodeRejects ?? 0) + 1;
+        return refusePincode(part.pincode, check.valid, state.pincodeRejects >= 3);
+      }
+    } else if (part.badPincode && state.awaiting !== 'house') {
+      events.push({ type: 'pincode_rejected', detail: { pincode: part.badPincode, why: 'not 6 digits' } });
+      return refusePincode(part.badPincode, false, false);
+    }
+    a.city ??= file.city;
+    return true;
+  }
+  function refusePincode(pin: string, valid: boolean, giveUp: boolean): Turn {
+    delete state.draft.address!.pincode;
+    if (u.date) state.draft.date = u.date;
+    if (u.slot) state.draft.slot = u.slot;
+    state.stage = 'address';
+    state.awaiting = 'pincode';
+    const text = t(valid ? 'unserviceable' : 'bad_pincode', lang, { pin });
+    return giveUp ? handoff('Customer lives in a pincode we do not serve', text) : say(text);
   }
 
-  // 9. No new facts: answer, or steer back to the open question.
-  if (u.question) {
-    const answer = u.question === 'status' && state.booked ? t('already_booked', lang, { date: showDate(state.booked.date, lang, now), slot: SLOT_NAME[state.booked.slot][lang] }) : t(u.question === 'status' ? 'status_failed' : u.question, lang, v);
-    return state.stage === 'done' ? say(answer) : say(answer, prompt(state, ndr, lang, now));
+  /** The next address part we need. Each one is asked for twice at most; then we go on with what is on file. */
+  function missing(): AddressPart | undefined {
+    const a = state.draft.address, asked = (part: AddressPart) => state.asked?.[part] ?? 0;
+    if (!a) return ndr.reason_code === 'ADDRESS_ISSUE' && !state.addressDone && asked('address') < 3 ? 'address' : undefined;
+    if (!a.line1) return 'address';
+    if (!a.pincode && asked('pincode') >= 2 && !state.pincodeRejects) a.pincode = ndr.address.pincode;
+    if (!a.pincode) return 'pincode';
+    if (!hasHouseNumber(a.line1) && !asked('house')) return 'house';
+    if (a.landmark === undefined && asked('landmark') >= 2) a.landmark = null;
+    return a.landmark === undefined ? 'landmark' : undefined;
   }
-  if (u.offtopic) return state.stage === 'done' ? say(t('redirect', lang, v)) : say(t('redirect', lang, v), prompt(state, ndr, lang, now));
-  if (state.stage === 'done' && !u.later && (u.yes || u.thanks || u.greeting || u.note || u.no)) return say(t('all_set', lang));
-  if (u.yes || u.wantsDelivery || u.later || u.noAttempt || u.greeting || u.note || u.thanks || u.addressOk) {
-    if (state.stage === 'want' || state.stage === 'done' || (u.later && state.stage === 'open')) state.stage = 'slot';
-    if (state.stage === 'open' && ndr.reason_code === 'ADDRESS_ISSUE' && !state.addressDone && !u.addressOk && !u.later) state.awaiting = 'address';
+  function nextQuestion(): Turn {
+    const d = state.draft;
+    state.awaiting = missing();
+    if (!state.awaiting && !d.address && ndr.reason_code === 'ADDRESS_ISSUE' && !state.addressDone) state.flag ??= 'Address could not be confirmed with the customer';
+    state.stage = state.awaiting ? 'address' : d.address || d.prepaid || (d.date && d.slot) ? 'confirm' : 'slot';
     return ask();
   }
-  if (u.no && !state.addressDone && !state.prepaidDone) {
-    if (state.stage === 'want' || (state.stage === 'open' && ndr.reason_code === 'CUSTOMER_REFUSED')) {
-      state.draft = { rto: 'refused' };
-      state.stage = 'confirm';
-    } else if (!(state.stage === 'open' && ndr.reason_code === 'COD_NOT_READY')) state.stage = 'want';
-    else state.stage = 'slot';
-    state.awaiting = undefined;
-    return ask();
+  /** We asked for a part of the address and got something else. */
+  function noAnswer(): Turn {
+    if (state.awaiting === 'pincode' && state.pincodeRejects) return handoff('Customer lives in a pincode we do not serve');
+    if (state.awaiting === 'address' && (state.asked?.address ?? 0) >= 3) return handoff('Customer did not give a usable address');
+    if (!u.yes && !u.greeting && !u.wantsDelivery) pre.push(t('clarify', lang));
+    return nextQuestion();
   }
-  state.unknowns++;
-  events.push({ type: 'not_understood', detail: { times: state.unknowns } });
-  if (state.unknowns >= 3) return handoff('Agent did not understand the customer three times');
-  return say(t('clarify', lang), prompt(state, ndr, lang, now));
+
+  /** 9. No new facts: answer, or steer back to the open question. */
+  function smallTalk(): Turn {
+    const done = state.stage === 'done';
+    if (u.question) {
+      if (u.question === 'other') { state.flag ??= 'Customer asked something the agent cannot answer'; events.push({ type: 'question_for_desk' }); }
+      return done ? say(answer()) : ask(answer());
+    }
+    if (u.offtopic) return done ? say(t('redirect', lang, v)) : ask(t('redirect', lang, v));
+    if (done && (u.note || u.hours)) {
+      state.flag = `After the booking: ${u.note ?? 'customer named a time'}`;
+      return say(t('passed_on', lang));
+    }
+    if (done && u.no && !u.thanks) return say(t('ask_change', lang));
+    if (done && !u.later && (u.yes || u.thanks || u.greeting || u.wantsDelivery || u.noPrepaid)) return say(t('all_set', lang));
+    if (u.yes || u.wantsDelivery || u.later || u.noAttempt || u.greeting || u.note || u.thanks || u.addressOk || u.familyOrdered || u.complaint) {
+      if (state.stage === 'want' || done || (u.later && state.stage === 'open')) state.stage = 'slot';
+      return ask();
+    }
+    if (u.no && !state.addressDone && !state.prepaidDone) {
+      if (state.stage === 'want' || (state.stage === 'open' && ndr.reason_code === 'CUSTOMER_REFUSED')) {
+        state.draft = { rto: 'refused' };
+        state.stage = 'confirm';
+      } else state.stage = state.stage === 'open' && ndr.reason_code === 'COD_NOT_READY' ? 'slot' : 'want';
+      state.awaiting = undefined;
+      return ask();
+    }
+    state.unknowns++;
+    events.push({ type: 'not_understood', detail: { times: state.unknowns } });
+    if (state.unknowns >= 3) return handoff('Agent did not understand the customer three times');
+    return ask(t('clarify', lang));
+  }
 }
