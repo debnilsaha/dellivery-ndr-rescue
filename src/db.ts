@@ -1,4 +1,5 @@
 // Postgres everywhere: a real server when DATABASE_URL is set, embedded Postgres (PGlite) otherwise.
+import { createHash } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { attachDatabasePool } from '@vercel/functions';
 import { config } from './config.ts';
@@ -47,10 +48,23 @@ CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS tms_budget (key TEXT PRIMARY KEY, sent TIMESTAMPTZ[] NOT NULL DEFAULT '{}', paused_until TIMESTAMPTZ NOT NULL DEFAULT 'epoch');
 -- Leases: who is working on a shipment or a job right now. They expire, so a crashed process blocks nobody for long.
 CREATE TABLE IF NOT EXISTS leases (key TEXT PRIMARY KEY, owner TEXT NOT NULL, until TIMESTAMPTZ NOT NULL);
+-- Added later:
+ALTER TABLE conversations
+  ADD COLUMN IF NOT EXISTS fast BOOLEAN NOT NULL DEFAULT false,  -- "Try it" with a silent customer: seconds instead of hours
+  ADD COLUMN IF NOT EXISTS seen_at TIMESTAMPTZ,                  -- the chat page was open at this time
+  ADD COLUMN IF NOT EXISTS called_at TIMESTAMPTZ,                -- the one automatic voice call
+  ADD COLUMN IF NOT EXISTS sim JSONB;                            -- what a simulated customer will say, and when
+ALTER TABLE messages ADD COLUMN IF NOT EXISTS heard JSONB;       -- how a customer message was understood
+ALTER TABLE brands ADD COLUMN IF NOT EXISTS saved_at TIMESTAMPTZ NOT NULL DEFAULT now();
+-- Supabase serves the public schema through a web API of its own. With this on and no policies, it gives nobody a row.
+DO $$ DECLARE t text; BEGIN
+  FOR t IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tableowner = current_user LOOP EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t); END LOOP;
+END $$;
 `;
+const VERSION = createHash('sha256').update(SCHEMA).digest('hex').slice(0, 12);
 
 export async function openDb(target = config.databaseUrl || config.dataDir): Promise<Db> {
-  let db: Db;
+  let db: Db, create: () => Promise<unknown>;
   if (/^postgres(ql)?:/.test(target)) {
     const { default: pg } = await import('pg');
     const pool = new pg.Pool({ connectionString: target, max: 5, idleTimeoutMillis: 5000, ...(config.databaseCa && { ssl: { ca: config.databaseCa } }) });
@@ -58,13 +72,19 @@ export async function openDb(target = config.databaseUrl || config.dataDir): Pro
     pool.on('error', () => {}); // idle connection dropped by the server; the pool reconnects
     db = { q: async (sql, params) => (await pool.query(sql, params as any[])).rows as any, close: () => pool.end() };
     // Two instances starting at once can collide on CREATE TABLE; the second try then finds everything in place.
-    await pool.query(SCHEMA).catch(() => pool.query(SCHEMA));
+    create = () => pool.query(SCHEMA).catch(() => pool.query(SCHEMA));
   } else {
     const { PGlite } = await import('@electric-sql/pglite');
     if (target !== 'memory://') mkdirSync(target, { recursive: true });
     const lite = new PGlite(target);
-    await lite.exec(SCHEMA);
+    create = () => lite.exec(SCHEMA);
     db = { q: async (sql, params) => (await lite.query(sql, params as any[])).rows as any, close: () => lite.close() };
+  }
+  // Only when it changed: a server instance that starts for one request should not lock tables.
+  const [now] = await db.q(`SELECT value FROM settings WHERE key = 'schema'`).catch(() => []);
+  if (now?.value !== VERSION) {
+    await create();
+    await db.q(`INSERT INTO settings (key, value) VALUES ('schema', $1) ON CONFLICT (key) DO UPDATE SET value = excluded.value`, [VERSION]);
   }
   return db;
 }
