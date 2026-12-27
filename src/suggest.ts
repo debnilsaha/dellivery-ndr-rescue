@@ -97,9 +97,14 @@ export function describe(u: Understanding, now: number): string[] {
     [u.abuse, 'insult'],
     [
       u.question,
-      { who: 'who are you?', status: 'where is it?', item: 'what is it?', amount: 'how much?', other: 'another question' }[
-        u.question ?? 'other'
-      ],
+      {
+        who: 'who are you?',
+        status: 'where is it?',
+        item: 'what is it?',
+        amount: 'how much?',
+        money: 'what does a return cost?',
+        other: 'another question',
+      }[u.question ?? 'other'],
     ],
     [u.wantsDelivery && !u.date && !u.slot, 'wants the parcel'],
     [u.later && !u.date, 'later'],

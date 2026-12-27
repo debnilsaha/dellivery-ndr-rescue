@@ -16,8 +16,11 @@ export interface Understanding {
   yes: boolean;
   no: boolean;
   but: boolean;
+  hold: boolean; // "ok wait", "let me ask first": not ready to say yes
+  asks: boolean; // ends with a question mark
   abuse: boolean;
   promise: boolean; // asks for a discount, refund, free delivery...
+  moneyBack: boolean; // of these: a refund
   human: boolean;
   rto: 'not_ordered' | 'refused' | null;
   returnIt: boolean; // "send it back" in so many words, not only "I don't want it"
@@ -42,7 +45,7 @@ export interface Understanding {
   wantsDelivery: boolean;
   later: boolean;
   noAttempt: boolean;
-  question: 'who' | 'status' | 'item' | 'amount' | 'other' | null;
+  question: 'who' | 'status' | 'item' | 'amount' | 'money' | 'other' | null; // money: what does a return cost me, when do I get it back?
   offtopic: boolean;
   greeting: boolean;
   thanks: boolean;
@@ -347,9 +350,9 @@ export function hoursOf(s: string): Hours | null {
 
 // ---------- vocabularies ----------
 const YES_START =
-  /^(?:yes|yeah|yea|yep|yup|yess+|y|ya|ok|okay|okey|okk+|k|kk|sure|correct|right|fine|confirm|confirmed|perfect|great|done|agreed|absolutely|definitely|go ahead|please do|that's (?:right|correct|fine)|thats (?:right|correct|fine)|looks good|all good|haan|haanji|haa+|han|hanji|ha|hn|ji|jee|theek|thik|theak|tik|sahi|bilkul|pakka|chalega|kar do|kardo|aama+m?|seri|sari|correct ah)(?![a-z])|^(?:हाँ|हां|हा|जी|ठीक|सही|बिल्कुल|बिलकुल|ओके|कर दो|कर दीजिए|पक्का)(?![\p{L}\p{M}])|^(?:ஆம்|ஆமா|ஆமாம்|சரி|ஓகே|ஓக்கே|கண்டிப்பா)|^(?:👍|👌|✅|🙏|💯)/u;
+  /^(?:yes|yeah|yea|yep|yup|yess+|y|ya|ok|okay|okey|okk+|k|kk|sure|correct|right|fine|confirm(?! (?:that|the|my|me|if|whether|how|when|first|after)(?![a-z]))|confirmed|alright|works for me|perfect|great|done|agreed|absolutely|definitely|go ahead|please do|that's (?:right|correct|fine)|thats (?:right|correct|fine)|looks good|all good|haan|haanji|haa+|han|hanji|ha|hn|ji|jee|theek|thik|theak|tik|sahi|bilkul|pakka|chalega|kar do|kardo|aama+m?|seri|sari|correct ah)(?![a-z])|^(?:हाँ|हां|हा|जी|ठीक|सही|बिल्कुल|बिलकुल|ओके|कर दो|कर दीजिए|पक्का|चलेगा|चलेगी)(?![\p{L}\p{M}])|^(?:ஆம்|ஆமா|ஆமாம்|சரி|ஓகே|ஓக்கே|கண்டிப்பா)|^(?:👍|👌|✅|🙏|💯)/u;
 const YES_ANY = rx(
-  "(is |it's |its |that's |all )?correct|sahi hai|theek hai|thik hai|confirm( it| karo| kar do| please)?|go ahead|yes|haan",
+  "(is |it's |its |that's |all )?correct|sahi hai|theek hai|thik hai|confirm(?! (that|the|my|me|if|whether|how|when|first|after)(?![a-z]))( it| karo| kar do| please)?|go ahead|yes|haan",
   'सही है|ठीक है|हाँ|हां',
   'சரி|ஆம்',
 );
@@ -360,7 +363,7 @@ const NO_ANY = rx(
   'सही नहीं|ठीक नहीं|गलत|ग़लत',
   'சரியில்ல|சரி இல்ல|தவறு',
 );
-const BUT = rx('but|lekin|magar|par|except|however|only', 'लेकिन|मगर|पर', 'ஆனால்|ஆனா');
+const BUT = rx('but|lekin|magar|(?<!ghar )par|except|however|only', 'लेकिन|मगर|(?<!घर )पर', 'ஆனால்|ஆனா');
 
 const STOP_EXACT =
   /^(?:(?:please|pls|plz|kindly|just|i said)\s+)?(?:stop|unsubscribe|opt[ -]?out|stop ?all|stop it|स्टॉप|रुको|बंद करो|बंद कीजिए|बंद करें|ஸ்டாப்|நிறுத்து|நிறுத்துங்கள்|நிறுத்தவும்|நிறுத்துங்க)(?:[\s!.,]+(?:stop|please|pls|plz|now|it|this|karo|kar do|kardo|करो|करें))*[\s!.]*$|^stop\s*[.!,;:-]/u;
@@ -390,11 +393,17 @@ const COMPLAINT = rx(
   'शिकायत|खराब सर्विस|परेशानी',
   'மோசம்|புகார்|ஏமாற்ற',
 );
-const PROMISE = rx(
-  'discounts?|\\d+ ?% ?(off|kam)?|percent off|coupons?|cash ?back|promo( code)?|voucher|compensation|compensate|refunds?|money back|refund karo|(give|send|return) (me )?my money( back)?|pais[ae] (wapas|vapas|wapis|waapas|return)|free (delivery|shipping)|kam (kar|karo|kardo|kijiye)|(reduce|lower|less) (the )?(price|amount|rate)|less (kar|karo)|concession|sasta|thallupadi',
-  'छूट|डिस्काउंट|कूपन|कैशबैक|रिफंड|रिफ़ंड|पैसे वापस|पैसा वापस|मुआवज़ा|मुआवजा|(दाम|कीमत|पैसे) कम|मुफ्त|मुफ़्त',
-  'தள்ளுபடி|டிஸ்கவுண்ட்|கூப்பன்|ரீஃபண்ட்|ரீபண்ட்|பணத்தை திரும்ப|பணம் திரும்ப|விலை குறை|விலையை குறை|இலவச|கேஷ்பேக்',
+const DISCOUNT = rx(
+  'discounts?|\\d+ ?% ?(off|kam)?|percent off|coupons?|cash ?back|promo( code)?|voucher|free (delivery|shipping)|kam (kar|karo|kardo|kijiye)|(reduce|lower|less) (the )?(price|amount|rate)|less (kar|karo)|concession|sasta|thallupadi',
+  'छूट|डिस्काउंट|कूपन|कैशबैक|(दाम|कीमत|पैसे) कम|मुफ्त|मुफ़्त',
+  'தள்ளுபடி|டிஸ்கவுண்ட்|கூப்பன்|விலை குறை|விலையை குறை|இலவச|கேஷ்பேக்',
 );
+const MONEY_BACK = rx(
+  'refunds?|compensation|compensate|(give|send|return) (me )?my money( back)?|money( \\w+){0,3} (back|returned)|(pais[ae]|panam|kaasu)( \\w+){0,2} (wapas|vapas|wapis|waapas|return|thirumba|thirumbi)',
+  'रिफंड|रिफ़ंड|पैस[ाे] ([\\p{L}\\p{M}]+ ){0,2}वापस|मुआवज़ा|मुआवजा',
+  'ரீஃபண்ட்|ரீபண்ட்|(பணம்|பணத்தை|பணத்த|காசு|காசை) ([\\p{L}\\p{M}]+ ){0,2}(திரும்ப|திருப்பி|வாபஸ்|ரிட்டர்ன்)',
+);
+const PROMISE = new RegExp(`${DISCOUNT.source}|${MONEY_BACK.source}`, 'u'); // what nobody may promise
 const HUMAN = rx(
   'human|real person|representative|(talk|speak|connect|baat).{0,18}(someone|person|agent|manager|team|support|executive)|customer (care|support|service)|supervisor|manager( se)?|(collect|pick ?up)( it| this| my parcel| the parcel| myself)* (from|at) (your|the) (office|hub|warehouse|branch|centre|center)|insaan|kisi (aadmi |insaan )?se baat|(please |pls |can you |kindly )?call me( back| now| please)?|give me a call|(mujhe )?(call|phone|fon) (karo|kijiye|kariye|kar lo|kardo|kar do)|pesanum',
   'इंसान|मैनेजर|किसी से बात|कस्टमर केयर|(मुझे )?(कॉल|फोन|फ़ोन) (करो|करें|कीजिए|कर दो)',
@@ -489,10 +498,27 @@ const WANT = rx(
   'चाहिए|भेज|भेजो|भेजिए|आ जाइए|आइए|आओ|लाओ|लाइए|दोबारा|फिर से|ले लूँगा|ले लूंगा|लूँगा|लूंगा',
   'வேண்டும்|வேணும்|வாருங்|வாங்க|அனுப்ப|கொண்டு வா|வாங்கிக்|மீண்டும்|டெலிவரி',
 );
+/** "Ok wait", "let me ask my wife", "I will tell you later": whatever else it says, this is no yes. */
+const HOLD = rx(
+  "(?<!will |'ll |ll |can |to |am )wait(?! (for|at|panr\\w*|pannuren|pannuven|kar (rah|lu)\\w*|karunga|karungi))|hold on|hang on|(one|1|a) (min|minute|sec|second|moment)|give me (some |a little |little )?time(?! slot)|let me (just |first )?(check|ask|think|see|confirm|talk|discuss|speak|verify)|(will|i'll|ill|shall) (just )?(check|confirm|let (you|u) know|get back|think|inform (you|u)|tell (you|u)|update (you|u)|ask)|tell me (first|one thing|something)|first tell me|not sure|not decided|need to (check|ask|think|confirm)|have to (check|ask|think)|think about it|ruk(o|iye|iyega|na|jao| jao| ja| jaiye)|ek (min|minute|mint|sec|second)|soch(ke|kar|na|ne| ke| kar| raha| rahi| ra| rhi| lu| loon| lun| leta| leti)|p(oo|u)chh?(ke|kar|na|ta|ti| ke| kar| lu| loon| lun| leta| leti| ta| ti)|bata(ta|ti|unga|ungi|oonga|oongi| dunga| dungi| deta| deti)|(?<!se )pehle (ye |yeh |mujhe )?(batao|bataiye|bataye|bolo|boliye|bata(?! de))|confirm (karta|karti|karunga|karungi|karke)|irunga|porunga|kettu(tu|ttu)?|(solren|solluren|solreen|sollren)|yosi\\w*|(mudhalla|mudhala|modhalla) sollu\\w*",
+  'रुक(ो|िए|िये|ें|ना| जा| जाइए| जाओ)|एक (मिनट|सेकंड|सेकेंड)|सोच(कर|के|ना|ने| कर| के| रह[ाी]| लूँ| लूं| लेत[ाी])|पूछ(कर|के|ना|ने|त[ाी]| कर| के| लूँ| लूं| लेत[ाी])|बता(ता|ती|ऊँगा|ऊंगा|ऊँगी|ऊंगी| दूँगा| दूंगा| दूँगी| दूंगी)|(?<!से )पहले (ये |यह |मुझे )?(बताइए|बताइये|बताओ|बता(?! दे))|पक्का नहीं',
+  'இருங்க|பொறுங்க|நில்லுங்க|வெயிட் பண்ணுங்க|கேட்டு|கேட்கணும்|கேக்கணும்|யோசி|சொல்றேன்|சொல்கிறேன்|சொல்லுறேன்|சொல்லுவேன்|(முதல்ல|முதலில்) சொல்லு|உறுதியா(க)? (தெரிய|இல்ல|சொல்ல)|முடிவு பண்ணல',
+);
 const LATER = rx(
   'later|baad me(in)?|baad me|not now|some other (day|time)|another (day|time)|different (day|time|slot)|change (the )?(day|date|time|slot)|reschedule|postpone|busy|kisi aur din',
   'बाद में|फिर कभी|किसी और दिन|व्यस्त',
   'பிறகு|அப்புறம்|பின்னர்|வேறு (நாள்|நேர)|பிஸி',
+);
+const OTHER_DAY = rx(
+  '(other|another|different) (day|date)|(aur|dusr[aei]|doosr[aei]) din|(vera|veru) (naal|day)',
+  '(और|दूसरे|दूसरा|दुसरे) दिन',
+  '(வேறு|வேற) (நாள்|நாளை|நாளில்|நாளைக்கு)',
+);
+/** "You choose": any day and any time of day. */
+const NO_PREFERENCE = rx(
+  "(no|not any|don't have( any| a)?|dont have( any| a)?) (specific |particular |special )?((day|time|slot)( or | and |/| )?){0,2}preferences?|(as|when|whenever) (it )?(is )?convenient for you|you (can )?(choose|decide|arrange)|(preference|pasand) (nahi|nahin|nhi|illa|illai)|aap (hi )?(dekh lo|dekh lijiye|decide|choose|tay)\\w*|(jab|jo) (bhi )?aap(ko|ki)? (chah\\w*|theek lage|sahi lage)|neenga(le)? (arrange|decide|choose|paathu|parthu)\\w*",
+  '(पसंद|प्रेफरेंस|प्राथमिकता) नहीं|आप (ही )?(देख लीजिए|देख लो|तय कर|चुन)|जब (भी )?आप(को)? (चाह|ठीक लगे)',
+  '(விருப்பம்|ப்ரிஃபரன்ஸ்) (எதுவும் )?இல்ல|நீங்க(ள்|ளே)? (முடிவு|பாத்து|பார்த்து|ஏற்பாடு)',
 );
 const NO_ATTEMPT = rx(
   "(no ?one|nobody|no body|never) (came|come|called|visited|rang|showed)|(delivery (boy|guy|man)|courier|he|they|you) (never|didn't|did not|hasn't) (come|came|call|visit|ring|show)\\w*|(was|were) (at )?home (all|whole|the)|koi (nahi|nahin|nhi) (aaya|aya)|koi (aaya|aya) (hi )?(nahi|nhi)|ghar (pe|par) hi (tha|thi|the)|fake (attempt|delivery|update|remark)|jhoot\\w*",
@@ -526,6 +552,12 @@ const Q_AMOUNT = rx(
   'कितना|कितने|कितनी',
   'எவ்வளவு|எவ்ளோ',
 );
+const CHARGE = rx(
+  'charges?|costs?|fees?|deduct\\w*|kat(ega|enge|oge)|lagega|lagenge|selavu\\w*',
+  'चार्ज|शुल्क|खर्च|ख़र्च|खर्चा|कटेगा|कटेंगे|लगेगा|लगेंगे',
+  'செலவு|சார்ஜ்|கட்டணம்|கட்டணு',
+);
+const SEND_BACK = rx('return\\w*|send\\w*( it| this)? back|wapas|vapas|wapis|waapas|thirup+i\\w*', 'वापस|लौटा|रिटर्न', 'திருப்பி|ரிட்டர்ன்');
 const Q_STATUS = rx(
   "where('s| is| are)? (is )?(my )?(order|parcel|package|delivery|it|courier)|when (will|is|are|can|would)|status|track\\w*|(kab|kahan|kaha) (aayega|ayega|aaega|milega|tak|aaoge|hai|aa raha|pahuchega)|(order|parcel) (kab|kahan|kaha)|eppo (varum|varuveenga)|enga iruk\\w*|why (was|is|did|wasn't)|what happened",
   '(कब|कहाँ|कहां) (आएगा|आयेगा|मिलेगा|तक|है|पहुँचेगा|पहुंचेगा)|(ऑर्डर|पार्सल) (कब|कहाँ|कहां)',
@@ -551,13 +583,14 @@ export function understand(
   now = Date.now(),
   awaiting?: AgentState['awaiting'],
   onAddress = false,
+  line1OnFile = '',
 ): Understanding {
   const { lang: spoken, unsupported, sure } = detectLang(raw, current);
   const full = normalise(raw);
   const s = full.replace(GREET, '').trim() || full;
   const has = (re: RegExp) => re.test(s);
 
-  const address = extractAddress(raw, awaiting, onAddress || Boolean(awaiting));
+  const address = extractAddress(raw, awaiting, onAddress || Boolean(awaiting), line1OnFile);
   const lang = address?.bare && !sure ? current : spoken; // "Ganesh temple" does not tell us the language
   // Address words must not be read as days or slots ("Morning Star Apartments", "5 pm Lane").
   const time = address?.line1 || address?.landmark ? address.rest : s;
@@ -565,19 +598,25 @@ export function understand(
   const days = choose(time, dayHits(time, now));
   const slots = choose(slotSource, slotHits(slotSource));
   const slot = slots.value as Slot | null;
+  const anything = has(NO_PREFERENCE);
   const anySlot =
     !slot &&
     !slots.negated &&
-    rx(
-      'any ?time|kabhi bhi|kisi bhi (time|samay)|whole day|all day|whenever(?! (the|my|our|i|he|she|they|we)(?![a-z]))|din bhar',
-      'कभी भी|किसी भी समय|पूरे दिन',
-      'எப்போது வேண்டுமானாலும்|எப்ப வேணாலும்|எந்த நேரமும்',
-    ).test(slotSource);
+    (anything ||
+      rx(
+        'any ?time|kabhi bhi|kisi bhi (time|samay)|whole day|all day|whenever(?! (the|my|our|i|he|she|they|we)(?![a-z]))|din bhar',
+        'कभी भी|किसी भी समय|पूरे दिन',
+        'எப்போது வேண்டுமானாலும்|எப்ப வேணாலும்|எந்த நேரமும்',
+      ).test(slotSource));
   let date = days.value;
   if (!date && slot && /(?<![a-z])ton(?:ight|ite)(?![a-z])/u.test(time)) date = istDate(0, now);
   const anyDay =
-    !date && has(rx('any ?day|kisi bhi din|as soon as possible|asap|jaldi se jaldi|earliest', 'किसी भी दिन|जल्द से जल्द', 'எந்த நாளும்|சீக்கிரம்'));
+    !date &&
+    (anything ||
+      has(rx('any ?day|kisi bhi din|as soon as possible|asap|jaldi se jaldi|earliest', 'किसी भी दिन|जल्द से जल्द', 'எந்த நாளும்|சீக்கிரம்')));
 
+  // "Some other day": not the day we named, and no new one either.
+  const otherDay = !date && has(OTHER_DAY);
   const offtopic = has(OFFTOPIC);
   if (offtopic && !has(WANT) && !slot) date = null;
 
@@ -607,6 +646,7 @@ export function understand(
   const bewakoof = brand !== 'Bewakoof' && has(rx('bewakoof|bevkoof|bewkoof'));
 
   let no = NO_START.test(s) || has(NO_ANY);
+  const hold = has(HOLD);
   let yes = !no && (YES_START.test(s) || has(YES_ANY));
   if (
     /^(?:no|nahi|नहीं|இல்லை)[\s,]+(?:it'?s |it is |that is |that'?s )?(?:correct|right|fine|sahi hai|theek hai|सही है|ठीक है|சரி)/u.test(s) &&
@@ -630,11 +670,14 @@ export function understand(
       has(STOP_LIST) ||
       (has(STOP_SENDING) && !SENT_THING.test(s)) ||
       (STOP_MSG.test(s) && !callFirst && !/call me|(?:didn't|did not|not) (?:get|receive)/.test(s)),
-    yes,
+    yes: yes && !hold,
     no,
     but: has(BUT),
+    hold,
+    asks: /\?\s*$/.test(raw),
     abuse: has(ABUSE) || bewakoof,
     promise,
+    moneyBack: has(MONEY_BACK),
     human: !callFirst && has(HUMAN) && !has(NO_ATTEMPT) && !/(?:not|n't|nahi|missed (?:the|your)) (?:a )?call|call nahi/.test(s),
     rto,
     returnIt,
@@ -648,7 +691,14 @@ export function understand(
     // "It came yesterday evening" names no slot for us.
     ...(received
       ? { date: null, dateRejected: false, slot: null }
-      : { date, dateRejected: !date && days.negated, slot, anyDay, anySlot, hours: slot ? hoursOf(slotSource) : null }),
+      : {
+          date,
+          dateRejected: !date && (days.negated || otherDay) && !hold,
+          slot,
+          anyDay: anyDay && !otherDay,
+          anySlot,
+          hours: slot ? hoursOf(slotSource) : null,
+        }),
     address,
     addressOk:
       !address?.line1 &&
@@ -658,7 +708,19 @@ export function understand(
     wantsDelivery: (has(WANT) || notCancel || has(CASH_READY) || family) && !rto,
     later: has(LATER),
     noAttempt: has(NO_ATTEMPT),
-    question: offtopic ? null : has(Q_WHO) ? 'who' : has(Q_AMOUNT) ? 'amount' : has(Q_ITEM) ? 'item' : has(Q_STATUS) ? 'status' : null,
+    question: offtopic
+      ? null
+      : has(Q_WHO)
+        ? 'who'
+        : has(CHARGE) && has(SEND_BACK)
+          ? 'money'
+          : has(Q_AMOUNT)
+            ? 'amount'
+            : has(Q_ITEM)
+              ? 'item'
+              : has(Q_STATUS)
+                ? 'status'
+                : null,
     offtopic,
     greeting: GREET.test(full),
     thanks: has(THANKS),
@@ -693,6 +755,7 @@ export function isUnderstood(u: Understanding, raw = ''): boolean {
     u.noLandmark ||
     u.wantsDelivery ||
     u.later ||
+    u.hold ||
     u.noAttempt ||
     Boolean(u.question) ||
     u.offtopic ||

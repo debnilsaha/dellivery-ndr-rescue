@@ -145,16 +145,163 @@ test('address: "only the pincode is wrong" and "the address is right" keep what 
 test('address: the position of a landmark is read back in the words of each language', async () => {
   for (const [preferred_language, said, read] of [
     ['en', 'right behind City Mall', 'behind City Mall'],
-    ['hinglish', 'Murugan temple ke bilkul opposite hai', 'Murugan temple ke saamne'],
+    ['hinglish', 'Murugan temple ke bilkul opposite hai', 'Murugan temple ke saamne (opposite)'],
     ['hi', 'पता सही है। लैंडमार्क: मुरुगन मंदिर के सामने।', 'मुरुगन मंदिर के सामने'],
     ['ta', 'முகவரி சரி. முருகன் கோவிலுக்கு எதிரில்', 'முருகன் கோவில் எதிரில்'],
-    ['ta', 'முகவரி சரி. SBI ATM அருகில்', 'SBI ATM அருகில்'],
+    ['ta', 'முகவரி சரி. SBI ATM அருகில்', 'SBI ATM'],
   ] as const) {
     const c = await w.chat({ reason_code: 'ADDRESS_ISSUE', customer: { name: 'Kavya', phone: '9167021521', preferred_language } });
     await c.say(preferred_language === 'en' || preferred_language === 'hinglish' ? 'address is correct' : 'ok');
     const reply = await c.say(said);
     assert.ok(reply.includes(`: ${read}\n`), reply);
   }
+});
+test('confirming: a question is answered first and is never a yes; a yes with a question counts, and gets its answer', async () => {
+  const slot = async () => {
+    const c = await w.chat();
+    await c.say('tomorrow evening');
+    return c;
+  };
+  const c = await slot();
+  assert.match(await c.say('Okay but who are you exactly?'), /automated assistant[\s\S]*Delivery tomorrow[\s\S]*correct\?/);
+  assert.equal(c.count('REATTEMPT_SCHEDULED'), 0);
+  assert.match(await c.say('yes. how much do I pay?'), /₹499[\s\S]*Done/);
+  assert.equal(c.count('REATTEMPT_SCHEDULED'), 1);
+});
+test('confirming: "ok wait" and "let me ask at home" are no yes, and get a kind answer', async () => {
+  for (const said of [
+    'ok wait',
+    'ok let me ask my wife first',
+    'ruko, soch ke batata hoon',
+    'रुकिए, पूछकर बताता हूँ',
+    'கொஞ்சம் இருங்க, கேட்டு சொல்றேன்',
+  ]) {
+    const c = await w.chat({ reason_code: 'CUSTOMER_REFUSED' });
+    await c.say('I do not want it, send it back');
+    assert.match(await c.say(said), /take your time|aaram se|आराम से|பொறுமையாக/, said);
+    assert.equal(c.count('RTO_CONFIRMED'), 0, said);
+    await c.say('yes');
+    assert.equal(c.count('RTO_CONFIRMED'), 1, said);
+  }
+});
+test('"what does the return cost me?" gets an answer at any point, and is no yes', async () => {
+  const c = await w.chat({ reason_code: 'CUSTOMER_REFUSED' });
+  assert.match(await c.say('Is there any charge for returning it?'), /pay only if you take the parcel[\s\S]*still want this order/);
+  assert.match(await c.say('ok then send it back'), /return the parcel to boAt/);
+  assert.match(await c.say('wapas bhejne ka charge lagega?'), /paise tabhi dene hain[\s\S]*return kar denge/);
+  assert.equal(c.count('RTO_CONFIRMED'), 0);
+  await c.say('haan');
+  assert.equal(c.count('RTO_CONFIRMED'), 1);
+});
+test('the same question twice without an answer: a person takes over', async () => {
+  const c = await w.chat({ reason_code: 'CUSTOMER_REFUSED' });
+  await c.say('I do not want it, send it back');
+  assert.match(await c.say('when will it be picked up?'), /passed your question to our team/);
+  assert.match(await c.say('when will it be picked up?'), /passing this to our support team/);
+  assert.equal((await c.row()).status, 'needs_ops');
+});
+test('a return and the money: nothing was paid on cash on delivery; a prepaid refund goes to the desk, without a promise', async () => {
+  const cod = await w.chat({ reason_code: 'CUSTOMER_REFUSED' });
+  assert.match(
+    await cod.say('send it back. when do I get my refund?'),
+    /cannot offer[\s\S]*pay only if you take the parcel[\s\S]*return the parcel to boAt/,
+  );
+  assert.equal((await cod.row()).attention, null);
+  const paid = await w.chat({ reason_code: 'CUSTOMER_REFUSED', payment_mode: 'PREPAID' });
+  assert.match(await paid.say('send it back. when do I get my refund?'), /boAt decides about refunds/);
+  assert.equal((await paid.row()).attention, 'Customer asks about a refund');
+  await paid.say('ok');
+  assert.equal(paid.count('RTO_CONFIRMED'), 1);
+});
+test('confirming a return: a question about money or the time does not send the parcel back', async () => {
+  for (const said of [
+    'Pehle batao paisa kab wapas milega',
+    'please confirm my money comes back to me',
+    'Please confirm the ₹500 refund will be issued for the undelivered parcel',
+    'when will it be picked up?',
+    'how much was it again?',
+    'पैसा कब वापस मिलेगा?',
+    'பணம் எப்போ திரும்ப வரும்?',
+  ]) {
+    const c = await w.chat({ reason_code: 'CUSTOMER_REFUSED' });
+    await c.say('I do not want it, send it back');
+    assert.match(await c.say(said), /return the parcel to boAt|parcel boAt ko return|boAt को वापस भेज|boAt-க்கு திருப்பி/, said);
+    assert.equal(c.count('RTO_CONFIRMED'), 0, said);
+    await c.say('yes');
+    assert.equal(c.count('RTO_CONFIRMED'), 1, said);
+  }
+});
+test('address: only the house number changes, the street on file stays', async () => {
+  for (const said of ['House 47', 'Ghar no. 47 hai, landmark nahi hai', 'H.No. 47', 'मकान नंबर 47 है']) {
+    const c = await w.chat({ reason_code: 'ADDRESS_ISSUE' });
+    let reply = await c.say(said);
+    for (let i = 0; i < 2 && !/108|Civil Lines/.test(reply); i++) reply = await c.say('same');
+    assert.match(reply, /47, Civil Lines/, `${said}: ${reply}`);
+  }
+});
+test('address: only the street changes, house number and pincode on file stay', async () => {
+  for (const said of [
+    'Only the street is wrong, it is Tilak Nagar. No landmark.',
+    'Civil Lines nahi, Tilak Nagar hai. Landmark nahi hai',
+  ]) {
+    const c = await w.chat({ reason_code: 'ADDRESS_ISSUE' });
+    assert.match(await c.say(said), /108, Tilak Nagar[\s\S]*400021/, said);
+  }
+});
+test('"no preference, you choose": we propose the next slot, and saying it again accepts it', async () => {
+  for (const said of [
+    'I have no particular day or time preference, please choose',
+    'Koi specific din ya time preference nahi hai, aap dekh lijiye',
+    'Enakku particular day time preference illa neenga arrange pannunga',
+  ]) {
+    const c = await w.chat();
+    assert.match(await c.say(said), /22|kal|tomorrow|நாளை/, said);
+    assert.equal(c.count('REATTEMPT_SCHEDULED'), 0);
+    await c.say(`No, ${said}`);
+    assert.equal(c.count('REATTEMPT_SCHEDULED'), 1, said);
+  }
+});
+test('"any other day" is a no to the day we named', async () => {
+  const c = await w.chat();
+  await c.say('tomorrow evening');
+  assert.match(await c.say('no, any other day'), /not on that day|another day|Which day/i);
+  assert.equal(c.count('REATTEMPT_SCHEDULED'), 0);
+});
+test('address: what we already have is no new address', async () => {
+  // They repeat the address we have just written, together with the slot.
+  const c = await w.chat({ reason_code: 'ADDRESS_ISSUE' });
+  await c.say('House number 47, Civil Lines, 400021, no landmark');
+  await c.say('yes');
+  const reply = await c.say('Today evening will be fine please come to house 47 on Civil Lines Mumbai 400021');
+  assert.match(reply, /today[\s\S]*evening[\s\S]*correct/);
+  assert.doesNotMatch(reply, /landmark|Address/i);
+  await c.say('yes');
+  assert.equal(c.count('ADDRESS_UPDATED'), 1);
+  assert.equal(c.tms().address.line1, 'House number 47, Civil Lines');
+  // They name the address on file although nothing was wrong with it.
+  const d = await w.chat();
+  assert.doesNotMatch(await d.say('I stay at 108 Civil Lines, come tomorrow evening'), /landmark|Address/i);
+  // A second correction starts from the address we wrote, not from the first one.
+  const e = await w.chat({ reason_code: 'ADDRESS_ISSUE' });
+  await e.say('Flat 5, 12 Tilak Nagar, 400022, no landmark');
+  await e.say('yes');
+  assert.match(await e.say('sorry, the street is wrong, it is Hill Road'), /Flat 5, Hill Road|12 Hill Road|Flat 5/);
+});
+test('address: repeating what we read back is a yes, unless a "no" comes with it', async () => {
+  const c = await w.chat({ reason_code: 'ADDRESS_ISSUE' });
+  await c.say('House number 108, Tilak Nagar, 400021, no landmark');
+  assert.match(await c.say('yes correct house number 108 Tilak Nagar Mumbai pincode 400021'), /address is updated/);
+  const d = await w.chat({ reason_code: 'ADDRESS_ISSUE' });
+  await d.say('House number 108, Tilak Nagar, 400021, no landmark');
+  assert.match(await d.say('House number 108 Tilak Nagar 400021'), /address is updated/);
+  const e = await w.chat({ reason_code: 'ADDRESS_ISSUE' });
+  await e.say('Flat 5, 108 Tilak Nagar, 400021, no landmark');
+  assert.match(await e.say('no, 108 Tilak Nagar'), /Address: 108 Tilak Nagar[\s\S]*correct/);
+  assert.equal(e.count('ADDRESS_UPDATED'), 0);
+});
+test('address: "same pincode" is not asked again', async () => {
+  const c = await w.chat({ reason_code: 'ADDRESS_ISSUE' });
+  assert.match(await c.say('Flat 5, 47 Tilak Nagar, no landmark, same pincode'), /Flat 5, 47 Tilak Nagar[\s\S]*400021[\s\S]*correct/);
 });
 test('address: nothing is asked in circles', async () => {
   const c = await w.chat({ reason_code: 'ADDRESS_ISSUE' });

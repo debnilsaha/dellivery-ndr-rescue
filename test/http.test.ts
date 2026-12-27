@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { parseEnv } from 'node:util';
 import { boot, call, mock } from './server.ts';
 
 const [on, off] = await Promise.all([boot({ EVAL_HOOKS: '1' }), boot({ EVAL_HOOKS: '0' })]);
@@ -22,6 +23,17 @@ test('eval hooks have exactly the agreed shape', async () => {
   assert.equal((await call(on.url + '/api/eval/conversations', { awb: 'NOPE', tms_api_key: 'tms_graderkey' })).status, 404);
   for (const leak of ['tms_graderkey', 'tms_secretkey', '9167021521', 'Kavya'])
     assert.ok(!on.output().includes(leak), `${leak} is in the logs`);
+});
+test('.env.example explains every setting, with the default the code uses', () => {
+  const file = (name: string) => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8');
+  const example = file('.env.example'),
+    code = file('src/config.ts') + file('src/mask.ts'),
+    values = parseEnv(example);
+  const names = [...code.matchAll(/(?:process\.env\.|(?:num|flag)\(')([A-Z_]+)/g)].map(([, name]) => name!);
+  assert.ok(names.length > 35);
+  for (const name of names) if (!name.startsWith('VERCEL')) assert.match(example, new RegExp(`^(# )?${name}=`, 'm'), name);
+  for (const [, name, number] of code.matchAll(/num\('([A-Z_]+)', ([\d_.]+)\)/g))
+    assert.equal(Number(values[name!]), Number(number!.replaceAll('_', '')), name);
 });
 test('eval hooks are off unless the flag is set', async () => {
   assert.equal((await call(off.url + '/api/eval/conversations', { awb: 'DLVH1', tms_api_key: 'k' })).status, 404);

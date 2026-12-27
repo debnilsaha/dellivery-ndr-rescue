@@ -365,7 +365,9 @@ export class Service {
       patch.status = 'needs_ops';
       await this.event(tenant_id, awb, convId, 'handed_to_ops', { reason: turn.attention });
     } else if (turn.act === 'commit') {
-      lines = await this.commit(conv, turn, patch);
+      const [also] = lines,
+        done = await this.commit(conv, turn, patch);
+      lines = also && done[0] ? [{ text: `${also.text}\n${done[0].text}`, en: `${also.en}\n${done[0].en}` }] : done;
     }
     await this.save(convId, turn.state, patch);
     return this.say(conv, lines, 'agent', channel);
@@ -416,11 +418,12 @@ export class Service {
     const jobs: [Action, Record<string, unknown>][] = [];
     if (d.rto) jobs.push(['rto', { reason: d.rto === 'not_ordered' ? 'Customer says not ordered' : 'Customer refused' }]);
     // "The address is right": nothing to update.
+    const file = state.address ?? ndr.address;
     const same =
       d.address &&
-      d.address.line1 === ndr.address.line1 &&
-      d.address.pincode === ndr.address.pincode &&
-      (d.address.landmark ?? '') === (ndr.address.landmark ?? '');
+      d.address.line1 === file.line1 &&
+      d.address.pincode === file.pincode &&
+      (d.address.landmark ?? '') === (file.landmark ?? '');
     if (same) {
       state.addressDone = true;
       delete d.address;
@@ -497,7 +500,7 @@ export class Service {
       state.rtoDone = true;
       state.booked = null;
     }
-    if (action === 'address_update') state.addressDone = true;
+    if (action === 'address_update') Object.assign(state, { addressDone: true, address: payload });
     if (action === 'prepaid') state.prepaidDone = true;
     if (action === 'reattempt') {
       state.booked = { date: payload.date, slot: payload.slot };

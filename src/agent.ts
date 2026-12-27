@@ -1,6 +1,6 @@
 // The agent's policy: given the conversation state and what the customer said, decide what to do.
 // No I/O except the injected pincode check, so every rule here is unit-testable.
-import { cityForPincode, hasHouseNumber, mergeLine1 } from './address.ts';
+import { cityForPincode, hasHouseNumber, mergeLine1, repeats } from './address.ts';
 import { checkDate, istDate, nearestDate, showDate } from './dates.ts';
 import { confirmText, lastDate, SLOT_NAME, t, vars, windowText } from './i18n.ts';
 import { slotAt, type Understanding } from './nlu.ts';
@@ -28,6 +28,7 @@ const OPENINGS = ['CUSTOMER_NOT_REACHABLE', 'ADDRESS_ISSUE', 'CUSTOMER_REFUSED',
 const SLOTS: Slot[] = ['morning', 'afternoon', 'evening'];
 export const MAX_BOOKINGS = 2; // first booking + one change of mind; after that a person decides
 const PAID = 'Customer says they already paid';
+const QUESTION = 'Customer asked something the agent cannot answer';
 
 export function opening(ndr: Ndr, brand: BrandConfig, lang: Lang, now: number): string {
   const reason = OPENINGS.find((r) => r === ndr.reason_code) ?? 'CUSTOMER_NOT_REACHABLE';
@@ -46,9 +47,9 @@ export function prompt(state: AgentState, ndr: Ndr, lang: Lang, now: number): st
   if (state.stage === 'confirm') return confirmText(d, ndr, lang, now);
   if (state.stage === 'done') return t('all_set', lang);
   if (state.awaiting === 'pincode')
-    return state.pincodeRejects ? t('ask_other_pincode', lang) : t('ask_pincode', lang, { pin: ndr.address.pincode });
+    return state.pincodeRejects ? t('ask_other_pincode', lang) : t('ask_pincode', lang, { pin: (state.address ?? ndr.address).pincode });
   if (state.awaiting) return t(`ask_${state.awaiting}`, lang);
-  if (state.stage === 'want') return t('want_or_return', lang);
+  if (state.stage === 'want' || (state.stage === 'open' && ndr.reason_code === 'CUSTOMER_REFUSED')) return t('want_or_return', lang);
   if (d.date && !d.slot) return t('ask_slot', lang, { date: showDate(d.date, lang, now) });
   if (d.slot && !d.date) return t('ask_day', lang, { slot: SLOT_NAME[d.slot][lang], window: windowText(lang, now) });
   return t('ask_when', lang, { window: windowText(lang, now) });
@@ -60,6 +61,7 @@ export async function decide(input: TurnInput): Promise<Turn> {
   const state: AgentState = structuredClone(input.state);
   const events: Turn['events'] = [];
   const v = vars(ndr);
+  const file = state.address ?? ndr.address;
   const pre: string[] = []; // sentences that go in front of the next question
   const allowed = (a: BrandConfig['allowed_actions'][number]) => brand.allowed_actions.includes(a);
   const say = (...text: string[]): Turn => ({
@@ -69,7 +71,10 @@ export async function decide(input: TurnInput): Promise<Turn> {
     attention: state.flag,
     events,
   });
-  const commit = (): Turn => ({ state, replies: [], act: 'commit', attention: state.flag, events });
+  const commit = (): Turn => {
+    const also = u.question === 'status' ? '' : answer(); // "Yes. How much do I pay?": both count
+    return { state, replies: [also].filter(Boolean), act: 'commit', attention: state.flag, events };
+  };
   const handoff = (reason: string, first = '', last = t('handoff', lang)): Turn => {
     state.handed = true;
     return { state, replies: [[...pre, first, last].filter(Boolean).join('\n')], act: 'handoff', attention: reason, events };
@@ -87,16 +92,42 @@ export async function decide(input: TurnInput): Promise<Turn> {
   };
   const booked = () =>
     t('already_booked', lang, { date: showDate(state.booked!.date, lang, now), slot: SLOT_NAME[state.booked!.slot][lang] });
-  const answer = () =>
-    !u.question
-      ? ''
-      : u.question === 'other'
-        ? t('cannot_answer', lang)
-        : u.question !== 'status'
-          ? t(u.question, lang, v)
-          : state.booked
-            ? booked()
-            : t('status_failed', lang);
+  const forDesk = (why: string) => {
+    state.flag ??= why;
+    events.push({ type: 'question_for_desk' });
+  };
+  /** The answer to their question. What we cannot answer goes to the desk. */
+  const answer = (): string => {
+    switch (u.question) {
+      case null:
+        return '';
+      case 'money': // what a return costs, or where their money is. No promise: on cash on delivery nothing was paid
+        if (ndr.payment_mode === 'COD') return t('return_cod', lang);
+        forDesk('Customer asks about a refund');
+        return t('return_prepaid', lang, v);
+      case 'other':
+        forDesk(QUESTION);
+        return t('cannot_answer', lang);
+      case 'status':
+        return state.booked ? booked() : t('status_failed', lang);
+      default:
+        return t(u.question, lang, v);
+    }
+  };
+  /** Next to a request, only what we really know: "come tomorrow. How much is it?" */
+  const known = () => (u.question === 'other' || u.question === 'status' ? '' : answer());
+
+  /** Does this address say anything that we do not have yet? */
+  const adds = (a: NonNullable<Understanding['address']>, have: AddressDraft = {}) =>
+    Boolean(a.badPincode || (a.pincode && a.pincode !== have.pincode) || (a.landmark === null && have.landmark)) ||
+    !repeats(a.landmark, have.landmark) ||
+    !repeats(a.line1, have.line1);
+  // "Come to house 47 on Civil Lines" is no new address when that is the one on file.
+  const settled = state.addressDone || ndr.reason_code !== 'ADDRESS_ISSUE';
+  if (u.address && settled && !state.draft.address && !adds(u.address, file)) u.address = null;
+  // While we ask to confirm a return, "how much?" and "how long?" are about the return, not about the delivery.
+  if (state.draft.rto && u.question === 'amount') u.question = 'money';
+  if (state.draft.rto && u.question === 'status') u.question = 'other';
 
   // 1. Legal first: STOP always wins.
   if (u.stop) return { state, replies: [t('stop_ok', lang)], act: 'opt_out', events };
@@ -150,6 +181,7 @@ export async function decide(input: TurnInput): Promise<Turn> {
       return say(t('no_promise', lang));
     }
     pre.push(t('no_promise_short', lang));
+    if (u.moneyBack && (u.rto || state.draft.rto)) u.question = 'money';
   }
 
   const d = state.draft;
@@ -166,9 +198,8 @@ export async function decide(input: TurnInput): Promise<Turn> {
   if (confirming) {
     const newAddress =
       u.address &&
-      (u.address.badPincode ||
-        (u.address.landmark === null && d.address?.landmark) ||
-        (['line1', 'landmark', 'pincode'] as const).some((k) => u.address![k] && u.address![k] !== d.address?.[k]));
+      (adds(u.address, d.address) ||
+        (u.no && (['line1', 'landmark'] as const).some((k) => u.address![k] && u.address![k] !== d.address?.[k])));
     const changes = Boolean(
       (u.date && u.date !== d.date) ||
         (u.slot && u.slot !== d.slot) ||
@@ -178,20 +209,25 @@ export async function decide(input: TurnInput): Promise<Turn> {
         (u.addressTopic && !u.yes) ||
         newAddress,
     );
+    // "Okay, but who are you?", "First tell me when I get my money": answer, then ask again. Only a yes is a yes.
+    const doubt = Boolean(u.question && (!u.yes || u.but || u.question === 'who'));
     if (d.rto) {
-      const keep = !u.rto && (u.wantsDelivery || u.familyOrdered || changes);
-      if (!keep && (u.rto || u.yes) && !u.promise) return commit(); // they insist: do not argue
-      if (keep || u.no) {
-        state.draft = { note: d.note };
-        state.stage = keep ? 'slot' : 'want'; // a bare "no" is ambiguous here, so ask which of the two they want
-        if (!changes) return ask();
-      }
+      const keep = !u.rto && (u.wantsDelivery || u.familyOrdered || u.anyDay || u.anySlot || (changes && !u.dateRejected));
+      if (!keep && u.promise && !(u.yes && u.rto)) return ask(answer());
+      if (!keep && ((u.rto && u.yes) || (!doubt && (u.yes || (u.rto && !u.hold && !u.asks))))) return commit(); // they insist: do not argue
+      if (!keep && (u.rto || !u.no)) return smallTalk();
+      state.draft = { note: d.note };
+      state.stage = keep ? 'slot' : 'want'; // a bare "no" is ambiguous here, so ask which of the two they want
+      if (!changes) return ask(answer());
     } else if (!u.rto && !changes) {
       if (u.hours && slotAt(u.hours[0] ?? u.hours[1]!) === d.slot) d.hours = u.hours;
-      const sameAgain = Boolean(u.date && u.slot);
+      const sameAddress = !d.slot && u.address?.line1 && repeats(d.address?.line1, u.address.line1); // all of it, once more
+      const sameAgain = Boolean((u.date && u.slot) || sameAddress);
+      const anything = Boolean(d.date && d.slot && (u.anyDay || u.anySlot) && !u.date && !u.slot); // "no preference, you choose" fits our proposal
       if (u.promise) return ask();
+      if (doubt) return smallTalk();
       if (u.no && sameAgain) return ask(); // "No, I said ..." and we understand the same thing again: never act against a no
-      if ((u.yes && (!u.but || u.note || u.hours)) || sameAgain) return commit();
+      if ((u.yes && (!u.but || u.note || u.hours)) || sameAgain || anything) return commit();
       if (u.no || (u.yes && u.but)) {
         state.stage = 'slot';
         return say(answer(), t('ask_change', lang));
@@ -203,17 +239,16 @@ export async function decide(input: TurnInput): Promise<Turn> {
   if (u.rto) {
     if (state.rtoDone) return say(t('all_set', lang));
     if (!allowed('rto')) return handoff('Customer wants to return; brand does not allow RTO over chat', t('not_allowed', lang, v));
-    state.draft = { rto: u.rto, ...(u.promise && { noDiscount: true }) };
+    state.draft = { rto: u.rto, ...(u.promise && !u.moneyBack && { noDiscount: true }) };
     state.stage = 'confirm';
     state.awaiting = undefined;
-    return ask();
+    return ask(known());
   }
   return moveOn();
 
   /** 8. Merge new facts into the draft, then ask for what is missing or read everything back. */
   async function moveOn(): Promise<Turn> {
     const d = state.draft;
-    delete d.rto;
     let progress = false;
 
     if (u.prepaid && state.prepaidDone) return say(t('done_prepaid', lang, { ...v, link: state.link ?? '' }));
@@ -261,17 +296,16 @@ export async function decide(input: TurnInput): Promise<Turn> {
     const chat = u.question || u.offtopic;
     if (progress) {
       state.unknowns = 0;
-      if (u.question && u.question !== 'other' && u.question !== 'status') pre.push(answer());
+      pre.push(known());
       return nextQuestion();
     }
-    if (state.awaiting && !chat && !u.later) return noAnswer();
+    if (state.awaiting && !chat && !u.later && !u.hold) return noAnswer();
     return smallTalk();
   }
 
   /** Returns true when something was added, or a finished turn when we have to stop here. */
   async function mergeAddress(): Promise<Turn | boolean> {
-    const d = state.draft,
-      file = ndr.address;
+    const d = state.draft;
     let part: (AddressDraft & { badPincode?: string }) | null = u.address && {
       line1: u.address.line1,
       landmark: u.address.landmark,
@@ -298,8 +332,9 @@ export async function decide(input: TurnInput): Promise<Turn> {
       return handoff('Customer wants to change the address; brand does not allow it over chat', t('not_allowed', lang, v));
     const a = (d.address ??= {});
     if (part.line1) {
-      a.line1 = mergeLine1(part.line1, a.line1 ?? file.line1);
-      if (a.line1 !== part.line1) a.pincode ??= file.pincode; // only the house number was wrong
+      a.line1 = mergeLine1(part.line1, a.line1 ?? file.line1, u.address?.sameHouse);
+      // Only the house or only the street was wrong, or the line was right all along: the pincode on file stays.
+      if (a.line1 !== part.line1 || u.address?.samePin || repeats(part.line1, file.line1)) a.pincode ??= file.pincode;
     }
     if (part.landmark !== undefined) a.landmark = part.landmark;
     if (part.city) a.city = part.city;
@@ -343,7 +378,7 @@ export async function decide(input: TurnInput): Promise<Turn> {
       asked = (part: AddressPart) => state.asked?.[part] ?? 0;
     if (!a) return ndr.reason_code === 'ADDRESS_ISSUE' && !state.addressDone && asked('address') < 3 ? 'address' : undefined;
     if (!a.line1) return 'address';
-    if (!a.pincode && asked('pincode') >= 2 && !state.pincodeRejects) a.pincode = ndr.address.pincode;
+    if (!a.pincode && asked('pincode') >= 2 && !state.pincodeRejects) a.pincode = file.pincode;
     if (!a.pincode) return 'pincode';
     if (!hasHouseNumber(a.line1) && !asked('house')) return 'house';
     if (a.landmark === undefined && asked('landmark') >= 2) a.landmark = null;
@@ -368,22 +403,19 @@ export async function decide(input: TurnInput): Promise<Turn> {
   /** 9. No new facts: answer, or steer back to the open question. */
   function smallTalk(): Turn {
     const done = state.stage === 'done';
-    if (u.question) {
-      if (u.question === 'other') {
-        state.flag ??= 'Customer asked something the agent cannot answer';
-        events.push({ type: 'question_for_desk' });
-      }
-      return done ? say(answer()) : ask(answer());
-    }
+    if (u.question === 'other' && state.flag === QUESTION) return handoff(QUESTION); // asked again: they need a real answer
+    if (u.question) return done ? say(answer()) : ask(answer());
     if (u.offtopic) return done ? say(t('redirect', lang, v)) : ask(t('redirect', lang, v));
     if (done && (u.note || u.hours)) {
       state.flag = `After the booking: ${u.note ?? 'customer named a time'}`;
       return say(t('passed_on', lang));
     }
-    if (done && u.no && !u.thanks) return say(t('ask_change', lang));
+    if (done && (u.no || u.hold) && !u.thanks) return say(t('ask_change', lang));
     if (done && !u.later && (u.yes || u.thanks || u.greeting || u.wantsDelivery || u.noPrepaid)) return say(t('all_set', lang));
+    if (u.hold) return say(t('take_your_time', lang));
     if (
       u.yes ||
+      u.rto ||
       u.wantsDelivery ||
       u.later ||
       u.noAttempt ||

@@ -134,6 +134,14 @@ test('"20% off, or else take it back" is a return, also when the LLM reads it as
     'no word about sending it back',
   );
 });
+test('"not mine, send it back" is a return, not a wrong number, unless they say so', async () => {
+  answer = { ...EMPTY, request: 'return', facts: ['never_ordered', 'wrong_number'] };
+  const c = await w.chat({ reason_code: 'CUSTOMER_REFUSED' });
+  assert.match(await c.say('I did not order this, no idea whose parcel it is, please send it back'), /return the parcel to boAt/);
+  const d = await w.chat({ reason_code: 'CUSTOMER_REFUSED' });
+  await d.say('wrong number, I am not Kavya, I did not order this parcel');
+  assert.match((await d.row()).attention!, /Wrong phone number/);
+});
 test('an angry customer is not opted out unless they talk about messages', async () => {
   answer = { ...EMPTY, request: 'stop_messages', facts: ['insult'] };
   const c = await w.chat();

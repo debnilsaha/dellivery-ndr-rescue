@@ -21,7 +21,8 @@ export async function read(
   affordable = async () => true,
 ): Promise<Heard> {
   const addressOpen = Boolean(state.awaiting || state.draft.address || (ndr.reason_code === 'ADDRESS_ISSUE' && !state.addressDone));
-  const u = understand(raw, lang, ndr.brand, now, state.awaiting, addressOpen);
+  const line1 = state.draft.address?.line1 ?? (state.address ?? ndr.address).line1;
+  const u = understand(raw, lang, ndr.brand, now, state.awaiting, addressOpen, line1);
   const simple = isUnderstood(u, raw) && (raw.trim().split(/\s+/).length <= SHORT || u.address?.bare);
   if (!llmEnabled() || u.stopSure || simple || !(await affordable())) return { u };
   const prompt = addressOpen || u.address || u.addressTopic ? everydayOnly(raw, ndr.customer.name) : maskForLlm(raw, ndr);
@@ -72,6 +73,7 @@ const QUESTION = {
   where_or_when: 'status',
   what_is_inside: 'item',
   how_much: 'amount',
+  return_cost: 'money',
   other: 'other',
   none: null,
 } as const;
@@ -87,17 +89,13 @@ export function combine(u: Understanding, r: Reading, raw: string, now: number, 
     otherDate = dateOf(r.second_day, null, raw, now);
   const slot = r.slot === 'none' || r.slot === 'any' ? (r.from_hour === null ? null : slotAt(r.from_hour)) : r.slot;
   const received = says('already_received') && (r.request !== 'return' || u.delivered); // "don't need it, got one already" is no delivery
-  const elsewhere = says('wrong_number') || received;
-  // "20% off, or else take it back": there is never 20% off, so what counts is "take it back".
-  const orElse = says('wants_discount_or_refund') && u.returnIt && !date;
-  const rto =
-    elsewhere || says('relative_ordered') || (r.request === 'deliver' && !orElse)
-      ? null
-      : says('never_ordered')
-        ? 'not_ordered'
-        : r.request === 'return' || orElse
-          ? 'refused'
-          : null;
+  const stranger = says('wrong_number') && (u.wrongNumber || !(says('never_ordered') || r.request === 'return')); // "not mine, send it back" is a return
+  const elsewhere = stranger || received;
+  const promise = says('wants_discount_or_refund') || u.promise;
+  // With money in play a return needs the words for it. "Confirm my refund" is none, "20% off, or else take it back" is one.
+  const wantsBack = promise ? !date && (u.returnIt || (r.request === 'return' && u.rto === 'refused')) : r.request === 'return';
+  const notOrdered = says('never_ordered') && r.request !== 'deliver';
+  const rto = elsewhere || says('relative_ordered') ? null : notOrdered ? 'not_ordered' : wantsBack ? 'refused' : null;
   const wantsOther = r.request === 'deliver' || r.request === 'return' || r.request === 'person' || Boolean(date);
   // "Don't bother me" from an angry customer ends the chat politely; opting out needs a word about messages or calls.
   const stop = u.stopSure || (r.request === 'stop_messages' ? !says('insult') || CONTACT.test(raw) : u.stop && !wantsOther);
@@ -105,11 +103,11 @@ export function combine(u: Understanding, r: Reading, raw: string, now: number, 
     ...u,
     lang: u.langSure ? u.lang : (LANG[r.language] ?? u.lang),
     stop,
-    yes: r.answer === 'yes',
+    yes: r.answer === 'yes' && !u.hold, // both must agree that they are ready
     no: r.answer === 'no',
-    but: false,
+    but: u.but && r.question !== 'none', // "okay, but who are you?"
     abuse: says('insult'),
-    promise: says('wants_discount_or_refund'),
+    promise,
     human: r.request === 'person',
     rto,
     familyOrdered: says('relative_ordered'),
@@ -118,11 +116,11 @@ export function combine(u: Understanding, r: Reading, raw: string, now: number, 
     paid: r.payment === 'already_paid',
     delivered: received,
     damaged: says('damaged_or_wrong_item'),
-    wrongNumber: says('wrong_number'),
+    wrongNumber: stranger,
     date: rto || elsewhere ? null : date,
     otherDate,
     slot: rto || elsewhere ? null : slot,
-    anyDay: r.day === 'any',
+    anyDay: r.day === 'any' && !u.dateRejected, // "any other day" is a no to the one we named
     anySlot: r.slot === 'any',
     hours: r.from_hour === null && r.to_hour === null ? null : [r.from_hour, r.to_hour],
     dateRejected: !date && u.dateRejected,

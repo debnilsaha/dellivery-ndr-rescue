@@ -166,14 +166,14 @@ const M = {
   },
   part_address: { en: '📍 Address: {line1}', hinglish: '📍 Address: {line1}', hi: '📍 पता: {line1}', ta: '📍 முகவரி: {line1}' },
   part_landmark: {
-    en: '🏷️ Landmark: near {landmark}',
-    hinglish: '🏷️ Landmark: {landmark} ke paas',
-    hi: '🏷️ लैंडमार्क: {landmark} के पास',
-    ta: '🏷️ லேண்ட்மார்க்: {landmark} அருகில்',
+    en: '🏷️ Landmark nearby: {landmark}',
+    hinglish: '🏷️ Paas ka landmark: {landmark}',
+    hi: '🏷️ पास का लैंडमार्क: {landmark}',
+    ta: '🏷️ அருகில் உள்ள லேண்ட்மார்க்: {landmark}',
   },
   part_opposite: {
     en: '🏷️ Landmark: opposite {landmark}',
-    hinglish: '🏷️ Landmark: {landmark} ke saamne',
+    hinglish: '🏷️ Landmark: {landmark} ke saamne (opposite)',
     hi: '🏷️ लैंडमार्क: {landmark} के सामने',
     ta: '🏷️ லேண்ட்மார்க்: {landmark} எதிரில்',
   },
@@ -303,6 +303,18 @@ const M = {
     hi: 'मैं छूट, रिफंड या मुफ़्त डिलीवरी नहीं दे सकता।',
     ta: 'தள்ளுபடி, ரீஃபண்ட் அல்லது இலவச டெலிவரி தர என்னால் முடியாது.',
   },
+  return_cod: {
+    en: 'This is a cash-on-delivery order: you pay only if you take the parcel. If it goes back, you do not pay for it.',
+    hinglish: 'Ye cash on delivery order hai: paise tabhi dene hain jab aap parcel lete hain. Wapas jaane par iske paise nahi dene.',
+    hi: 'यह कैश ऑन डिलीवरी ऑर्डर है: पैसे तभी देने हैं जब आप पार्सल लेते हैं। वापस जाने पर इसके पैसे नहीं देने।',
+    ta: 'இது கேஷ் ஆன் டெலிவரி ஆர்டர்: பார்சலை வாங்கினால் மட்டுமே பணம் தர வேண்டும். திரும்பிச் சென்றால் இதற்குப் பணம் தர வேண்டாம்.',
+  },
+  return_prepaid: {
+    en: 'This order is already paid. {brand} decides about refunds, so I have passed your question to our team.',
+    hinglish: 'Ye order pehle se paid hai. Refund ka faisla {brand} karta hai, isliye aapka sawaal humari team ko bhej diya hai.',
+    hi: 'इस ऑर्डर का भुगतान हो चुका है। रिफंड का फ़ैसला {brand} करता है, इसलिए आपका सवाल हमारी टीम को भेज दिया है।',
+    ta: 'இந்த ஆர்டருக்கு ஏற்கனவே பணம் செலுத்தப்பட்டுள்ளது. ரீஃபண்ட் பற்றி {brand} முடிவு செய்யும், அதனால் உங்கள் கேள்வியை எங்கள் குழுவிடம் அனுப்பியுள்ளேன்.',
+  },
   abuse_close: {
     en: 'I am sorry for the trouble. I will not bother you further. If you need help with this delivery, our support team is available: just reply "agent" here.',
     hinglish:
@@ -321,6 +333,12 @@ const M = {
     hinglish: 'Main sirf aapki {brand} delivery mein madad kar sakta hoon.',
     hi: 'मैं केवल आपकी {brand} डिलीवरी में मदद कर सकता हूँ।',
     ta: 'உங்கள் {brand} டெலிவரி பற்றி மட்டுமே என்னால் உதவ முடியும்.',
+  },
+  take_your_time: {
+    en: 'Sure, take your time. Nothing changes until you say yes.',
+    hinglish: 'Theek hai, aaram se bataiye. Aapke haan ke bina kuch nahi badlega.',
+    hi: 'ठीक है, आराम से बताइए। आपकी हाँ के बिना कुछ नहीं बदलेगा।',
+    ta: 'சரி, பொறுமையாகச் சொல்லுங்கள். நீங்கள் ஆம் என்று சொல்லும் வரை எதுவும் மாறாது.',
   },
   clarify: {
     en: 'Sorry, I did not understand that.',
