@@ -65,7 +65,9 @@ function draw(d) {
         [
           'Contacted within 30 min',
           share(d.in_30_min_pct),
-          d.fresh ? `of ${number(d.fresh)} new failures, median ${duration(d.median_contact_s)}` : 'no new failures yet',
+          d.fresh
+            ? `of ${number(d.fresh)} new failures, median ${d.median_contact_s < 60 ? 'under a minute' : duration(d.median_contact_s)}`
+            : 'no new failures yet',
         ],
         ['Median time to resolve', duration(d.median_resolve_s), 'target: under 2 h'],
         ['Cost per rescue', d.cost_per_rescue_inr == null ? '–' : `₹${d.cost_per_rescue_inr.toFixed(2)}`, 'messages and AI, limit: ₹10'],

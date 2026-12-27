@@ -133,7 +133,7 @@ export function combine(u: Understanding, r: Reading, raw: string, now: number, 
     but: u.but && r.question !== 'none', // "okay, but who are you?"
     abuse: says('insult'),
     promise,
-    human: r.request === 'person',
+    human: r.request === 'person' || Boolean(u.humanSure), // "a real person, not a bot" counts beside any other wish
     rto,
     familyOrdered: says('relative_ordered'),
     prepaid: r.payment === 'online',
@@ -160,8 +160,8 @@ export function combine(u: Understanding, r: Reading, raw: string, now: number, 
     question:
       r.question === 'other' && says('off_topic')
         ? null
-        : r.question === 'other' && u.question === 'why'
-          ? 'why'
+        : r.question === 'other' && u.question && ['why', 'who', 'item'].includes(u.question)
+          ? u.question
           : silent && u.question === 'who' // "I don't know who has messaged me"
             ? 'who'
             : QUESTION[r.question],

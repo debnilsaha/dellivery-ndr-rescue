@@ -1,0 +1,449 @@
+lm_near	en	Ganesh temple near my house
+lm_near	en	Near Ganesh temple only
+lm_near	en	Ganesh temple is close to house
+lm_near	en	The Ganesh temple is close to my house. That is the nearby landmark.
+lm_near	en	There is a Ganesh temple near my house. Kindly note it as the landmark.
+lm_near	en	The Ganesha Temple is situated close to my house, and it is the only nearby landmark.
+lm_near	en	Ganesh temple is close to my house
+lm_near	en	Ganesh temple nearby
+lm_near	en	The Ganesh temple is close to my house. Thank you.
+lm_near	en	There is a Ganesh temple near my house. Please use it as the landmark.
+lm_near	en	The Ganesh temple is situated close to my residence. That is the nearby landmark.
+lm_near	hinglish	Ganesh temple ghar ke paas hai
+lm_near	hinglish	ganesh mandir bilkul ghar ke close hai
+lm_near	hinglish	Near my house Ganesh temple hai bas
+lm_near	hinglish	Mere ghar ke paas Ganesh temple hai. Wahi landmark hai.
+lm_near	hinglish	Ji, mere ghar ke bilkul nazdeek Ganesh mandir hai. Kripya isi ko landmark maan lijiye.
+lm_near	hinglish	Mere nivaas ke paas Ganesh temple sthit hai. Yahi landmark hai.
+lm_near	hinglish	Ganesh temple ghar ke paas hi hai
+lm_near	hinglish	Ghar ke just paas Ganesh mandir hai
+lm_near	hinglish	Ganesh temple nearby hai, ghar se paas mein
+lm_near	hinglish	Mere ghar ke paas Ganesh temple hai. Kripya isi ko landmark ke roop mein note kar lijiye; iske alawa koi aur jagah nahin hai.
+lm_near	hinglish	Mere niwas ke nikat Ganesh mandir sthit hai. Kripya ise landmark maaniye. Iske alawa koi anya sthan nahin hai.
+lm_near	hinglish	Ganesh mandir mere ghar ke bilkul paas hai. Kripya delivery ke liye isi landmark ka ullekh kijiye; aur koi landmark nahin hai.
+lm_near	hi	घर के पास गणेश मंदिर है
+lm_near	hi	गणेश मंदिर घर के बिल्कुल पास है
+lm_near	hi	पास में गणेश मंदिर है, घर के करीब
+lm_near	hi	मेरे घर के पास गणेश मंदिर है।
+lm_near	hi	मेरे निवास के निकट गणेश मंदिर स्थित है।
+lm_near	hi	मेरे घर के समीप गणेश जी का मंदिर है।
+lm_near	hi	गणेश मंदिर पास में ही है
+lm_near	hi	घर के नज़दीक गणेश मंदिर है
+lm_near	hi	गणेश मंदिर मेरे निवास के निकट स्थित है।
+lm_near	ta	வீட்டுக்கு பக்கத்துல கணேஷ் கோயில்
+lm_near	ta	வீட்டருகே கணேஷ் கோவில் தான்
+lm_near	ta	கணேஷ் கோயில் வீட்டு கிட்ட இருக்கு
+lm_near	ta	எங்கள் வீட்டிற்கு அருகிலேயே கணேசர் கோவில் உள்ளது.
+lm_near	ta	வீட்டின் அருகில் விநாயகர் ஆலயம் உள்ளது. அதுவே அருகிலுள்ள அடையாளம்.
+lm_near	ta	எங்கள் இல்லத்திற்கு அருகில் கணேசர் கோயில் அமைந்துள்ளது.
+lm_near	ta	வீட்டுக்கு பக்கத்துல கணேஷ் கோவில் இருக்கு
+lm_near	ta	கணேஷ் கோவில் தான், வீட்டுக்கு ரொம்ப கிட்ட
+lm_near	ta	வீடு பக்கமே கணேஷ் கோவில் இருக்கு
+lm_near	ta	எங்கள் வீட்டிற்கு அருகில் கணேஷ் கோவில் உள்ளது.
+lm_near	ta	எனது இல்லத்திற்கு அருகாமையில் கணேசர் ஆலயம் அமைந்துள்ளது.
+lm_near	ta	வீட்டின் அருகில் விநாயகர் கோவில் இருக்கின்றது.
+lm_near	tanglish	Veetukku pakkathula Ganesh temple irukku
+lm_near	tanglish	Ganesh temple veedu pakkathula dhaan
+lm_near	tanglish	Enga house kitta Ganesh temple irukku
+lm_near	tanglish	Engal veettin arugil Ganesh kovil ullathu.
+lm_near	tanglish	Enathu illaththirkku arugil Ganesh kovil irukkirathu.
+lm_near	tanglish	Engal veettukku pakkaththil Ganesh kovil amaindhullathu.
+lm_near	tanglish	Veetukku pakkathula Ganesh kovil irukku
+lm_near	tanglish	Ganesh kovil veettu pakkathula dhaan
+lm_near	tanglish	Ganesh temple pakkathula irukku, veetukku near ah
+lm_near	tanglish	Engal veettirkku arugil Ganesh kovil ullathu.
+lm_near	tanglish	Enathu veettin pakkathil Ganesh koyil irukkirathu.
+lm_near	tanglish	Ganesh kovil engal illaththirkku arugil amaindhullathu.
+lm_opposite	en	Opposite Ganesh temple
+lm_opposite	en	House is just opposite the Ganesh temple
+lm_opposite	en	Directly opposite Ganesh temple only
+lm_opposite	en	The house is directly opposite Ganesh temple.
+lm_opposite	en	My residence is situated just opposite the Ganesh Mandir.
+lm_opposite	en	Our house is right across from the Ganesh temple. I hope this is helpful.
+lm_opposite	en	The house is directly opposite the Ganesh temple.
+lm_opposite	en	Our residence is situated just opposite the Ganesh Temple.
+lm_opposite	en	My house is directly opposite Ganesh mandir.
+lm_opposite	en	House is exactly opposite the Ganesh temple
+lm_opposite	en	Directly opposite Ganesh temple, near the main road
+lm_opposite	hinglish	Ganesh temple ke bilkul opposite hai ghar
+lm_opposite	hinglish	Ghar Ganesh mandir ke ekdum saamne hi hai
+lm_opposite	hinglish	Ganesh temple ke just opposite, wahi ghar hai
+lm_opposite	hinglish	Mera ghar Ganesh mandir ke bilkul saamne sthit hai.
+lm_opposite	hinglish	Kripya dhyan dein, mera ghar Ganesh temple ke theek opposite hai.
+lm_opposite	hinglish	Mere niwas ka landmark Ganesh mandir hai; mera ghar uske seedhe saamne hai.
+lm_opposite	hinglish	Ghar Ganesh mandir ke just saamne hai
+lm_opposite	hinglish	Ganesh temple ke direct opposite, wahi ghar hai
+lm_opposite	hinglish	Mera ghar Ganesh mandir ke bilkul saamne hai.
+lm_opposite	hinglish	Kripaya note kijiye, mera nivaas Ganesh temple ke theek opposite sthit hai.
+lm_opposite	hinglish	Mera ghar Ganeshji ke mandir ke seedhe saamne hai, yah ek spasht landmark hai.
+lm_opposite	hi	घर गणेश मंदिर के ठीक सामने है
+lm_opposite	hi	Ganesh mandir ke saamne hi ghar hai
+lm_opposite	hi	गणेश मंदिर के बिल्कुल सामने वाला घर 🙂
+lm_opposite	hi	हमारा घर गणेश मंदिर के ठीक सामने है।
+lm_opposite	hi	कृपया ध्यान दें, मेरा मकान गणेश मंदिर के ठीक सामने स्थित है।
+lm_opposite	hi	जी, हमारा निवास गणेश मंदिर के ठीक सामने है।
+lm_opposite	hi	गणेश मंदिर के सामने ही है घर
+lm_opposite	hi	घर गणेश मंदिर के बिलकुल सामने मिलेगा
+lm_opposite	hi	जी, हमारा घर गणेश मंदिर के ठीक सामने स्थित है।
+lm_opposite	hi	हमारे निवास के ठीक सामने गणेश मंदिर है। यही निकटतम पहचान का स्थान है।
+lm_opposite	hi	कृपया ध्यान दें, मेरा घर गणेश मंदिर के ठीक सामने है।
+lm_opposite	ta	வீட்டுக்கு நேரா எதிர்லயே கணேஷ் கோயில் இருக்கு
+lm_opposite	ta	எங்க வீட்டுக்கு நேர் எதிரே கணேஷ் கோவில்
+lm_opposite	ta	நேரா எதிர்ல கணேஷ் டெம்பிள் இருக்கு
+lm_opposite	ta	எங்கள் வீடு விநாயகர் கோவிலுக்கு நேரெதிரில் அமைந்துள்ளது.
+lm_opposite	ta	அருகிலுள்ள அடையாளம் கணேசர் கோவில். எங்களுடைய வீடு அந்தக் கோவிலுக்கு நேராக எதிர்ப்புறத்தில் உள்ளது.
+lm_opposite	ta	தயவுசெய்து கவனிக்கவும்: எங்கள் இல்லம் விநாயகர் ஆலயத்திற்கு நேரெதிரே உள்ளது.
+lm_opposite	ta	வீட்டுக்கு எதிர்லயே கணேஷ் கோவில் இருக்கு
+lm_opposite	ta	எங்க வீட்டுக்கு நேரா எதிரே கணேஷ் கோவில் தான்
+lm_opposite	ta	வீட்டுக்கு நேரெதிரா கணேஷ் கோவில் இருக்கு ப்ரோ
+lm_opposite	ta	விநாயகர் கோவிலுக்கு நேராக எதிர்ப்புறத்தில் எங்கள் வீடு உள்ளது.
+lm_opposite	ta	அருகிலுள்ள அடையாளம் விநாயகர் கோவில். எங்கள் வீடு அந்தக் கோவிலுக்கு நேரே எதிரில் உள்ளது.
+lm_opposite	tanglish	Ganesh kovil ku ner opposite la veedu
+lm_opposite	tanglish	Ganesh temple ku opposite side la dhaan enga veedu
+lm_opposite	tanglish	Veetuku landmark Ganesh kovil, adhu ku straight opposite la irukom
+lm_opposite	tanglish	Enathu veedu Ganesh kovilukku neraaga ethiril ullathu.
+lm_opposite	tanglish	Enathu illam Ganesa kovilukku sariyaga ethire amaindhullathu.
+lm_opposite	tanglish	Engal veedu Ganesh kovilukku neraaga ethirpurathil irukkirathu.
+lm_opposite	tanglish	Ganesh kovil ku ner edhirla veedu
+lm_opposite	tanglish	Ganesh temple opposite la dhaan enga veedu
+lm_opposite	tanglish	Ganesh kovilukku just opposite, adhu landmark
+lm_opposite	tanglish	Engal veedu Ganesh kovilukku ner edhire amaindhulladhu.
+lm_opposite	tanglish	Enathu illam Ganapathi koyilukku sariyaga ethire ullathu.
+lm_opposite	tanglish	Engal veedu Ganesh temple-kku neraaga ethirpurathil irukkiradhu.
+lm_none	en	There is no landmark near my house.
+lm_none	en	There is no nearby landmark by the house.
+lm_none	en	No landmark is situated near my residence.
+lm_none	en	No landmark nearby, just our house.
+lm_none	en	No landmark here. It’s a residential lane only.
+lm_none	en	no landmark nearby, please call when you reach
+lm_none	en	No landmark nearby
+lm_none	en	No landmark
+lm_none	en	there's no landmark near my house
+lm_none	en	I regret to inform you that there is no landmark in the vicinity of my residence.
+lm_none	en	There is no nearby landmark around my home.
+lm_none	hinglish	No landmark paas mein
+lm_none	hinglish	Koi landmark nahi hai yahan
+lm_none	hinglish	No landmark near my house
+lm_none	hinglish	Mere ghar ke paas koi dukaan, school ya mandir nahin hai. No landmark.
+lm_none	hinglish	Mere nivaas ke aas-paas koi pehchaanne layak sthal nahin hai; no landmark.
+lm_none	hinglish	Ghar ke nikat koi landmark nahin hai. Kripaya no landmark darj karein.
+lm_none	hinglish	Yahan paas me koi landmark nahi hai
+lm_none	hinglish	No landmark nearby, ghar ke aas paas kuch nahi hai
+lm_none	hinglish	nahi bhai, paas me koi shop ya temple kuch bhi nhi
+lm_none	hinglish	Yahan ghar ke paas koi landmark nahin hai. No landmark.
+lm_none	hinglish	Mere nivaas ke aas-paas koi pehchaan ka sthal nahin hai; no landmark.
+lm_none	hinglish	Kripaya note karein, ghar ke nazdeek koi landmark nahin hai. No landmark.
+lm_none	hi	कोई landmark नहीं है आसपास
+lm_none	hi	नहीं, घर के पास कोई जगह/दुकान नहीं है
+lm_none	hi	no landmark, आसपास कुछ नहीं है
+lm_none	hi	मेरे घर के पास कोई पहचान का स्थान नहीं है।
+lm_none	hi	यहाँ आसपास कोई दुकान, विद्यालय अथवा मंदिर नहीं है; कृपया इसे बिना किसी पहचान-स्थल के दर्ज करें।
+lm_none	hi	क्षमा कीजिए, मेरे निवास के निकट कोई उपयुक्त पहचान-स्थल उपलब्ध नहीं है।
+lm_none	hi	कोई landmark नहीं है घर के पास
+lm_none	hi	पास में कोई पहचानने की जगह नहीं है
+lm_none	hi	no landmark, घर के आसपास कुछ नहीं है
+lm_none	hi	मेरे निवास के पास कोई परिचित स्थान या निशान नहीं है।
+lm_none	hi	घर के आसपास कोई दुकान, विद्यालय अथवा मंदिर नहीं है। कृपया इसे नो लैंडमार्क मानें।
+lm_none	hi	मेरे घर के निकट कोई लैंडमार्क उपलब्ध नहीं है।
+lm_none	ta	அருகில் அடையாளம் காணக்கூடிய கடை, பள்ளி அல்லது கோவில் எதுவும் இல்லை. எனவே, அருகில் அடையாளக் குறி இல்லை.
+lm_none	ta	எங்கள் வீட்டிற்கு அருகாமையில் எந்தக் கடையோ, பள்ளியோ அல்லது கோவிலோ கிடையாது. தயவுசெய்து, அடையாளக் குறி இல்லை என்று பதிவு செய்யவும்.
+lm_none	ta	வீட்டின் அருகில் குறிப்பிடத்தக்க அடையாள இடம் எதுவும் இல்லை. ஆகையால், அருகில் அடையாளக் குறி இல்லை என்பதைத் தெரிவித்துக்கொள்கிறேன்.
+lm_none	ta	இல்லை, பக்கத்துல லேண்ட்மார்க் எதுவும் இல்ல
+lm_none	ta	அருகில் கடை, கோயில் எதுவும் கிடையாது
+lm_none	ta	லேண்ட்மார்க் இல்லங்க
+lm_none	ta	இல்லை, வீட்டுக்குப் பக்கத்துல லேண்ட்மார்க் எதுவும் இல்ல
+lm_none	ta	அருகில் கடை, கோவில் மாதிரி எதுவும் கிடையாது
+lm_none	ta	லேண்ட்மார்க் இல்லங்க, வீடு மட்டும் தான்
+lm_none	ta	எங்கள் வீட்டிற்கு அருகில் குறிப்பிடத்தக்க அடையாள இடம் எதுவும் இல்லை.
+lm_none	ta	அருகாமையில் கடை, பள்ளி அல்லது கோவில் போன்ற அடையாளம் எதுவும் இல்லை.
+lm_none	ta	எனது வீட்டின் அருகில் அடையாளமாகச் சொல்லக்கூடிய இடம் எதுவும் கிடையாது.
+lm_none	tanglish	Landmark illa nearby
+lm_none	tanglish	Pakkathula landmark edhuvum illa
+lm_none	tanglish	No landmark, veetu pakkam la onnum illa
+lm_none	tanglish	Engal veettin arugil entha adaiyaala idamum illai. Dayavu seithu kuriththuk kollungal.
+lm_none	tanglish	Enathu illaththirku arugil kurippidaththakka kadai, pallikkoodam allathu kovil ethuvum illai.
+lm_none	tanglish	Engal veettirkku pakkaththil landmark edhuvum illai enbadhai panivudan theriviththuk kolgiren.
+lm_none	tanglish	no landmark nearby
+lm_none	tanglish	Veetukku pakkathula landmark edhuvum illa
+lm_none	tanglish	Landmark illa nga, veedu thaniya iruku
+lm_none	tanglish	Engal veettin arugil entha adaiyaala idamum illai.
+lm_none	tanglish	Enathu illaththirku arugil kurippidaththakka adaiyaalam ethuvum illai.
+lm_none	tanglish	Veettin arugamaayil kadai, palli allathu kovil pondra adaiyaala idam edhuvum illai.
+lm_unknown	en	There is no landmark nearby that I can mention.
+lm_unknown	en	I am unable to think of any nearby landmark. Please note that there is no landmark.
+lm_unknown	en	No landmark is available in the vicinity, to the best of my knowledge.
+lm_unknown	en	No landmark nearby
+lm_unknown	en	No, can't think of any landmark there
+lm_unknown	en	No landmark around that area
+lm_unknown	en	No landmark nearby, sorry
+lm_unknown	en	Can't think of any landmark there
+lm_unknown	en	No landmark near the place
+lm_unknown	en	There is no landmark nearby that I can recall. No landmark.
+lm_unknown	en	I am sorry, but I cannot think of any nearby landmark at present. No landmark.
+lm_unknown	en	There is no nearby shop, school, or temple that I know of. No landmark.
+lm_unknown	hinglish	No landmark yaad nahi aa raha
+lm_unknown	hinglish	Wahan koi landmark nahi hai
+lm_unknown	hinglish	Abhi koi shop ya landmark yaad nhi aa rha, sorry
+lm_unknown	hinglish	Meri jaankari ke anusaar aas-paas koi landmark nahin hai. No landmark.
+lm_unknown	hinglish	Maaf kijiye, main wahan ke paas kisi dukaan, school ya mandir ka naam nahin bata paunga. No landmark.
+lm_unknown	hinglish	Mujhe us jagah ke nazdeek koi pehchaan ki jagah yaad nahin aa rahi hai. No landmark.
+lm_unknown	hinglish	Koi landmark yaad nahi aa raha
+lm_unknown	hinglish	No landmark, aas paas kuch khas nahi hai
+lm_unknown	hinglish	Abhi dimag me koi shop ya landmark nahi aa raha ji
+lm_unknown	hinglish	Mujhe is jagah ke paas koi landmark maloom nahin hai. Kripya ise no landmark note karein.
+lm_unknown	hinglish	Maaf kijiye, main aas-paas kisi shop, school ya mandir ka naam nahin bata sakta. Yahan koi landmark nahin hai.
+lm_unknown	hinglish	Mere jaankari mein wahan koi pehchaan ki jagah nahin hai. Kripya no landmark likh lijiye.
+lm_unknown	hi	कोई लैंडमार्क नहीं है
+lm_unknown	hi	अभी कुछ याद नहीं आ रहा, no landmark
+lm_unknown	hi	वहाँ पास में कोई पहचान की जगह नहीं है
+lm_unknown	hi	क्षमा कीजिए, मुझे वहाँ के पास कोई पहचानने योग्य स्थल ज्ञात नहीं है।
+lm_unknown	hi	वहाँ आसपास बताने योग्य कोई दुकान, विद्यालय या मंदिर मुझे याद नहीं आ रहा है।
+lm_unknown	hi	मेरी जानकारी में उस स्थान के निकट कोई विशेष पहचान-चिह्न नहीं है।
+lm_unknown	hi	नहीं, आसपास कोई लैंडमार्क नहीं है।
+lm_unknown	hi	कुछ याद नहीं आ रहा, कोई पहचान की जगह नहीं है।
+lm_unknown	hi	नहीं जी, वहाँ पास में कोई दुकान या मंदिर नहीं है
+lm_unknown	hi	वहाँ आसपास कोई पहचान का स्थान नहीं है।
+lm_unknown	hi	क्षमा कीजिए, मुझे वहाँ के निकट कोई landmark ज्ञात नहीं है।
+lm_unknown	hi	वहाँ कोई प्रसिद्ध दुकान, विद्यालय या मंदिर नहीं है, इसलिए मैं कोई landmark नहीं बता पाऊँगा।
+lm_unknown	ta	அருகில் landmark எதுவும் தெரியல
+lm_unknown	ta	யோசிச்சுப் பார்த்தேன், பக்கத்துல சொல்லுற மாதிரி இடம் எதுவும் இல்ல
+lm_unknown	ta	no landmark
+lm_unknown	ta	அருகில் குறிப்பிடத்தக்க அடையாள இடம் எதுவும் இல்லை, ஐயா.
+lm_unknown	ta	அந்தப் பகுதியில் கடை, பள்ளி அல்லது கோவில் போன்ற அடையாளம் எதுவும் எனக்குத் தெரியவில்லை.
+lm_unknown	ta	மன்னிக்கவும், அருகில் சொல்லக்கூடிய அடையாளம் எதையும் நினைவுகூர முடியவில்லை.
+lm_unknown	ta	இப்போ ஞாபகம் வரலங்க
+lm_unknown	ta	எதுவும் தெரியல, no landmark
+lm_unknown	ta	அருகில் எந்த லேண்ட்மார்க்கும் இல்லை
+lm_unknown	ta	அருகில் குறிப்பிடத்தக்க அடையாளம் எதுவும் இல்லை. தயவுசெய்து இதனைப் பதிவு செய்துகொள்ளுங்கள்.
+lm_unknown	ta	அந்த இடத்திற்கு அருகில் கடை, பள்ளி அல்லது கோவில் போன்ற அடையாளம் எதுவும் எனக்குத் தெரியவில்லை. மன்னிக்கவும்.
+lm_unknown	ta	அருகாமையில் குறிப்பிடுவதற்கு எந்த அடையாளமும் இல்லை. தயவுசெய்து “அடையாளம் இல்லை” என்று பதிவு செய்யவும்.
+lm_unknown	tanglish	Landmark edhuvum theriyala, sorry
+lm_unknown	tanglish	No landmark nu podunga
+lm_unknown	tanglish	Anga pakkathula solla oru landmark nyabagam varala
+lm_unknown	tanglish	Arugil kurippidaththakka landmark ethuvum illai. Mannikkavum.
+lm_unknown	tanglish	Antha idaththirku arugil ulla adaiyaala idam ethuvum enakku theriyavillai.
+lm_unknown	tanglish	Arugil sollakkoodiya kadai, pallikkoodam allathu kovil ethuvum ninaivukku varavillai. No landmark.
+lm_unknown	tanglish	Landmark edhuvum theriyala
+lm_unknown	tanglish	Ippo yosichu paatha pakkathula landmark illa
+lm_unknown	tanglish	Sorry, anga pakkathula enakku therinja shop school temple edhuvum illa
+lm_unknown	tanglish	Arugil kurippidaththakka kadai, pallikkoodam allathu kovil ethuvum enakku theriyavillai. No landmark.
+lm_unknown	tanglish	Mannikkavum, andha idaththirkku arugil ulla adaiyaalaththai ennaal ninaivukoor mudiyavillai. No landmark.
+lm_unknown	tanglish	Arugil kurippiduvatharku ethuvum enakku theriyavillai. No landmark.
+pin_new	en	411021
+pin_new	en	No, changed to 411021
+pin_new	en	411021 pls
+pin_new	en	The six-digit pincode is 411021, please note.
+pin_new	en	My pincode is 411021. Kindly update your records accordingly.
+pin_new	en	The correct six-digit PIN code is 411021. Thank you.
+pin_new	en	No, it's 411021
+pin_new	en	Pincode is 411021, not 400021
+pin_new	en	The six-digit PIN code is 411021.
+pin_new	en	Please note that the pincode is 411021.
+pin_new	en	My delivery address PIN code is 411021. Thank you.
+pin_new	hinglish	Same nahi, 411021 hai
+pin_new	hinglish	Pincode 411021 hai ji
+pin_new	hinglish	Mera vartamaan 6-digit pincode 411021 hai. Kripya ise record mein update kar dijiye.
+pin_new	hinglish	Ji, mera pincode 411021 hai. Yah 400021 nahin hai; kripya sahi pincode darj kar lijiye.
+pin_new	hinglish	Aapke sandesh ke liye dhanyavaad. Mera poora pin code 411021 hai, kripya isi ka upyog kijiye.
+pin_new	hinglish	Nahi, abhi 411021 hai
+pin_new	hinglish	Same nahi, 411021 likho
+pin_new	hinglish	Mera vartamaan 6-digit pincode 411021 hai. Kripya ise record kar lijiye.
+pin_new	hinglish	Ji, mera pincode 411021 hai; yah 400021 nahin hai.
+pin_new	hinglish	Kripya dhyaan dein, mera sahi pincode 411021 hai. Aapke sahyog ke liye dhanyavaad.
+pin_new	hi	411021 ही है
+pin_new	hi	नहीं, 411021 है
+pin_new	hi	मेरा छह अंकों का पिनकोड ४११०२१ है। कृपया इसे दर्ज कर लीजिए।
+pin_new	hi	कृपया ध्यान दें, मेरा वर्तमान पिनकोड 411021 है।
+pin_new	hi	जी, मेरा पिनकोड ४११०२१ है। कृपया इसी पते पर पार्सल भेजने की व्यवस्था करें।
+pin_new	hi	नहीं 411021 है
+pin_new	hi	411021 ही है, पुराना वाला नहीं
+pin_new	hi	मेरा पिनकोड ४११०२१ है।
+pin_new	hi	जी, कृपया ४११०२१ को मेरा पिनकोड दर्ज कीजिए।
+pin_new	hi	मैं पुष्टि करता हूँ कि मेरा छह अंकों का पिनकोड ४११०२१ है।
+pin_new	ta	பின் கோடு 411021
+pin_new	ta	411021 தான், சீக்கிரம் அனுப்புங்க
+pin_new	ta	எங்கள் முகவரிக்கான ஆறு இலக்க அஞ்சல் குறியீடு 411021 ஆகும்.
+pin_new	ta	தயவுசெய்து பதிவு செய்துகொள்ளவும்; சரியான அஞ்சல் குறியீடு 411021 ஆகும்.
+pin_new	ta	எங்கள் பகுதியில் பயன்படுத்தப்படும் அஞ்சல் குறியீடு 411021 என்பதைத் தெரிவித்துக்கொள்கிறேன்.
+pin_new	ta	இல்லை, 411021
+pin_new	ta	புது பின்கோடு 411021 தான்
+pin_new	ta	எனது ஆறு இலக்க அஞ்சல் குறியீட்டு எண் 411021 ஆகும்.
+pin_new	ta	தயவுசெய்து 411021 என்ற அஞ்சல் குறியீட்டைப் பதிவு செய்யவும்.
+pin_new	ta	எங்கள் முகவரிக்கான அஞ்சல் குறியீடு 411021 ஆகும்.
+pin_new	tanglish	Pincode 411021
+pin_new	tanglish	Ippo 411021 dhaan, 400021 illa
+pin_new	tanglish	Enathu aaru ilakka anjal kuriyidu 411021 aagum.
+pin_new	tanglish	Thayavu seithu kuriththuk kollungal, enathu pincode 411021 aagum.
+pin_new	tanglish	Enathu anjal kuriyidu 411021 enbadhai panivudan theriviththuk kolgiren.
+pin_new	tanglish	Enathu aaru ilakka pincode 411021 aagum. Thayavu seithu ithanai padhivu seiyavum.
+pin_new	tanglish	Enathu pin kuriyidu 411021 enbadhai mariyaadhaiyudan therivithukkolgiren.
+pin_new	tanglish	Thayavu seithu kurithukkollavum, enathu pincode 411021 aagum. നന്ദி.
+pin_new	tanglish	Illa, 411021
+pin_new	tanglish	411021 dhaan
+pin_new	tanglish	Pincode 411021 ya
+pin_same	en	same
+pin_same	en	Same, yes
+pin_same	en	Yeah same
+pin_same	en	The pincode is the same. Thank you.
+pin_same	en	It is the same, and I confirm that the address details are correct.
+pin_same	en	The pincode remains the same, please proceed accordingly.
+pin_same	en	Same, address pincode is correct
+pin_same	en	It is the same, please kindly keep the pincode as it is.
+pin_same	en	The pincode remains unchanged. Please proceed with the same one.
+pin_same	en	Same, madam. The pincode given in the order is correct.
+pin_same	hinglish	same hi hai
+pin_same	hinglish	Haan same hai, change nahi hua
+pin_same	hinglish	Wahi wala sahi hai
+pin_same	hinglish	Ji, pincode same hai. Kripya order mein diya hua pincode hi rakhiye.
+pin_same	hinglish	Namaskar, order ka pincode abhi bhi same hai. Dhanyavaad.
+pin_same	hinglish	Haan ji, pincode mein koi badlaav nahin hai; same hi rahega.
+pin_same	hinglish	Same hai, pincode change nahi hua
+pin_same	hinglish	Haan same hi hai
+pin_same	hinglish	Same, order wala pincode sahi hai
+pin_same	hinglish	Ji, pincode same hi hai. Kripaya ise wahi rakhiye.
+pin_same	hinglish	Namaskar, order mein diya hua pincode abhi bhi sahi hai; same rahega.
+pin_same	hinglish	Ji haan, pincode mein koi badlav nahin hai. Wahi same hai.
+pin_same	hi	सेम
+pin_same	hi	हाँ वही है
+pin_same	hi	वही रहने दो
+pin_same	hi	जी, पिनकोड वही रहने दीजिए।
+pin_same	hi	महोदय, पते का पिनकोड यथावत है।
+pin_same	hi	जी हाँ, कृपया पहले वाला पिनकोड ही रखें।
+pin_same	hi	हाँ जी, वही है
+pin_same	hi	वही रहने दो जी
+pin_same	hi	पिनकोड वही है, कृपया इसे यथावत रहने दें।
+pin_same	hi	जी, पिनकोड में कोई परिवर्तन नहीं है।
+pin_same	hi	पता सही है और पिनकोड भी वही है। कृपया आगे की प्रक्रिया करें।
+pin_same	ta	அதேதான்
+pin_same	ta	இன்னும் அதே தான்
+pin_same	ta	அதே பின்கோடுதான்
+pin_same	ta	பின்கோடு அதேதான். தயவுசெய்து அதையே பதிவு செய்யுங்கள்.
+pin_same	ta	ஆமாம், பின்கோடு மாறவில்லை. அதே முகவரிக்கான பின்கோடுதான் சரியாக உள்ளது.
+pin_same	ta	அதே பின்கோடுதான் இன்னமும் சரியாக இருக்கிறது. மாற்றம் எதுவும் இல்லை, நன்றி.
+pin_same	ta	ஆமா same தான்
+pin_same	ta	மாறல, அதே பின்கோடு தான்
+pin_same	ta	அதே பின்கோடுதான். தயவுசெய்து அதையே பயன்படுத்தவும்.
+pin_same	ta	பின்கோடு மாறவில்லை; அதுவே சரியாக உள்ளது. நன்றி.
+pin_same	ta	முன்பு பதிவு செய்த பின்கோடே இன்னும் சரியாக உள்ளது. தயவுசெய்து அதையே எடுத்துக்கொள்ளுங்கள்.
+pin_same	tanglish	same dhaan
+pin_same	tanglish	Adhe pincode dhaan, change illa
+pin_same	tanglish	Aama adhe dhaan 👍
+pin_same	tanglish	Pincode-il maatram edhuvum illai; adhuve sari.
+pin_same	tanglish	Mugavariyil ulla pincode sariyaga ulladhu. Adhai maattra vendiya avasiyam illai.
+pin_same	tanglish	Pincode adheyaaga irukkiradhu; thayavuseythu adhai appadiye eduththukkollungal.
+pin_same	tanglish	Adhe pincode dhan, change illa
+pin_same	tanglish	same irukku 👍
+pin_same	tanglish	Padhivil ulla pincode sariyaga ulladhu. Adhaiye thodaravum, nandri.
+pin_same	tanglish	Order-il kurippittulla pincode maatrangal edhuvum illamal sariyaga ulladhu. Adhe pincode-ai payanpaduththavum.
+pin_same	tanglish	Padhivu seiyyappatta pincode sariyaanadhu. Adhaiye vaiththukkollungal, nandri.
+pin_unknown	en	Sorry, I don't know the pincode right now
+pin_unknown	en	Not sure about the 6 digit pin, will check and tell you
+pin_unknown	en	I dont remember the pincode sorry
+pin_unknown	en	I am sorry, I do not know the six-digit pincode. Kindly allow me to check and I shall send it to you shortly.
+pin_unknown	en	I regret that I cannot confirm the pincode at present. I will verify the correct six-digit number and inform you.
+pin_unknown	en	Apologies, I am not sure of the PIN code. I shall check the address records and share the correct six digits with you.
+pin_unknown	en	Not sure yaar, I don’t know the pincode
+pin_unknown	en	I don’t know the pin code sorry
+pin_unknown	en	No idea about the 6 digit pincode 😅
+pin_unknown	en	I am sorry, but I do not know the six-digit PIN code. I shall have to confirm it first.
+pin_unknown	en	I regret that I cannot provide the PIN code at present, as I do not know it.
+pin_unknown	en	Kindly allow me some time to check the correct six-digit pincode. I do not know it offhand.
+pin_unknown	hinglish	Pincode abhi yaad nahi hai, ghar pe check karke batata hu
+pin_unknown	hinglish	Sorry, mujhe 6 digit pincode nahi pata. Thoda time do, dekh ke bhejti hu
+pin_unknown	hinglish	Abhi confirm nahi hai yaar, parcel/address se check karke msg karta hun
+pin_unknown	hinglish	Kshama kijiye, mujhe abhi chhah ankon ka pincode yaad nahin hai. Main jaanch kar aapko bataunga.
+pin_unknown	hinglish	Maaf kijiye, mujhe postal pincode maloom nahin hai. Kripya mujhe thoda samay dijiye, main pata karke bhej doonga.
+pin_unknown	hinglish	Khed hai, main is samay chhah digit ka pin code nahin bata sakta. Main apne pate ke kagaz dekhkar aapko suchit karunga.
+pin_unknown	hinglish	Yaar abhi pincode yaad nahi aa raha, check karke bhejta hoon
+pin_unknown	hinglish	Sorry, pincode pata nahi hai mujhe
+pin_unknown	hinglish	Abhi confirm nahi kar paunga, address pe dekh ke batata hu
+pin_unknown	hinglish	Kshama kijiye, mujhe abhi apna chhah ank ka pincode maloom nahin hai. Kripya mujhe thoda samay dijiye, main jaanch kar bataunga.
+pin_unknown	hinglish	Maaf kijiye, main is samay pincode confirm nahin kar pa raha hoon. Mere paas abhi uski jankari nahin hai.
+pin_unknown	hinglish	Khed hai, mujhe 6-digit pincode yaad nahin hai. Main sahi pincode pata karke aapko bata dunga.
+pin_unknown	hi	अभी पिनकोड याद नहीं आ रहा, पूछकर बताती हूं
+pin_unknown	hi	मुझे नहीं पता जी, घर पे पूछ के भेजता हूं
+pin_unknown	hi	पिनकोड मालूम नहीं है अभी, बाद में बताऊंगी
+pin_unknown	hi	क्षमा कीजिए, मुझे इस समय छह अंकों का पिनकोड ज्ञात नहीं है। मैं इसकी पुष्टि करके आपको सूचित करूँगा।
+pin_unknown	hi	महोदय, मुझे वर्तमान पिनकोड की जानकारी नहीं है। कृपया मुझे जाँच करने के लिए कुछ समय दीजिए।
+pin_unknown	hi	क्षमा करें, मैं अभी पिनकोड नहीं बता पाऊँगा। मैं पते के दस्तावेज़ देखकर सही जानकारी भेज दूँगा।
+pin_unknown	hi	पिनकोड याद नहीं है अभी
+pin_unknown	hi	मुझे 6 डिजिट वाला पिनकोड नहीं पता
+pin_unknown	hi	अभी पता नहीं है, चेक करके बताती हूँ
+pin_unknown	hi	मुझे क्षमा कीजिए, मुझे अपने पते का छह अंकों वाला पिनकोड ज्ञात नहीं है।
+pin_unknown	hi	खेद है, मैं अभी अपने क्षेत्र का पिनकोड नहीं बता सकता। कृपया इसे किसी अन्य तरीके से सत्यापित कीजिए।
+pin_unknown	hi	महोदय, मुझे इस समय पिनकोड की जानकारी उपलब्ध नहीं है। कृपया कुछ समय दीजिए, मैं पता करके बताऊँगा।
+pin_unknown	ta	பின்கோடு தெரியலங்க, கொஞ்சம் பார்த்து சொல்றேன்
+pin_unknown	ta	அது என்னன்னு தெரியாது, இப்போ கேட்டு சொல்றேன்
+pin_unknown	ta	மன்னிக்கவும் பின்கோடு தெரியல 😅
+pin_unknown	ta	மன்னிக்கவும், ஆறு இலக்க அஞ்சல் குறியீடு எனக்குத் தெரியவில்லை. அதை உறுதிப்படுத்தி வழங்க இயலாது.
+pin_unknown	ta	அந்த அஞ்சல் குறியீடு என்னவென்று எனக்குத் தெரியவில்லை. தயவுசெய்து வேறு வழியில் சரிபார்த்துக் கொள்ளுங்கள்.
+pin_unknown	ta	மன்னிக்கவும், என்னுடைய ஆறு இலக்க அஞ்சல் குறியீடு தற்போது எனக்குத் தெரியவில்லை. சரியான எண்ணைத் தெரிவிக்க இயலாது.
+pin_unknown	ta	பின்கோடு தெரியல 😕
+pin_unknown	ta	எனக்கு 6 இலக்க பின்கோடு தெரியாது
+pin_unknown	ta	அய்யோ பின்கோடு என்னனு தெரியலங்க
+pin_unknown	ta	மன்னிக்கவும், எனது ஆறு இலக்க அஞ்சல் குறியீடு தற்போது எனக்குத் தெரியவில்லை. சரிபார்த்துத் தெரிவித்த பிறகு மீண்டும் தொடர்புகொள்கிறேன்.
+pin_unknown	ta	அந்த ஆறு இலக்க அஞ்சல் குறியீடு என்னவென்று எனக்கு உறுதியாகத் தெரியவில்லை. தயவுசெய்து சிறிது நேரம் அளியுங்கள்; கண்டறிந்ததும் தெரிவிக்கிறேன்.
+pin_unknown	ta	மன்னிக்கவும். 400021 என்ற அஞ்சல் குறியீடுதான் என்பதையும் என்னால் உறுதிப்படுத்த இயலவில்லை; எனது சரியான அஞ்சல் குறியீடு தற்போது தெரியவில்லை.
+pin_unknown	tanglish	Therila pa, ippo pincode nyabagam illa
+pin_unknown	tanglish	Address la irundhu paakanum, konjam time kudunga
+pin_unknown	tanglish	Sorry, enakku 6 digit pincode theriyadhu
+pin_unknown	tanglish	Mannikkavum, enathu mugavariyin aaru ilakka pincode enakku theriyavillai. Adhanai urudhiyaaga solla mudiyavillai.
+pin_unknown	tanglish	Enakku tharpoathu aaru ilakka pin code ninaivil illai. Mannikkavum, sariyana ennai therivikka iyalavillai.
+pin_unknown	tanglish	Mannikkavum. Enathu mugavariyin pincode ennavenru enakku urudhiyaaga theriyadhu; aaru ilakka ennai ippodhu vazhanga mudiyavillai.
+pin_unknown	tanglish	Theriyala pa, address la check panni solren
+pin_unknown	tanglish	Pincode enakku theriyadhu, konjam wait pannunga
+pin_unknown	tanglish	Sorry, 6 digit pincode nyabagam illa
+pin_unknown	tanglish	Mannikkavum, enakku tharpothu aaru ilakka pincode theriyavillai. Adhai saripaarththu ungalukku therivikkiren.
+pin_unknown	tanglish	Enathu mugavariyin pin kuriyidu enakku ippodhu ninaivil illai. Dayavu seithu siridhu neram avakaasam alikkavum; urudhi seithu solgiren.
+pin_unknown	tanglish	Mannikkavum. Andha aaru ilakka anjal kuriyittai naan arindhirukkavillai. Aavanangalai paarththu piragu therivikka vendum.
+house_47	en	47
+house_47	en	Flat 47.
+house_47	en	No. 47, that's the house number.
+house_47	en	My house number is 47. Kindly note it for the delivery.
+house_47	en	The house number is 47, please. I request you to update the delivery details.
+house_47	en	My residence is at house number 47. Thank you for confirming.
+house_47	en	House no. 47
+house_47	en	Flat 47, thanks
+house_47	en	My house number is 47, please note it accordingly.
+house_47	en	The house number is 47. Kindly use this for the delivery address.
+house_47	en	I reside at house number 47. Thank you for confirming.
+house_47	hinglish	47 hai
+house_47	hinglish	Flat no. 47
+house_47	hinglish	House number 47, jaldi bhej dena pls
+house_47	hinglish	Mera house number 47 hai. Kripya ise note kar lijiye.
+house_47	hinglish	Mera ghar number 47 hai, aapki jaankari ke liye.
+house_47	hinglish	Kripya likh lijiye, mera flat number 47 hai.
+house_47	hinglish	Flat number 47 ji
+house_47	hinglish	Mera house number 47 hai. Kripya isi number par parcel deliver kar dijiye.
+house_47	hinglish	Mera flat number 47 hai. Aap ise delivery address mein note kar lijiye, dhanyavaad.
+house_47	hinglish	Kripya dhyan dein, mere ghar ka number 47 hai. Aapki sahayata ke liye bahut aabhar.
+house_47	hi	घर नं. 47
+house_47	hi	47 है जी, जल्दी डिलीवरी करवा देना 🙏
+house_47	hi	मेरा मकान नंबर ४७ है।
+house_47	hi	कृपया मेरे पते में मकान संख्या ४७ लिख लीजिए।
+house_47	hi	मेरे घर का नंबर सैंतालीस है।
+house_47	hi	मेरा मकान नंबर 47 है। कृपया इसे पते में दर्ज कर लें।
+house_47	hi	जी, मेरे घर का नंबर 47 है।
+house_47	hi	मेरे निवास का मकान संख्या 47 है। कृपया ध्यान में रखें।
+house_47	hi	घर नंबर 47 है
+house_47	hi	अरे 47 लिख लीजिए
+house_47	ta	வீட்டு எண் 47
+house_47	ta	47ங்க, வீட்டுக்கு வந்ததும் call பண்ணுங்க
+house_47	ta	எனது வீட்டு எண் 47 ஆகும். தயவுசெய்து இதனைக் குறித்துக் கொள்ளுங்கள்.
+house_47	ta	எனது இல்லத்தின் எண் நாற்பத்தேழு. இதனை முகவரியில் சேர்த்துக் கொள்ளுமாறு கேட்டுக்கொள்கிறேன்.
+house_47	ta	எனது வீட்டின் எண் 47 ஆகும். இந்த விவரத்தைப் பதிவு செய்யுமாறு பணிவுடன் கேட்டுக்கொள்கிறேன்.
+house_47	ta	47 தான்
+house_47	ta	வீட்டு நம்பர் 47
+house_47	ta	47, சீக்கிரம் டெலிவரி பண்ணுங்க
+house_47	ta	எனது வீட்டு எண் 47 ஆகும்.
+house_47	ta	எங்கள் இல்லத்தின் எண் நாற்பத்தேழு ஆகும்.
+house_47	ta	எனது வீட்டின் இலக்கம் 47. தயவுசெய்து பதிவு செய்து கொள்ளுங்கள்.
+house_47	tanglish	Veetu no 47
+house_47	tanglish	47 dhan, seekiram deliver pannunga
+house_47	tanglish	Enathu veettu enn 47 aagum.
+house_47	tanglish	Enathu illathin enn 47 endru therivikkiren.
+house_47	tanglish	Veettu enn 47 aagum; thayavu seithu kuriththuk kollungal.
+house_47	tanglish	Veetu number 47
+house_47	tanglish	Flat no. 47 pa
+house_47	tanglish	Enathu illathin enn 47 endru thayavu seithu kurithukollungal.
+house_47	tanglish	En veettu ilakka vilasam 47 aagum; nandri.

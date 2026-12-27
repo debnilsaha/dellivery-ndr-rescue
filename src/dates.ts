@@ -26,7 +26,7 @@ export const MONTHS = [
 /** Days until the weekday they named. Today's own weekday means next week, unless they also say "today". */
 export function daysUntil(dow: number, text: string, now = Date.now()): number {
   const off = (dow - weekday(istDate(0, now)) + 7) % 7;
-  return off || (/today|tonight|aaj|आज|இன்று|இன்னை|இன்னிக்|inniki|innaiku|innikku/iu.test(text) ? 0 : 7);
+  return off || (/today|tonight|aaj|आज|இன்று|இன்றே|இன்னை|இன்னிக்|inniki|innaiku|innikku/iu.test(text) ? 0 : 7);
 }
 
 /** Last hour (IST) at which a same-day slot can still be promised. Assumption: confirm with courier ops. */

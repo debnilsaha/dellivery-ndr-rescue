@@ -1,6 +1,6 @@
 // The agent's policy: given the conversation state and what the customer said, decide what to do.
 // No I/O except the injected pincode check, so every rule here is unit-testable.
-import { cityForPincode, hasHouseNumber, mergeLine1, repeats } from './address.ts';
+import { cityForPincode, hasHouseNumber, mergeLine1, namesStreet, repeats, splitLine } from './address.ts';
 import { checkDate, istDate, nearestDate, showDate } from './dates.ts';
 import { confirmText, lastDate, SLOT_NAME, t, vars, windowText } from './i18n.ts';
 import { slotAt, type Understanding } from './nlu.ts';
@@ -343,6 +343,8 @@ export async function decide(input: TurnInput): Promise<Turn> {
     if (state.awaiting === 'landmark' && !part?.landmark && (u.noLandmark || u.no)) part = { ...part, landmark: null };
     if (state.awaiting === 'pincode' && !part?.pincode && !part?.badPincode && !state.pincodeRejects && (u.addressOk || u.yes))
       part = { ...part, pincode: file.pincode };
+    else if (state.awaiting === 'house' && u.addressOk && splitLine(file.line1)[0])
+      part = { ...part, line1: splitLine(file.line1)[0] }; // "same number"
     else if (u.addressOk && !addressSettled(state, ndr) && !d.address)
       part = { ...part, line1: file.line1, pincode: part?.pincode ?? file.pincode };
 
@@ -378,7 +380,9 @@ export async function decide(input: TurnInput): Promise<Turn> {
     const a = (d.address ??= {});
     delete d.sameAddress;
     if (part.line1) {
-      a.line1 = mergeLine1(part.line1, a.line1 ?? file.line1, u.address?.sameHouse);
+      // We had the street and asked for the house number: the answer goes in front of the street, however it is worded.
+      const inFront = state.awaiting === 'house' && a.line1 && !namesStreet(part.line1) && !hasHouseNumber(a.line1);
+      a.line1 = inFront ? `${part.line1}, ${a.line1}` : mergeLine1(part.line1, a.line1 ?? file.line1, u.address?.sameHouse);
       // Only the house or only the street was wrong, or the line was right all along: the pincode on file stays.
       if (a.line1 !== part.line1 || u.address?.samePin || repeats(part.line1, file.line1)) a.pincode ??= file.pincode;
     }
@@ -447,7 +451,7 @@ export async function decide(input: TurnInput): Promise<Turn> {
     if (state.awaiting === 'address' && (state.asked?.address ?? 0) >= 3) return handoff(NO_ADDRESS);
     if (state.awaiting === 'pincode' && u.dontKnow)
       state.draft.address!.pincode = file.pincode; // they see it when we read the address back
-    else if (!u.yes && !u.greeting && !u.wantsDelivery) pre.push(t('clarify', lang));
+    else if (state.awaiting !== 'house' && !u.yes && !u.greeting && !u.wantsDelivery) pre.push(t('clarify', lang)); // a house may have no number
     return nextQuestion();
   }
 

@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { type Checked, checkAddresses, checkDays, checkWishes } from '../eval/message-check.ts';
+import { type Checked, checkAddresses, checkAnswers, checkDays, checkWishes } from '../eval/message-check.ts';
 import { extractAddress, mergeLine1 } from '../src/address.ts';
 import { dayOffset } from '../src/dates.ts';
 import { type Understanding, understand } from '../src/nlu.ts';
@@ -467,16 +467,21 @@ test('"I can send it tomorrow" is about the address we asked for, "deliver it to
   assert.equal(day('deliver it tomorrow, I will send the address later'), '2026-12-22');
 });
 const misread = (all: Checked[]) => all.filter((x) => x.wrong.length).map((x) => `${x.text} -> ${x.read}: ${x.wrong.join(', ')}`);
-test('1,600 address corrections that an LLM wrote as customers: every one is read exactly right', () => {
-  assert.ok(checkAddresses().length > 1600);
+test('1,800 address corrections that an LLM wrote as customers: every one is read exactly right', () => {
+  assert.ok(checkAddresses().length > 1750);
   assert.deepEqual(misread(checkAddresses()), []);
 });
-test('1,080 wishes for a day and time that an LLM wrote as customers: every one is read exactly right', () => {
-  assert.ok(checkDays().length > 1000);
+test('450 answers to "is there a landmark?", "what is the pincode?" and "what is the house number?": the rest of the address stays', async () => {
+  const answers = await checkAnswers();
+  assert.ok(answers.length > 440);
+  assert.deepEqual(misread(answers), []);
+});
+test('1,260 wishes for a day and time that an LLM wrote as customers: every one is read exactly right', () => {
+  assert.ok(checkDays().length > 1250);
   assert.deepEqual(misread(checkDays()), []);
 });
-test('830 wishes, from "I have the cash now" to "who is this?": no return and no STOP that nobody asked for', () => {
-  assert.ok(checkWishes().length > 800);
+test('1,250 wishes, from "I have the cash now" to "who is this?": no return and no STOP that nobody asked for', () => {
+  assert.ok(checkWishes().length > 1240);
   assert.deepEqual(misread(checkWishes()), []);
 });
 

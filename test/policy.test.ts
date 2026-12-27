@@ -494,3 +494,32 @@ test('asking for a refund again and again: the answer stays no, and after three 
   assert.match((await c.row()).attention!, /insists on a discount or refund/);
   assert.equal(c.tms().timeline!.length, 0);
 });
+test('address: answers about the house number in any form; the street we have stays', async () => {
+  for (const [text, line1] of [
+    ['It is 47.', '47, Tilak Nagar, 2nd Main Road'],
+    ['my house number is forty seven', 'forty seven, Tilak Nagar, 2nd Main Road'],
+    ['Shanti Sadan', 'Shanti Sadan, Tilak Nagar, 2nd Main Road'],
+    ['same number as before', '108, Tilak Nagar, 2nd Main Road'],
+    ['there is no house number', 'Tilak Nagar, 2nd Main Road'],
+  ] as const) {
+    const c = await w.chat({ reason_code: 'ADDRESS_ISSUE', address: { line1: '108, Civil Lines', city: 'Mumbai', pincode: '400021' } });
+    assert.match(await c.say('Tilak Nagar, 2nd Main Road, 411021'), /house or flat number/);
+    assert.match(await c.say(text), /^Thanks\. Is there a landmark/, text);
+    await c.say('near the college, opposite Ganesh temple');
+    await c.say('yes');
+    const { line1: written, landmark } = c.tms().address;
+    assert.deepEqual([written, landmark], [line1, 'Opposite Ganesh temple'], text);
+  }
+});
+test('address: said twice, or with the area as the landmark, it is written once', async () => {
+  for (const [text, line1, landmark] of [
+    ['The address is 47, Tilak Nagar, 411021. The house number is 47, the street is Tilak Nagar, no landmark.', '47, Tilak Nagar', null],
+    ['House 47, Tilak Nagar, landmark Tilak Nagar area, 411021', 'House 47, Tilak Nagar', undefined],
+    ['12, Ganesh Temple Street, landmark Ganesh Temple, 411021', '12, Ganesh Temple Street', 'Ganesh Temple'],
+  ] as const) {
+    const c = await w.chat({ reason_code: 'ADDRESS_ISSUE', address: { line1: '108, Civil Lines', city: 'Mumbai', pincode: '400021' } });
+    await c.say(text);
+    const { address } = (await c.row()).state.draft;
+    assert.deepEqual([address?.line1, address?.landmark], [line1, landmark], text);
+  }
+});

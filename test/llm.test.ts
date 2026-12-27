@@ -177,6 +177,18 @@ test('"I do not know who has messaged me" is a question, even if the LLM sees no
   assert.match(await c.say('sorry, but I really do not know who has messaged me'), /automated assistant|automated Dellivery assistant/);
   assert.equal(c.tms().opted_out, false);
 });
+test('"a real person, not a bot" counts beside another wish, and "your name and the order details?" gets an answer', async () => {
+  answer = { ...EMPTY, request: 'deliver', day: 'tomorrow', slot: 'evening' };
+  const c = await w.chat();
+  assert.match(await c.say('tomorrow evening suits me, but I would like to speak with a real person and not a chatbot'), /support team/);
+  assert.equal((await c.row()).status, 'needs_ops');
+  answer = { ...EMPTY, question: 'other' };
+  const d = await w.chat();
+  assert.match(
+    await d.say('who is this please, kindly tell me your good name and the details of the order'),
+    /I am an automated assistant/,
+  );
+});
 test('"I have to discuss it at home first" gets time, whatever words are used', async () => {
   answer = { ...EMPTY, facts: ['undecided'] };
   const c = await w.chat();
