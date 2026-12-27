@@ -70,6 +70,7 @@ export interface AgentState {
   booked?: { date: string; slot: Slot } | null;
   bookings: number;
   addressDone?: boolean;
+  address?: Ndr['address']; // the address we wrote last: from then on it is the one on file
   prepaidDone?: boolean;
   rtoDone?: boolean;
 }

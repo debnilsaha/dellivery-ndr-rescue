@@ -5,7 +5,7 @@
 
 [whole words]
 # English
-a about above add added adding accept accepted actually after afternoon again ago agree alert all almost alone already alright also always am an and angry annoying another any anybody anymore anyone anything anytime anyway apologies appointment approve are around arrange arranged arrive arrived as ask asked asking at attempt attend available avoid away
+a about above add added adding accept accepted actually after afternoon again ago agree alert all almost alone already alright also always am an and angry annoying another any anybody anymore anyone anything anytime anyway apologies appointment approve are around arrange arranged arrive arrived as ask asked asking at attempt attend available avoid away bro um share particular specific preference preferences convenience
 back bad be because become been before being believe better between big bill blank book booked booking both bother box boy boys bring bringing broken brother brought brothers but buy by
 call called calling calls came can can't cancel cancelled canceled cannot cant card careful cash change changed charge chat cheap cheaper check checked child children choose clear clock close closed cod collect collected come comes coming company complain complaint complete completely confirm confirmed confused confusing contact convenient cool correct corrected could couldn't courier cousin credit customer cut
 dad damaged date daughter day days dear debit december dec january jan decide decided decline delay delayed delhivery dellivery deliver delivered delivering delivery demand details did didn't didnt different difficult digit digits dinner do doctor does doesn't doesnt doing don't dont done door dont double doubt down drive driver driving drop during
@@ -31,7 +31,7 @@ wait waited waiting wake walk wallet want wanted wants warehouse was wasn't wast
 yeah year years yep yes yesterday yet you you'll you're you've young your yours yourself yup
 landmark landmarks address addresses area city flat house street details zip postal code location
 # Hinglish (Hindi in Latin letters)
-aa aai aage aaiye aaiyega aaj aaja aajao aakar aake aane aana aao aap aapka aapke aapki aapko aapse aapne aata aate aati aaun aaunga aaungi aaya aaye aayega aayegi aayenge aayi ab abhi acha accha achha adha agar agla agle agli aisa aise aisi aj akela akele alag ana andar ane anek ankahi apka apke apki apko apna apne apni are arey arre arrey asal asli aur aus ayega ayenge
+aa aai aage aaiye aaiyega aaj aaja aajao aakar aake aane aana aao aap aapka aapke aapki aapko aapse aapne aata aate aati aaun aaunga aaungi aaya aaye aayega aayegi aayenge aayi ab abhi acha accha achha adha agar agla agle agli aisa aise aisi aj akela akele alag ana andar ane anek ankahi apka apke apki apko apna apne apni are arey arre arrey asal asli aur aus ayega ayenge hisaab hisab
 baad baaki baar baare baat baatein bachcha bachche bacha bacche badal badalna badi bada bade badla bahan bahar bahen bahot bahut baithe baje bajay bajkar baki balki banda band bande bandh baraabar baraat barabar bas bata batana batao bataiye bataya bataye bataiyega batayiye behan behen bekar bekaar beta bete beti bewakoof bhabhi bhai bhaiya bhaiyya bhar bharosa bhe bheja bhej bhejiye bhejiyega bhejna bhejne bhejo bhejte bhejwa bhi bhool bhul bilkul bimar bina biwi bol bola bole bolna bolo bolte boliye bolke budh budhvar budhvaar budhwaar budhwar bula bulana bure bura
 chaah chaahiye chahiye chahie chaiye chahte chahta chahti chakkar chal chala chale chalega chalegi chalo chalte char chaar cheez cheezein chhah chhe chhod chhodo chhoot chhota chhote chhoti chhutti chinta chod chodo chota chote chuka chuke chuki chup chutti
 dada dadi dam daam dakha dawa de dedo degi dega dekar dekh dekha dekhiye dekho dekhna dekhte den dena dene denge dengi der deta dete deti dhak dhanyavaad dhanyavad dhanyawad dhoka dhokha dhyan dhyaan di didi dijiye dijiyega dikkat dikha dil din dino dinon diya diye do dobara dobaara dono donon dopahar dopaher dopehar dopeher dophar dost dukan dukaan dunga dungi doonga doongi doosra doosre doosri dur door dusra dusre dusri dwara
@@ -71,7 +71,7 @@ saamne samne nazdeek najdeek bagal
 पुष्टि बदलाव डिलिवरी डिलीवर रीशेड्यूल नज़दीक नजदीक बगल मकान गली
 
 # Tamil words that are also the beginning of names (Apollo)
-அப்போ அப்போது அப்போதான்
+அப்போ அப்போது அப்போதான் ellam ellaam ellame peru mathadhu mathathu mattadhu mattathu மத்த மத்தது மத்ததெல்லாம் மற்ற மற்றது மற்றதெல்லாம் மற்றபடி மத்தபடி matrapadi mathapadi வசதிக்கு வசதி vasathikku vasadhikku vasathi vasadhi
 
 [word beginnings]
 # Tamil. Only the beginning is compared, and only the beginning is passed on, because Tamil adds endings to words.

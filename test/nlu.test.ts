@@ -201,7 +201,142 @@ test('address and slot in one message', () => {
   assert.equal(dayOffset(u.date!, NOW), 1);
   assert.equal(u.slot, 'evening');
 });
-test('a lone house number is merged with the area on file', () => {
-  assert.equal(mergeLine1('House 14', '108, Civil Lines'), 'House 14, Civil Lines');
-  assert.equal(mergeLine1('Flat 302, Shanti Apartments', '108, Civil Lines'), 'Flat 302, Shanti Apartments');
+// The customer corrects one part of the address we read to them. The other parts stay as they are on file.
+const CIVIL = '108, Civil Lines',
+  corrections: [onFile: string, said: string, line1: string | null][] = [
+    // only the house number
+    [CIVIL, 'House 47', 'House 47, Civil Lines'],
+    [CIVIL, '108 is wrong, correct number is 47. Rest is fine', '47, Civil Lines'],
+    [CIVIL, 'House number 108 is incorrect. It should be 47', '47, Civil Lines'],
+    [CIVIL, 'actually 47 not 108 bro', '47, Civil Lines'],
+    [CIVIL, 'Its 47 street and pincode are correct', '47, Civil Lines'],
+    [CIVIL, '108 is wrong, it is 47, come tomorrow at 5 pm', '47, Civil Lines'],
+    [CIVIL, '108 galat hai, 47 hona chahiye', '47, Civil Lines'],
+    [CIVIL, 'ghar ka number 47 hai', '47, Civil Lines'],
+    [CIVIL, 'Ghar no. 47 hai, landmark nahi hai.', 'Ghar no. 47, Civil Lines'],
+    [CIVIL, '108 ki jagah 47 hai', '47, Civil Lines'],
+    [CIVIL, 'मकान नंबर 108 गलत है; सही मकान नंबर 47 है। गली Civil Lines और पिनकोड सही हैं।', 'मकान नंबर 47, Civil Lines'],
+    [CIVIL, 'मेरा मकान नंबर 47 है, बाकी सब सही है', 'मकान नंबर 47, Civil Lines'],
+    [CIVIL, 'veetu number 108 thappu, 47 dhan sari', '47, Civil Lines'],
+    [CIVIL, 'adhu 47 street um pincode um correct', '47, Civil Lines'],
+    [CIVIL, 'வீட்டு எண் மட்டும் தவறா இருக்கு அது 47 தெருவும் பின்கோடும் சரிதான்', '47, Civil Lines'],
+    [CIVIL, 'வீட்டு நம்பர் 47, மத்தது எல்லாம் சரி', 'வீட்டு நம்பர் 47, Civil Lines'],
+    ['229, Sector 12', 'House number is 47, not 229. Sector 12 is right.', 'House 47, Sector 12'],
+    ['229, Sector 12', '229 galat hai 292 hai, sector 12 sahi hai', '292, sector 12'],
+    ['4, Indiranagar 2nd Stage', '4 nahi 14 hai', '14, Indiranagar 2nd Stage'],
+    ['14 MG Road, Indiranagar', '14 wrong 41 right', '41, MG Road, Indiranagar'],
+    ['House number 14 Tilak Nagar', 'no, 41 not 14', '41, Tilak Nagar'],
+    ['14, Gandhi Nagar', '14-க்கு பதிலா 41', '41, Gandhi Nagar'],
+    // only the street
+    [CIVIL, 'Only the street is wrong. It should be Tilak Nagar.', '108, Tilak Nagar'],
+    [CIVIL, 'Street is wrong, it is Tilak Nagar not Civil Lines, house number is same', '108, Tilak Nagar'],
+    [CIVIL, 'instead of Civil Lines it should be Tilak Nagar', '108, Tilak Nagar'],
+    [CIVIL, 'No no, wrong street! Tilak Nagar!', '108, Tilak Nagar'],
+    [CIVIL, 'same house number but the road is Hill Road', '108, Hill Road'],
+    [CIVIL, 'Civil Lines nahi, Tilak Nagar hai', '108, Tilak Nagar'],
+    [CIVIL, 'गली का नाम गलत है, Civil Lines नहीं, Tilak Nagar है', '108, Tilak Nagar'],
+    [CIVIL, 'theru per thappu, Civil Lines illa, Tilak Nagar', '108, Tilak Nagar'],
+    [CIVIL, 'தெரு பெயர் தப்பு, Civil Lines இல்ல, Tilak Nagar', '108, Tilak Nagar'],
+    ['194, MG Road', 'एमजी रोड गलत है, स्टेशन रोड है', '194, स्टेशन रोड'],
+    ['194, MG Road', 'wrong street, it is Koramangala 5th Block', '194, Koramangala 5th Block'],
+    ['14, Gandhi Nagar', 'Gandhi Nagar, 302001', '14, Gandhi Nagar'], // "2nd Stage" and "Sector 12" are no house numbers either:
+    ['4, Indiranagar 2nd Stage', 'Address is Indiranagar 2nd Stage, landmark SBI ATM', '4, Indiranagar 2nd Stage'],
+    // both: a new address
+    [CIVIL, '108 Tilak Nagar, not Civil Lines', '108 Tilak Nagar'],
+    [CIVIL, 'I shifted. New address 47 Tilak Nagar Mumbai 400022, no landmark', '47 Tilak Nagar'],
+    ['194, MG Road', 'old address: 194 MG Road, new address: 12 Lake View Road', '12 Lake View Road'],
+    ['14, Gandhi Nagar', 'Flat 5, 14 Gandhi Nagar', 'Flat 5, 14 Gandhi Nagar'],
+    ['359, Anna Salai', 'New No. 47, Old No. 108, Gandhi Street, Mylapore 600004', 'New No. 47, Old No. 108, Gandhi Street, Mylapore'],
+    // nothing that changes line 1
+    [CIVIL, 'ghar ka number galat hai', null],
+    [CIVIL, '108 is wrong. I will be home by 5 tomorrow', null],
+    [CIVIL, 'house number is wrong, call me on 9876543210', null],
+    [CIVIL, 'the street is right but nobody came', null],
+    [CIVIL, 'delivery boy is wrong, he never came to 108 Civil Lines', '108 Civil Lines'],
+    [CIVIL, 'my road is not a good road', null],
+  ];
+for (const [onFile, said, want] of corrections)
+  test(`correction of "${onFile}": ${said}`, () => {
+    const a = extractAddress(said, undefined, true, onFile);
+    assert.equal(a?.line1 ? mergeLine1(a.line1, onFile, a.sameHouse) : null, want);
+  });
+// People write without commas, one line per part, or the street first.
+const loose: [text: string, line1: string, landmark: string | null | undefined, pincode: string | undefined][] = [
+  [
+    'veetu number 47 dhaan street Civil Lines um pincode 400021 um correct landmark edhuvum illa',
+    'veetu number 47, Civil Lines',
+    null,
+    '400021',
+  ],
+  ['வீட்டு எண் 108 சரிதான் ஆனா தெரு Civil Lines இல்லை Tilak Nagar தான் 400021 லேண்ட்மார்க் எதுவும் இல்லை', 'வீட்டு எண் 108, Tilak Nagar', null, '400021'],
+  ['It’s house number 108, Tilak Nagar, Mumbai, 400021. I don’t have a landmark to add.', 'house number 108, Tilak Nagar', null, '400021'],
+  [
+    'The house number is 47 and the street is Civil Lines in Mumbai and the pincode is 400021 I do not have a landmark to share',
+    'House 47, Civil Lines',
+    null,
+    '400021',
+  ],
+  ['No the address is house number 47 Civil Lines Mumbai 400021 and there is no landmark', 'house number 47 Civil Lines', null, '400021'],
+  ['No the house number is 47 and the landmark is SBI ATM', 'House 47, Civil Lines', 'SBI ATM', undefined],
+  ['veetu number mattum thappa irukku 47 streetum pincodeum correct landmark edhuvum illa', '47, Civil Lines', null, undefined],
+  [
+    'My house number is 47 and the street is Tilak Nagar Mumbai and the pincode is 400022 I do not have a landmark',
+    'House 47, Tilak Nagar',
+    null,
+    '400022',
+  ],
+  ['House no: 47\nStreet: Tilak Nagar\nLandmark: Ganesh temple\nPincode: 400022', 'House 47, Tilak Nagar', 'Ganesh temple', '400022'],
+  [
+    'House: 47\nArea: Andheri West\nLandmark: Metro station\nCity: Mumbai\nPincode: 400053',
+    'House 47, Andheri West',
+    'Metro station',
+    '400053',
+  ],
+  ['the street is Tilak Nagar and the house number is 47', 'Tilak Nagar, House 47', undefined, undefined],
+  [
+    'No the street is Civil Lines and the pincode is 400021 in Mumbai and the house number is 47',
+    'House 47, Civil Lines',
+    undefined,
+    '400021',
+  ],
+  ['47 tilak nagar ganesh temple 400022', '47 tilak nagar', 'ganesh temple', '400022'],
+  ['Name: Kavya, House: 47, Street: Tilak Nagar, 400022', 'House 47, Tilak Nagar', undefined, '400022'],
+  [
+    'ghar ka number 47 hai aur gali Tilak Nagar hai pincode 400022 landmark Ganesh mandir',
+    '47, gali Tilak Nagar',
+    'Ganesh mandir',
+    '400022',
+  ],
+  ['gali ka naam tilak nagar hai ghar number 47 landmark nahi hai', 'ghar number 47, tilak nagar', null, undefined],
+  ['ghar number 47 hai gali aur pincode sahi hai landmark koi nahi', 'ghar number 47, Civil Lines', null, undefined],
+  ['मकान नंबर 47 है और गली का नाम तिलक नगर है पिनकोड 400022 गणेश मंदिर के पास', 'मकान नंबर 47, तिलक नगर', 'गणेश मंदिर', '400022'],
+  ['मकान नंबर: 47, गली: तिलक नगर, लैंडमार्क: गणेश मंदिर, पिनकोड: 400022', 'मकान नंबर 47, तिलक नगर', 'गणेश मंदिर', '400022'],
+  ['வீட்டு எண்: 47, தெரு: திலக் நகர், லேண்ட்மார்க்: கணேஷ் கோவில், பின்கோடு: 400022', 'வீட்டு எண் 47, திலக் நகர்', 'கணேஷ் கோவில்', '400022'],
+  ['வீட்டு எண் 47 தான் மற்றபடி Civil Lines தெருவும் 400021 பின்கோடும் சரிதான் லேண்ட்மார்க் எதுவும் இல்லை', 'வீட்டு எண் 47, Civil Lines', null, '400021'],
+  [
+    'veetu number 47 mattum maathunga Civil Lines theruvum 400021 pincodeum correct landmark illa',
+    'veetu number 47, Civil Lines',
+    null,
+    '400021',
+  ],
+];
+for (const [text, line1, landmark, pincode] of loose)
+  test(`address without punctuation or as a form: ${text.replaceAll('\n', ' / ')}`, () => {
+    const a = extractAddress(text, undefined, true, CIVIL)!;
+    assert.equal(mergeLine1(a.line1!, CIVIL, a.sameHouse), line1);
+    assert.equal(a.landmark, landmark);
+    assert.equal(a.pincode, pincode);
+  });
+test('correction of the pincode: the old one may be named first or last', () => {
+  for (const said of [
+    '400021 is wrong, it is 400022',
+    '400022 hai, 400021 galat hai',
+    "it's 400022 and not 400021",
+    'old pincode 400021, new pincode 400022',
+    'पिनकोड 400021 गलत है, 400022 है',
+    'பின்கோடு 400021 தப்பு, 400022',
+  ])
+    assert.equal(extractAddress(said, undefined, true, CIVIL)?.pincode, '400022', said);
+  assert.equal(extractAddress('47 Tilak Nagar, same pincode', undefined, true, CIVIL)?.samePin, true);
+  assert.equal(extractAddress('47 Tilak Nagar, pincode is not right', undefined, true, CIVIL)?.samePin, undefined);
 });
