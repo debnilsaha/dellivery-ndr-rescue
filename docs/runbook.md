@@ -27,7 +27,7 @@
 
 ## Keeping the demo up
 
-It runs on the free plans of Vercel and Supabase. [A check on GitHub](../.github/workflows/uptime.yml) looks every four hours at the server, the TMS connection, the scheduler, the pages and the test hooks, and sends a mail when one fails.
+It runs on the free plans of Vercel and Supabase. [A check on GitHub](../.github/workflows/uptime.yml) looks several times a day at the server, the TMS connection, the scheduler, the pages and the test hooks, and sends a mail when one fails. It is planned for every four hours, but GitHub often starts it late.
 
 | If | Then |
 |---|---|
