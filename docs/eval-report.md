@@ -1,6 +1,6 @@
 # Eval report: 300 sample conversations
 
-Produced by `npm run eval -- --write`. Understanding: rules only (no LLM key set).
+Produced by `npm run eval -- --write`. Understanding: rules + gpt-6-luna. The CI runs it without an LLM key as well: the agent must also work when the LLM is down.
 TMS: in-process copy of the sandbox with 10% random 500s and 25% of successful writes losing their response.
 A case counts as correct only if the final TMS state matches the gold outcome, with exactly one write.
 
@@ -27,7 +27,7 @@ A case counts as correct only if the final TMS state matches the gold outcome, w
 
 ## Cost per rescued shipment
 
-₹0.77 (₹140.22 for 300 conversations, 183 rescued, 0 LLM calls).
+₹0.90 (₹165.12 for 300 conversations, 183 rescued, 239 LLM calls).
 Assumes ₹0.171 per outbound message (WhatsApp utility rate ₹0.145 + 18% GST, charged for every message).
 Excludes desk time, hosting and any provider fee.
 
