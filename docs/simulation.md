@@ -2,7 +2,7 @@
 
 Produced by `npm run eval:sim -- --write`. An LLM (gpt-6-luna) plays the customer with a secret goal and one of 6 personalities; the agent uses the rules + gpt-6-luna.
 The TMS is the in-process copy with 10% random 500s and 25% lost responses. A conversation passes only if the TMS ends up as the goal says, with nothing written twice and no promise made.
-A customer who leaves without answering the agent's question is asked once more, as the product does with its one reminder: 0 of 265.
+A customer who leaves without answering the agent's question is asked once more, as the product does with its one reminder: 2 of 265.
 
 **Goals reached: 265 / 265 (100.0%)** · average 2.4 customer messages
 
@@ -70,4 +70,4 @@ A customer who leaves without answering the agent's question is asked once more,
 | offtopic-then-slot | 5 / 5 |
 | suspicious-then-slot | 5 / 5 |
 
-LLM calls by the agent: 425. Messages and LLM cost ₹0.89 per rescued parcel.
+LLM calls by the agent: 426. Messages and LLM cost ₹0.89 per rescued parcel.
