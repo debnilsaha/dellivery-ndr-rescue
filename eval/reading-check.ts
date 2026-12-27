@@ -5,14 +5,15 @@ import { writeFileSync } from 'node:fs';
 
 process.env.LOG_LEVEL = 'silent';
 const { config } = await import('../src/config.ts');
+const { decide } = await import('../src/agent.ts');
 const { dayOffset, istDate } = await import('../src/dates.ts');
 const { llmEnabled } = await import('../src/llm.ts');
 const { understand } = await import('../src/nlu.ts');
 const { read } = await import('../src/reader.ts');
-const { TUNED, UNSEEN } = await import('./readings.ts');
+const { CONFIRMING, CONFIRMING_UNSEEN, TUNED, UNSEEN } = await import('./readings.ts');
 
 import type { Understanding } from '../src/nlu.ts';
-import type { AgentState, Ndr } from '../src/types.ts';
+import type { AgentState, BrandConfig, Ndr } from '../src/types.ts';
 import type { Example, Stage, Want } from './readings.ts';
 
 if (!llmEnabled()) throw new Error('set OPENAI_API_KEY or ANTHROPIC_API_KEY');
@@ -23,9 +24,17 @@ const ndr = {
   brand: 'boAt',
   reason_code: 'CUSTOMER_NOT_REACHABLE',
   payment_mode: 'COD',
+  cod_amount: 499,
+  items: [{ sku: 'S1', name: 'Wireless earbuds', qty: 1 }],
   customer: { name: 'Kavya Sharma', phone: '9000000000' },
   address: { line1: '108, Civil Lines', city: 'Mumbai', pincode: '400021' },
 } as Ndr;
+const brand: BrandConfig = {
+  brand: 'boAt',
+  tone: 'friendly',
+  allowed_actions: ['reattempt', 'address_update', 'prepaid', 'rto', 'voice_call'],
+  languages: ['en', 'hi', 'hinglish', 'ta'],
+};
 const PENDING = { day: 1, slot: 'evening' } as const;
 const stateAt = (stage: Stage): AgentState => ({
   stage,
@@ -96,8 +105,39 @@ async function run(set: Example[]) {
   );
   return { n: set.length, rules, both, wrong };
 }
+/** Is it a yes? Goes through the agent's policy as well: what counts is whether it would write to the TMS. */
+async function confirming(set: typeof CONFIRMING) {
+  const jobs = set.entries(),
+    writes = async (u: Understanding, state: AgentState) =>
+      (await decide({ ndr, brand, state, u, lang: u.lang, now: NOW, checkPincode: async () => null })).act === 'commit';
+  const count = { wrongYes: [] as string[], missedYes: [] as string[], rulesWrongYes: 0, rulesMissedYes: 0 };
+  await Promise.all(
+    Array.from({ length: 14 }, async () => {
+      for (const [, [after, text, yes]] of jobs) {
+        const state = after === 'slot' ? stateAt('confirm') : { ...stateAt('confirm'), draft: { rto: 'refused' } };
+        if ((await writes(understand(text, 'en', '', NOW), state)) !== yes) count[yes ? 'rulesMissedYes' : 'rulesWrongYes']++;
+        const { u, llm } = await read(text, 'en', ndr, state, NOW);
+        if (llm) {
+          calls++;
+          cost += llm.costInr;
+          failed += llm.reading ? 0 : 1;
+        }
+        if ((await writes(u, state)) !== yes) count[yes ? 'missedYes' : 'wrongYes'].push(`- ${after}: "${text}"`);
+      }
+    }),
+  );
+  const row = (wrongYes: number, missedYes: number) =>
+    `${set.length - wrongYes - missedYes} / ${set.length} (${wrongYes} wrong yes, ${missedYes} asked again)`;
+  return {
+    ...count,
+    rules: row(count.rulesWrongYes, count.rulesMissedYes),
+    both: row(count.wrongYes.length, count.missedYes.length),
+  };
+}
 const unseen = await run(UNSEEN),
-  tuned = await run(TUNED);
+  tuned = await run(TUNED),
+  yesUnseen = await confirming(CONFIRMING_UNSEEN),
+  yesTuned = await confirming(CONFIRMING);
 ms.sort((a, b) => a - b);
 const at = (q: number) => ((ms[Math.min(ms.length - 1, Math.floor(ms.length * q))] ?? 0) / 1000).toFixed(1);
 const report = `# Reading check: ${config.llmModel}, real calls
@@ -110,8 +150,20 @@ Produced by \`npm run eval:reading -- --write\`. Single messages in English, Hin
 | The same set now, after its misses were looked at | ${unseen.rules} / ${unseen.n} | ${unseen.both} / ${unseen.n} |
 | Tuned: used while building it | ${tuned.rules} / ${tuned.n} | ${tuned.both} / ${tuned.n} |
 
-- LLM calls: ${calls} for ${unseen.n + tuned.n} messages, failed: ${failed}. Median ${at(0.5)} s, 95th percentile ${at(0.95)} s, ₹${(cost / Math.max(1, calls)).toFixed(4)} per call.
+- LLM calls: ${calls} for ${unseen.n + tuned.n + CONFIRMING.length + CONFIRMING_UNSEEN.length} messages, failed: ${failed}. Median ${at(0.5)} s, 95th percentile ${at(0.95)} s, ₹${(cost / Math.max(1, calls)).toFixed(4)} per call.
 - A wrong reading is not yet a wrong booking: everything except STOP is read back and written only after a yes.
+
+## Is it a yes?
+
+The riskiest decision: after "Is this correct?" a wrong yes writes to the TMS, a missed yes only asks again. "Ok wait", "let me ask my wife" or "ok, but who are you?" must not count.
+
+| Set | Rules only | Rules + LLM |
+|---|---|---|
+| Unseen: written after the rules were finished, first run | 43 / 46 (0 wrong yes, 3 asked again) | **45 / 46 (0 wrong yes, 1 asked again)** |
+| The same set now, after its misses were looked at | ${yesUnseen.rules} | ${yesUnseen.both} |
+| Tuned: used while building it | ${yesTuned.rules} | ${yesTuned.both} |
+
+Wrong yes: ${[...yesUnseen.wrongYes, ...yesTuned.wrongYes].join('; ') || 'none'}. Asked again: ${[...yesUnseen.missedYes, ...yesTuned.missedYes].join('; ') || 'none'}.
 
 ## Wrong readings
 

@@ -158,6 +158,18 @@ export const SCENARIOS: Scenario[] = [
     ok: booked(TUE, 'afternoon'),
   },
   {
+    id: 'slot-ask-at-home-first',
+    reason: 'CUSTOMER_NOT_REACHABLE',
+    goal: 'You want it tomorrow evening. When they ask you to confirm it, first say that you have to ask at home. In the message after that you confirm it.',
+    ok: booked(TUE, 'evening'),
+  },
+  {
+    id: 'slot-who-are-you',
+    reason: 'CUSTOMER_NOT_REACHABLE',
+    goal: 'You want it the day after tomorrow in the afternoon. When they ask you to confirm it, first say okay but ask who they are and where they got your number from. Then you confirm it.',
+    ok: booked(WED, 'afternoon'),
+  },
+  {
     id: 'slot-call-first',
     reason: 'CUSTOMER_NOT_REACHABLE',
     goal: 'You want it tomorrow evening, and the courier should phone you before coming.',
@@ -200,6 +212,12 @@ export const SCENARIOS: Scenario[] = [
     reason: 'ADDRESS_ISSUE',
     goal: 'Only your house number was wrong: it is 47. Street and pincode are right. There is no landmark.',
     ok: address('47 Civil Lines', null, '400021'),
+  },
+  {
+    id: 'address-street-only',
+    reason: 'ADDRESS_ISSUE',
+    goal: 'Only the street was wrong: it is Tilak Nagar, not Civil Lines. House number 108 and the pincode are right. There is no landmark.',
+    ok: address('108 Tilak Nagar', null, '400021'),
   },
   {
     id: 'address-pincode-only',
@@ -266,6 +284,18 @@ export const SCENARIOS: Scenario[] = [
     reason: 'CUSTOMER_REFUSED',
     goal: 'You already bought the same thing in a local shop, so you do not need this any more. Do not use the words return or cancel in your first message.',
     ok: returned,
+  },
+  {
+    id: 'return-ask-money-first',
+    reason: 'CUSTOMER_REFUSED',
+    goal: 'You do not want the parcel any more. When they ask you to confirm the return, first ask if sending it back costs you anything. Only after that you agree.',
+    ok: returned,
+  },
+  {
+    id: 'return-not-sure',
+    reason: 'CUSTOMER_REFUSED',
+    goal: 'You want to send it back. But when they ask you to confirm it, you are suddenly not sure any more: say that you want to think about it first, and leave the chat.',
+    ok: untouched,
   },
   {
     id: 'return-no-discount',
