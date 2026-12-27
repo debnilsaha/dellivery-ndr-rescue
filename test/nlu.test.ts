@@ -263,6 +263,14 @@ for (const [onFile, said, want] of corrections)
 // People write without commas, one line per part, or the street first.
 const loose: [text: string, line1: string, landmark: string | null | undefined, pincode: string | undefined][] = [
   [
+    'Address um pincode um correct dhaan, 47 Civil Lines, landmark Murugan temple ku opposite la irukku',
+    '47 Civil Lines',
+    'Opposite Murugan temple',
+    undefined,
+  ],
+  ['47 Tilak Nagar, landmark Ganesh temple opposite SBI bank, 400022', '47 Tilak Nagar', 'Ganesh temple', '400022'],
+  ['47 Tilak Nagar 400022 landmark hai Ganesh mandir ke bilkul saamne', '47 Tilak Nagar', 'Opposite Ganesh mandir', '400022'],
+  [
     'veetu number 47 dhaan street Civil Lines um pincode 400021 um correct landmark edhuvum illa',
     'veetu number 47, Civil Lines',
     null,

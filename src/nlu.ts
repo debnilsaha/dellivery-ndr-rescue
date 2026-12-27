@@ -489,9 +489,9 @@ const WRONG_NUMBER = rx(
   '(தவறான|தப்பான|ராங்|ராங்கு) (நம்பர்|எண்)|(நம்பர்|எண்) (தவறு|தப்பு)',
 );
 const DAMAGED = rx(
-  'damaged?|broken|defective|open(ed)? box|box was open|seal (was )?(broken|open)|wrong (item|product|size|colou?r)|used product|toota|tuta|phata|kharab (item|product|saman)|galat (item|product|saman)',
-  'टूटा|खराब|ख़राब|फटा|गलत (सामान|प्रोडक्ट|आइटम)',
-  'உடைந்த|சேதம|தவறான பொரு|கிழிந்த',
+  'damaged?|broken|defective|open(ed)? box|box was open|seal (was )?(broken|open)|wrong (item|product|size|colou?r)|used product|toota|tuta|phata|kharab (item|product|saman)|galat (item|product|saman)|(box|dabba|packet|parcel) (khula|open) (tha|hua|irundh\\w*)|(udan?j|udaind|odan?j|odainj)\\w*',
+  'टूटा|टूटी|टूटे|खराब|ख़राब|फटा|गलत (सामान|प्रोडक्ट|आइटम)|(डिब्बा|बॉक्स|पैकेट) खुला',
+  'உடைந்த|உடைஞ்ச|ஒடஞ்ச|சேதம|டேமேஜ்|தவறான பொரு|கிழிந்த|கிழிஞ்ச|திறந்திருந்த|திறந்து இருந்த',
 );
 const WANT = rx(
   '(i )?(still )?(want|need) (it|this|the|my)|yes i want|i want|deliver|re-?deliver\\w*|send (it|again|the)|bring|come( again| back)?|try again|re-?attempt|reschedule|chahiye|chaiye|bhej\\w*|le (lunga|lungi|lenge|lege)|lunga|lungi|aa (jao|jaiye|jana)|aana|aao|laao|lao|dobara|venum|vendum|vaanga|anuppunga|i will (take|accept|receive|collect)|(will|would) be (home|available|there)',

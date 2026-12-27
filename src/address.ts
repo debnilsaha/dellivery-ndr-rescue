@@ -151,7 +151,6 @@ const STREET = words(
   'street|road|area|colony|locality|gal?i|gully|sadak|theru|गली|सड़क|रोड|एरिया|मोहल्ला|इलाका',
   'தெரு|ரோடு|ஏரியா|சாலை',
 ).source;
-const PINCODE = words('pin ?code|pin|zip ?code|पिन ?कोड|पिन', 'பின் ?கோடு|பின் ?கோட்|பின்').source;
 const REST = words('rest|everything else|other(?: things| details| parts)?|remaining|baa?ki|बाकी|बाक़ी|mat+[rh]a\\w*', 'மற்ற|மத்த').source;
 const NOT = words('nahi|nahin|nhi|नहीं|नही|illa|illai|illey|alla', 'இல்ல|அல்ல').source;
 const WRONG = words(
@@ -487,6 +486,13 @@ export function extractAddress(
       to = all.findIndex((x, k) => k > i && border(x));
     return all.slice(from + 1, to < 0 ? undefined : to).some((x) => is(NONE, x.text));
   };
+  /** "Landmark Murugan temple ku opposite la irukku". But in "landmark Ganesh temple opposite SBI" it belongs to SBI. */
+  const sideAfter = (run: Run) => {
+    const behind = all.slice(run.to + 1, run.to + 4);
+    const k = behind.findIndex((x) => x.kind === 'comma' || x.kind === 'stop' || (x.kind === 'relation' && x.side !== 'label'));
+    const next = all[run.to + k + 2];
+    return k >= 0 && (behind[k]!.from === 'before' || !next || !SOLID.includes(next.kind)) ? behind[k]!.side : undefined;
+  };
   const found: { text: string; run: Run; rank: number }[] = [];
   for (const [i, r] of all.entries()) {
     if (r.kind !== 'relation') continue;
@@ -509,9 +515,7 @@ export function extractAddress(
       const side =
         r.side !== 'label'
           ? r.side!
-          : (all.slice(i, run.from).find((x) => x.side && x.side !== 'label')?.side ??
-            all.slice(run.to + 1, run.to + 3).find((x) => x.kind !== 'glue')?.side ??
-            'label');
+          : (all.slice(i, run.from).find((x) => x.side && x.side !== 'label')?.side ?? sideAfter(run) ?? 'label');
       found.push({
         text: prefix[side] + withoutEnding(span(run.from, run.to)),
         run,
@@ -529,26 +533,14 @@ export function extractAddress(
   // ---- line 1: the run with the house number, and the runs around it
   let runs = runsOf(all);
   if (landmark === undefined) {
-    // "House 47, Tilak Nagar, Ganesh temple"
-    const type = runs.find(
-      (r) =>
-        !r.words.some((x) => x.kind === 'number' || x.kind === 'unit') &&
-        is(LANDMARK_TYPE, r.words.at(-1)!.text) &&
-        (awaiting === 'landmark' || runs.length > 1),
-    );
-    if (type) {
-      landmark = span(type.from, type.to);
-      use(type.from, type.to);
-      runs = runsOf(all);
-    }
-  }
-  if (landmark === undefined) {
-    // "47 tilak nagar ganesh temple"
-    const long = runs.find((r) => has(r, 'number') && has(r, 'area') && is(LANDMARK_TYPE, r.words.at(-1)!.text));
-    const end = long && cut(long);
-    if (end && end.from > long.from) {
-      landmark = of(end);
-      use(end.from, end.to);
+    // "House 47, Tilak Nagar, Ganesh temple", or without commas: "47 tilak nagar ganesh temple"
+    const landmarks = runs.filter((r) => is(LANDMARK_TYPE, r.words.at(-1)!.text));
+    const own = landmarks.find((r) => !has(r, 'number', 'unit') && (awaiting === 'landmark' || runs.length > 1));
+    const long = landmarks.find((r) => has(r, 'number') && has(r, 'area'));
+    const run = own ?? (long && cut(long));
+    if (run && run !== long) {
+      landmark = of(run);
+      use(run.from, run.to);
       runs = runsOf(all);
     }
   }
@@ -564,7 +556,7 @@ export function extractAddress(
       if (between.at(-1)?.kind === 'relation' && !has(runs[k]!, 'number')) break; // "near the bank there is a small street"
       const talk = between.filter((x) => x.kind === 'talk' && !/^(?:in|at|on|mein|me|में)$/i.test(x.text)).length;
       // "House 14 is right, but the area is Tilak Nagar": a house number still waits for its street.
-      const limit = !strong ? 0 : has(runs[k]!, 'area') && line.every((r) => isHouse(span(r.from, r.to))) ? 8 : 3;
+      const limit = !strong ? 0 : has(runs[k]!, 'area') && line.every((r) => isHouse(of(r))) ? 8 : 3;
       if (between.some((x) => x.kind === 'stop') ? !strong || talk : talk > limit) break;
       if (between.some((x) => x.kind === 'place') && !strong) break; // what follows the city is no longer the street
       line.push(runs[k]!);
@@ -585,7 +577,7 @@ export function extractAddress(
   } else if (newStreet || runs.some(isStreet)) line = runs;
   else if (awaiting === 'address') line = runs.filter((r) => r.words.length > 1 || runs.length > 1);
   else if (awaiting === 'landmark' && runs.length) {
-    landmark = runs.map((r) => span(r.from, r.to)).join(', ');
+    landmark = runs.map(of).join(', ');
     for (const r of runs) use(r.from, r.to);
   }
 
@@ -642,7 +634,7 @@ export function extractAddress(
     .toLowerCase();
   const same = {
     ...((newStreet || called(REST, RIGHT, said) || called(HOUSE_NUMBER, RIGHT, said)) && !newHouse && { sameHouse: true }),
-    ...((called(REST, RIGHT, said) || called(PINCODE, RIGHT, said)) && { samePin: true }),
+    ...((called(REST, RIGHT, said) || called(PIN_WORD, RIGHT, said)) && { samePin: true }),
   };
   return { line1, landmark, pincode, badPincode, city, ...same, rest, bare: !all.some((x) => x.kind === 'talk') };
 }

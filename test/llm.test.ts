@@ -134,6 +134,16 @@ test('"20% off, or else take it back" is a return, also when the LLM reads it as
     'no word about sending it back',
   );
 });
+test('sent back because it was broken: the return is booked and the desk hears about the damage', async () => {
+  answer = { ...EMPTY, request: 'return', facts: [] };
+  const c = await w.chat({ reason_code: 'CUSTOMER_REFUSED' });
+  await c.say('வேண்டாம், திருப்பி அனுப்புங்க, பெட்டி திறந்திருந்துச்சு, உள்ளே இருந்தது உடைஞ்சிருந்துச்சு');
+  await c.say('ஆமா');
+  assert.equal(c.count('RTO_CONFIRMED'), 1);
+  const row = await c.row();
+  assert.equal(row.status, 'needs_ops');
+  assert.match(row.attention!, /damaged/);
+});
 test('"not mine, send it back" is a return, not a wrong number, unless they say so', async () => {
   answer = { ...EMPTY, request: 'return', facts: ['never_ordered', 'wrong_number'] };
   const c = await w.chat({ reason_code: 'CUSTOMER_REFUSED' });
