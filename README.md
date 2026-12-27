@@ -4,8 +4,8 @@ When a cash-on-delivery parcel fails, this agent chats with the customer in Engl
 
 ![A customer writes in Tamil, and the page shows what the system does behind the scenes](docs/img/chat.gif)
 
-**Try it as a customer:** https://dellivery-ndr-rescue-theta.vercel.app
-**NDR desk:** https://dellivery-ndr-rescue-theta.vercel.app/console, press *Open the demo desk*, or log in with user `ops` and password `ndr-2694dbae72` (test login, sandbox data only)
+- **Try it as a customer:** https://dellivery-ndr-rescue-theta.vercel.app
+- **NDR desk:** https://dellivery-ndr-rescue-theta.vercel.app/console, press *Open the demo desk*, or log in with user `ops` and password `ndr-2694dbae72` (test login, sandbox data only)
 
 | Read | For |
 |---|---|
