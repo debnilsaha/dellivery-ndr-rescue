@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { type Checked, checkAddresses, checkDays, checkWishes } from '../eval/message-check.ts';
 import { extractAddress, mergeLine1 } from '../src/address.ts';
 import { dayOffset } from '../src/dates.ts';
 import { type Understanding, understand } from '../src/nlu.ts';
@@ -276,7 +277,7 @@ const loose: [text: string, line1: string, landmark: string | null | undefined, 
     null,
     '400021',
   ],
-  ['வீட்டு எண் 108 சரிதான் ஆனா தெரு Civil Lines இல்லை Tilak Nagar தான் 400021 லேண்ட்மார்க் எதுவும் இல்லை', 'வீட்டு எண் 108, Tilak Nagar', null, '400021'],
+  ['வீட்டு எண் 108 சரிதான் ஆனா தெரு Civil Lines இல்லை Tilak Nagar தான் 400021 லேண்ட்மார்க் எதுவும் இல்லை', '108, Tilak Nagar', null, '400021'],
   ['It’s house number 108, Tilak Nagar, Mumbai, 400021. I don’t have a landmark to add.', 'house number 108, Tilak Nagar', null, '400021'],
   [
     'The house number is 47 and the street is Civil Lines in Mumbai and the pincode is 400021 I do not have a landmark to share',
@@ -327,6 +328,32 @@ const loose: [text: string, line1: string, landmark: string | null | undefined, 
     null,
     '400021',
   ],
+  // The word "landmark" stands behind the name, and a "no" in front of the address is about something else.
+  [
+    'அது என் முகவரி இல்ல என் முகவரி ஹவுஸ் 47 திலக் நகர் 2வது மெயின் ரோடு கணேஷ் கோவில் லேண்ட்மார்க் புனே 411021',
+    'ஹவுஸ் 47 திலக் நகர் 2வது மெயின் ரோடு',
+    'கணேஷ் கோவில்',
+    '411021',
+  ],
+  [
+    'Illa andha address thappu. House 47 Tilak Nagar 2nd Main Road, Ganesh temple thaan landmark, 411021',
+    'House 47 Tilak Nagar 2nd Main Road',
+    'Ganesh temple',
+    '411021',
+  ],
+  [
+    'That is not my address my address is House 47 Tilak Nagar Ganesh temple landmark 411021',
+    'House 47 Tilak Nagar',
+    'Ganesh temple',
+    '411021',
+  ],
+  ['यह मेरा पता नहीं है मेरा पता मकान 47 तिलक नगर गणेश मंदिर लैंडमार्क है 411021', 'मकान 47 तिलक नगर', 'गणेश मंदिर', '411021'],
+  ['House 47, Tilak Nagar, Ganesh temple is my landmark, 411021', 'House 47, Tilak Nagar', 'Ganesh temple', '411021'],
+  // Street and landmark in one breath behind "House 47,". If the street is known already, the area belongs to the landmark.
+  ['House 47, Tilak Nagar 2nd Main Road Ganesh temple ke paas 411021', 'House 47, Tilak Nagar 2nd Main Road', 'Ganesh temple', '411021'],
+  ['House 47, Tilak Nagar Ganesh temple, 411021', 'House 47, Tilak Nagar', 'Ganesh temple', '411021'],
+  ['House 47, Tilak Nagar, MG Road metro station ke paas 411021', 'House 47, Tilak Nagar', 'MG Road metro station', '411021'],
+  ['House 47, Tilak Nagar, MG Road metro station, 411021', 'House 47, Tilak Nagar', 'MG Road metro station', '411021'],
 ];
 for (const [text, line1, landmark, pincode] of loose)
   test(`address without punctuation or as a form: ${text.replaceAll('\n', ' / ')}`, () => {
@@ -347,4 +374,175 @@ test('correction of the pincode: the old one may be named first or last', () => 
     assert.equal(extractAddress(said, undefined, true, CIVIL)?.pincode, '400022', said);
   assert.equal(extractAddress('47 Tilak Nagar, same pincode', undefined, true, CIVIL)?.samePin, true);
   assert.equal(extractAddress('47 Tilak Nagar, pincode is not right', undefined, true, CIVIL)?.samePin, undefined);
+});
+
+/** Messages that a simulated customer wrote. None of them has an address in it, whatever places and people they mention. */
+const noAddress = [
+  'Use the address I entered while placing the order please.',
+  'My address is unchanged, please use the one already on file.',
+  'I don’t know the pincode or the landmark, sorry.',
+  'Iski zarurat kyun pad rahi hai? Order mein address bhara tha maine.',
+  'address details mere paas nahi hain, please bina address repeat kiye Wednesday dopahar reschedule kar do na',
+  'ऑर्डर में जो पता सेव है, उसी पर डिलीवरी कर दें।',
+  'मेरे पास अभी ये पता-विवरण उपलब्ध नहीं हैं। कृपया ऑर्डर में दर्ज पते पर ही डिलीवरी का प्रयास करें।',
+  'मुझे लैंडमार्क की जानकारी नहीं है। कृपया ऑर्डर में दर्ज पते का उपयोग करें।',
+  'என் முகவரி உங்ககிட்ட ஏற்கனவே இருக்கு, அதையே பாருங்க.',
+  'வெளியில இருக்கேன், விவரம் பார்த்துட்டு பின்னாடி அனுப்புறேன்.',
+  'லேண்ட்மார்க் என்னன்னு தெரியல, பின்கோடும் தெரியாது.',
+  'En wife kitta kelunga, avalukku theriyum.',
+  'Order place pannumbodhe address kuduthuten, adha use pannunga.',
+];
+const elsewhere = [
+  'Can you deliver on Friday morning? I’ll be at school for a parent meeting on Thursday.',
+  'arey yaad aaya kal doctor ke paas jana hai, Wednesday dopahar kar do pls',
+  'Aaj temple mein seva hai, delivery kal shaam ko karna please.',
+  'Please Wednesday ko deliver karna, aaj clinic mein doctor ko dikhane aaya hoon.',
+  'क्षमा कीजिए, मुझे अभी डॉक्टर के पास जाने का ध्यान आया। कृपया डिलीवरी बुधवार, 23 दिसंबर को दोपहर में कर दीजिए।',
+  'सोमवार को पार्सल दीजिएगा, मंगलवार को स्कूल में कार्यक्रम है।',
+  'செவ்வாய்க்கிழமை மாலை கொண்டு வர முடியுமா? இப்போ ஹாஸ்பிட்டல்ல இருக்கேன்.',
+  'Monday bank la line irukkum, Tuesday delivery pannunga please.',
+];
+for (const text of noAddress)
+  test(`no address in: ${text}`, () => {
+    const a = extractAddress(text, 'address', true, CIVIL);
+    assert.deepEqual([a?.line1, a?.landmark ?? undefined, a?.pincode, a?.badPincode], [undefined, undefined, undefined, undefined]);
+  });
+for (const text of elsewhere) test(`a place, but no address: ${text}`, () => assert.equal(extractAddress(text), null));
+test('names alone are an address when we asked for one and the message says little else', () => {
+  assert.equal(extractAddress('Lotus Pearl, Hiranandani, 400076', 'address', true, CIVIL)?.line1, 'Lotus Pearl, Hiranandani');
+});
+
+const inTheOrder = [
+  'deliver to the address in the order',
+  'you already have my address',
+  'My address has not changed. Use the same one as before.',
+  'address toh order mein hai na',
+  'mera address change nahi hua',
+  'usi address pe bhejo jo order mein hai',
+  'पता पहले जैसा ही है, बदला कुछ नहीं।',
+  'मेरा पता तो आपके पास पहले से है, उसी का इस्तेमाल करें।',
+  'கொடுத்த முகவரி ஆர்டர்ல இருக்கு',
+  'முகவரி மாறல',
+  'Address change aagala boss, order la irukkuradhe podhum.',
+  'adhe address dhaan',
+];
+const anotherOne = [
+  'the address in the order is wrong',
+  'I have shifted, the order has my old address',
+  'deliver my parcel to my office address',
+  'order wala address galat hai',
+  'address badal gaya, wahan nahi rehta',
+  'ऑर्डर वाला पता गलत है',
+  'पार्सल मेरे ऑफिस के पते पर भेजिए',
+  'ஆர்டர்ல இருக்கிற அட்ரஸ் தப்பு',
+  'vera address ku parcel anuppunga',
+];
+for (const text of inTheOrder)
+  test(`the address we have: ${text}`, () => {
+    const u = understand(text, 'en');
+    assert.deepEqual([u.addressOk, u.addressTopic], [true, false]);
+  });
+for (const text of anotherOne)
+  test(`not the address we have: ${text}`, () => {
+    const u = understand(text, 'en');
+    assert.deepEqual([u.addressOk, u.addressTopic], [false, true]);
+  });
+test('"nahi pata" is "I do not know", not an address', () => {
+  for (const text of ['mujhe nahi pata order kab aayega', 'मुझे नहीं पता ऑर्डर कब आएगा', 'मुझे पता नहीं, पार्सल किसका है'])
+    assert.equal(understand(text, 'en').addressOk, false, text);
+});
+test('"now" is today only when they want it now', () => {
+  const now = Date.parse('2026-12-21T05:00:00Z');
+  const day = (text: string) => understand(text, 'en', '', now).date;
+  for (const text of ['abhi bhej do', 'please deliver it right now', 'अभी भेज दीजिए', 'இப்போ கொண்டு வாங்க'])
+    assert.equal(day(text), '2026-12-21', text);
+  for (const text of ['I do not have it right now', 'abhi main office mein hoon', 'अभी मेरा नया पता तय नहीं हुआ है', 'இப்போ ஹாஸ்பிட்டல்ல இருக்கேன்'])
+    assert.equal(day(text), null, text);
+  assert.equal(understand('right now I am at work, come in the evening', 'en').yes, false);
+});
+test('"I can send it tomorrow" is about the address we asked for, "deliver it tomorrow" about the parcel', () => {
+  const now = Date.parse('2026-12-21T05:00:00Z');
+  const day = (text: string) => understand(text, 'en', '', now, 'address', true).date;
+  assert.equal(day('I can send it tomorrow, not available with me now.'), null);
+  assert.equal(day('deliver it tomorrow, I will send the address later'), '2026-12-22');
+});
+const misread = (all: Checked[]) => all.filter((x) => x.wrong.length).map((x) => `${x.text} -> ${x.read}: ${x.wrong.join(', ')}`);
+test('1,600 address corrections that an LLM wrote as customers: every one is read exactly right', () => {
+  assert.ok(checkAddresses().length > 1600);
+  assert.deepEqual(misread(checkAddresses()), []);
+});
+test('1,080 wishes for a day and time that an LLM wrote as customers: every one is read exactly right', () => {
+  assert.ok(checkDays().length > 1000);
+  assert.deepEqual(misread(checkDays()), []);
+});
+test('830 wishes, from "I have the cash now" to "who is this?": no return and no STOP that nobody asked for', () => {
+  assert.ok(checkWishes().length > 800);
+  assert.deepEqual(misread(checkWishes()), []);
+});
+
+test('a request to stop counts in every language; a sentence with "message" and "don\'t" in it is not one', () => {
+  const stop = [
+    "Don't message me again|stop texting me|no more messages please|don't text me|stop spamming me|never message this number again",
+    "do not contact me|don't contact me again|please stop sending messages|I don't want to get these messages|STOP|unsubscribe",
+    'mujhe message mat karo|message band karo|msg mat karna|message na karein|message na bhejein|contact band kar do|whatsapp mat karo',
+    'Is number ko messaging se hata dijiye|aage se koi msg na aaye|mujhe aur msgs nahi chahiye|remove my number',
+    'मुझे मैसेज मत करो|दोबारा मैसेज न करें|मुझे इस नंबर से दोबारा संपर्क न करें।',
+    'மெசேஜ் அனுப்பாதீங்க|இனி மெசேஜ் பண்ணாதீங்க|இனிமே மெசேஜ் வரக்கூடாது',
+    'message anuppadheenga|message pannadheenga|inime message anuppa vendam|oru message kooda vara koodadhu',
+  ];
+  const other = [
+    "I don't know who has messaged me|I don't know what this message is|I don't understand your message|I don't remember this message",
+    "I didn't get any message|I did not receive any text from you|never got a message from you|I didn't see your message",
+    "don't have time to read messages, come tomorrow|Don't forget to message me|don't delete my messages|I don't use whatsapp much, call me",
+    "don't message, call me|stop at the gate and message me|Please message me before coming",
+    'message karna mat bhoolna|WhatsApp par link bhej do|mujhe message nahi mila|message mat bhejna call karna|call mat karo message karo',
+    'phone band hai, message karo|mera whatsapp band tha|contact number galat nahi hai',
+    'मैसेज नहीं मिला|मुझे नहीं पता ये मैसेज किसका है|मैसेज मत करो, फोन करो|மெசேஜ் வரல|மெசேஜ் பண்ணுங்க|enakku message varala|message pannunga',
+  ];
+  const says = (lines: string[]) => lines.flatMap((l) => l.split('|'));
+  for (const text of says(stop)) assert.equal(understand(text, 'en', 'boAt', NOW).stop, true, text);
+  for (const text of says(other)) assert.equal(understand(text, 'en', 'boAt', NOW).stop, false, text);
+});
+test('"I cannot tell you house number street landmark pincode" names the parts and gives none', () => {
+  const texts = [
+    "I have moved and don't know the new address yet so I can't tell house number street landmark or pincode",
+    'What do you need? House number, street, landmark and pincode?',
+    'mujhe ghar number gali landmark aur pincode kuch bhi nahi pata',
+    'मकान नंबर गली लैंडमार्क पिनकोड कुछ भी नहीं बता सकती',
+    'முகவரி தெரியல அதனால வீட்டு எண் தெரு லேண்ட்மார்க் பின்கோடு எதுவும் இப்ப சொல்ல முடியாது',
+    'புது முகவரியோ லேண்ட்மார்க்கோ பின்கோடோ சொல்ல முடியாது',
+    'pudhu address theriyala adhanala veetu number street landmark pincode ippo solla mudiyadhu',
+    "I don't know the new house number and street yet",
+    'naya ghar number aur gali abhi pata nahi hai',
+    'नया मकान नंबर और गली अभी पता नहीं है',
+    'புது வீட்டு எண்ணும் தெருவும் இன்னும் தெரியல என்னால இப்போ சொல்ல முடியாது',
+    'puthu veetu number theriyadhu',
+    'I am still figuring out my new place, I have no house number or street yet',
+    'nayi jagah abhi dhoondh rahi hoon',
+    'நான் இன்னும் புது இடம் தேடிட்டு இருக்கேன்',
+    '400021 is no longer my pincode, and I do not know the new one yet',
+    'veettu number, street, landmark, 6-digit pincode edhuvum ippo solla mudiyadhu',
+    'मुझे 6 अंकों का पिनकोड नहीं पता',
+    'The pincode has 6 digits, I will check it',
+  ];
+  for (const text of texts)
+    for (const asked of ['address', 'house', 'pincode', 'landmark', undefined] as const) {
+      const a = extractAddress(text, asked, true, '108, Civil Lines');
+      assert.deepEqual([a?.line1, a?.landmark, a?.pincode].filter(Boolean), [], `${asked}: ${text}`);
+    }
+  assert.equal(extractAddress('near Main Road', 'landmark')?.landmark, 'Main Road'); // still a name
+});
+test('a message built to be slow (2,000 characters, the same words again and again) does not block the server', () => {
+  const parts = [
+    'house number|Ghar number 47|house number street landmark|street and pincode are|वही मकान नंबर|घर नंबर 47|और|வீட்டு எண்|தெருவும் சரியா',
+    "don't message|message mat|na karo|if I return|order panna|not tomorrow|before 5|10 to|400021|47,|near|ke paas|h.no.|landmark:|- |1 2 3",
+  ].flatMap((x) => x.split('|'));
+  for (const part of parts) {
+    const text = `${part} `.repeat(2000).slice(0, 1990),
+      start = performance.now();
+    understand(text, 'en', 'boAt', NOW);
+    extractAddress(text, 'address', true, '108, Civil Lines');
+    const ms = performance.now() - start;
+    assert.ok(ms < 2000, `${part}: ${Math.round(ms)} ms`);
+  }
 });

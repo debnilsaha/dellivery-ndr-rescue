@@ -1,0 +1,1084 @@
+tom_eve	en	Tomorrow evening works for me, please arrange the delivery then.
+tom_eve	en	Could you please deliver it tomorrow evening? I’ll be available.
+tom_eve	en	Tomorrow evening is fine. Please make sure the courier reaches me.
+tom_eve	en	Please send the parcel tomorrow evening, I’ll be at home.
+tom_eve	en	Tomorrow evening please. The delivery person didn’t come today, so kindly ensure it gets delivered then.
+tom_eve	hinglish	Kal shaam delivery kar dena please, aaj nahi aa paya toh.
+tom_eve	hinglish	Kal evening mein parcel chahiye, main ghar par rahunga.
+tom_eve	hinglish	Kal shaam ka time theek rahega. Please delivery attempt karna.
+tom_eve	hinglish	Haan, kal shaam bhej dijiye. Parcel receive kar lunga.
+tom_eve	hinglish	Kal shaam deliver karna please, is baar miss mat karna 🙏
+tom_eve	hi	कल शाम को डिलीवरी कर दीजिए।
+tom_eve	hi	कल शाम मेरे लिए ठीक रहेगा, कृपया पार्सल पहुंचा दें।
+tom_eve	hi	मुझे पार्सल कल शाम चाहिए, दिन में नहीं।
+tom_eve	hi	कल शाम भेज दीजिए प्लीज, घर पर मिल जाएगा।
+tom_eve	hi	कृपया कल शाम ही डिलीवरी कीजिए, पार्सल का इंतज़ार है।
+tom_eve	ta	நாளைக்கு சாயங்காலம் வந்தா நல்லா இருக்கும்.
+tom_eve	ta	நாளை மாலை 6 மணிக்கு மேல டெலிவரி பண்ணுங்க.
+tom_eve	ta	நாளைக்கு ஈவ்னிங் வீட்டுல இருப்பேன், பார்சலை அப்போ கொண்டு வாங்க.
+tom_eve	ta	நாளை சாயங்காலம் தான் சரியா இருக்கும். தயவுசெய்து அப்போ டெலிவரி பண்ணுங்க.
+tom_eve	ta	நாளைக்கு மாலை நேரத்துல பார்சல் கிடைக்குமா? அப்போ அனுப்பி வையுங்க.
+tom_eve	tanglish	Nalaiku evening delivery pannunga please.
+tom_eve	tanglish	Nalaiku evening parcel vandha nalla irukkum.
+tom_eve	tanglish	Nalaiku evening naan veetla iruppen, delivery arrange pannunga.
+tom_eve	tanglish	Please nalaiku evening deliver pannunga, inniku miss aayiduchu.
+tom_eve	tanglish	Nalaiku evening dhaan enakku convenient. Parcel anuppi vechudunga.
+dat_morn	en	Please deliver it day after tomorrow morning.
+dat_morn	en	Wednesday morning will be good. Please make sure it reaches me then.
+dat_morn	en	Can you send the parcel on Wednesday morning? I’ll be available.
+dat_morn	en	Day after tomorrow morning works for me. Please arrange delivery.
+dat_morn	en	Please deliver on Wednesday in the morning, thanks.
+dat_morn	hinglish	Parso subah deliver kar dena please.
+dat_morn	hinglish	Mujhe parcel parso morning mein chahiye.
+dat_morn	hinglish	Parso subah ghar par mil jaunga, delivery bhej dijiye.
+dat_morn	hinglish	Please parso subah hi delivery arrange karna, parcel zaroor chahiye.
+dat_morn	hinglish	Parso subah theek rahega. Is baar delivery miss mat karna 🙏
+dat_morn	hi	परसों सुबह भेज दीजिएगा।
+dat_morn	hi	मुझे पार्सल परसों सुबह चाहिए, कृपया।
+dat_morn	hi	परसों सुबह घर पर मिल जाएगा, उसी समय डिलीवरी करवा दीजिए।
+dat_morn	hi	बुधवार सुबह डिलीवरी कर दें, धन्यवाद।
+dat_morn	hi	हाँ, परसों सुबह ठीक रहेगा।
+dat_morn	ta	நாளை மறுநாள் காலை பார்சலை கொண்டு வந்து தர முடியுமா?
+dat_morn	ta	புதன்கிழமை காலையில் டெலிவரி பண்ணுங்க, நான் வீட்டில் இருப்பேன்.
+dat_morn	ta	நாளை மறுநாள் காலைதான் வசதி. அந்த நேரத்துக்கு அனுப்பிவிடுங்க.
+dat_morn	ta	புதன்கிழமை காலை பார்சல் வந்தா நல்லா இருக்கும்.
+dat_morn	ta	நாளை மறுநாள் காலையில டெலிவரி பண்ணிடுங்க.
+dat_morn	tanglish	Naalaikku adutha naal morning parcel deliver pannunga please.
+dat_morn	tanglish	Wednesday morning veetla iruppen, parcel anuppunga.
+dat_morn	tanglish	Wednesday kaalaila delivery try pannunga. Naan receive pannikiren.
+dat_morn	tanglish	Day after tomorrow morning kandippa delivery pannunga, inniku varala parcel.
+dat_morn	tanglish	Wednesday morning delivery pannunga pls, parcel romba urgent.
+thu_noon	en	Thursday afternoon works for me, please deliver then.
+thu_noon	en	Please come on Thursday in the afternoon. I’ll be home.
+thu_noon	en	Thursday afternoon is good. Kindly make sure the parcel reaches me then.
+thu_noon	en	Can you deliver it Thursday afternoon? That would be convenient.
+thu_noon	en	Thursday afternoon please, I need the parcel then.
+thu_noon	hinglish	Thursday afternoon please, ghar par mil jayega.
+thu_noon	hinglish	Parcel Thursday ko afternoon mein deliver kar dena please.
+thu_noon	hinglish	Thursday afternoon suit karega. Is baar delivery miss mat karna.
+thu_noon	hinglish	Mujhe parcel Thursday ki afternoon mein chahiye, please confirm kar dena.
+thu_noon	hinglish	Thursday afternoon bhej dijiye, main available rahunga.
+thu_noon	hi	गुरुवार दोपहर को घर पर मिल जाएगा, कृपया उसी समय डिलीवरी कर दीजिए।
+thu_noon	hi	जी, गुरुवार की दोपहर ठीक रहेगी।
+thu_noon	hi	गुरुवार को दोपहर में भेज दीजिए, मैं पार्सल ले लूंगा।
+thu_noon	hi	मुझे पार्सल गुरुवार दोपहर चाहिए, कृपया डिलीवरी उसी समय रखें।
+thu_noon	hi	गुरुवार की दोपहर डिलीवरी करवा दीजिए, उस समय मैं उपलब्ध रहूंगा।
+thu_noon	ta	வியாழக்கிழமை பிற்பகல் வந்தா வீட்டில் இருப்பேன்.
+thu_noon	ta	வியாழக்கிழமை பிற்பகல்ல பார்சலை டெலிவரி பண்ணுங்க.
+thu_noon	ta	வியாழக்கிழமை பிற்பகல் சரியாக இருக்கும், அப்போ அனுப்புங்க.
+thu_noon	ta	வியாழக்கிழமை பிற்பகல் டெலிவரி பண்ண முடியுமா? அந்த நேரம் நான் வீட்டில் இருப்பேன்.
+thu_noon	ta	வியாழக்கிழமை பிற்பகல்ல கொண்டு வந்து கொடுங்க ப்ளீஸ்.
+thu_noon	tanglish	Thursday afternoon veetla iruppen, parcel kondu vandhu kudunga please.
+thu_noon	tanglish	Enakku Thursday afternoon delivery convenient ah irukkum. Please arrange pannunga.
+thu_noon	tanglish	Thursday afternoon parcel vandha nalla irukkum, naan receive pannikiren.
+thu_noon	tanglish	Thursday afternoon delivery pannunga. Courier miss aayiduchu, indha thadava call pannitu vaanga please.
+thu_noon	tanglish	Thursday afternoon dhaan enakku parcel vaanga mudiyum. Andha time la deliver pannunga, thanks.
+today_eve	en	Today evening works for me, please deliver it then.
+today_eve	en	Please send the courier today in the evening. I’ll be available.
+today_eve	en	Today evening only, please. The parcel is urgent.
+today_eve	en	Can you deliver it today evening? I’ll be at home.
+today_eve	en	Today evening would be best, kindly make sure it reaches.
+today_eve	hinglish	Aaj evening deliver kar dijiye please, main ghar par rahunga.
+today_eve	hinglish	Aaj shaam ko hi chahiye parcel, please arrange kar do.
+today_eve	hinglish	Please aaj evening mein bhej dena, delivery miss ho gayi thi.
+today_eve	hinglish	Aaj ke liye evening suit karega. Parcel ghar par de dena.
+today_eve	hinglish	Aaj shaam delivery karwa do na, parcel urgently chahiye.
+today_eve	hi	आज शाम को ही पार्सल भेज दीजिए।
+today_eve	hi	जी, आज शाम घर पर रहूँगी। कृपया आज ही डिलीवर करवा दें।
+today_eve	hi	आज शाम को डिलीवरी कर सकते हैं? पार्सल आज ही चाहिए।
+today_eve	hi	अभी तक डिलीवरी नहीं हुई है। आज शाम जरूर भेज दीजिए, घर पर मिल जाऊँगा।
+today_eve	hi	आज शाम पार्सल पहुँचा दीजिए प्लीज़, आज ही चाहिए।
+today_eve	ta	இன்னைக்கே மாலை வந்தா நல்லா இருக்கும்
+today_eve	ta	இன்று மாலை டெலிவரி பண்ணிடுங்க, பார்சல் வேணும்
+today_eve	ta	இன்னைக்கு ஈவ்னிங் வீட்டில இருப்பேன், கொண்டு வந்துடுங்க
+today_eve	ta	இன்று மாலை பார்சலை அனுப்ப முடியுமா? கண்டிப்பா வாங்கிக்கிறேன்
+today_eve	ta	இன்னைக்கே மாலை டெலிவரி பண்ணுங்க ப்ளீஸ், பார்சல் அவசரமா தேவை
+today_eve	tanglish	Inniku evening vandhu kudunga please.
+today_eve	tanglish	Inniku evening parcel venum, naan veetla iruppen.
+today_eve	tanglish	Inniku evening delivery panna mudiyuma? Romba naal wait panren.
+today_eve	tanglish	Inniku evening parcel deliver pannunga. Miss aagama paathukonga please.
+today_eve	tanglish	Inniku evening dhaan convenient, parcel-a kondu vandhu kudunga.
+wed_clock	en	Please deliver it on Wednesday at 6 pm.
+wed_clock	en	Wednesday, between 5 and 7 pm would be good for me.
+wed_clock	en	Can you send it on Wednesday around 6:30 pm?
+wed_clock	en	I’ll be available Wednesday after 5 pm, please arrange the delivery then.
+wed_clock	en	Wednesday at 7 pm works. Please make sure the parcel reaches me.
+wed_clock	hinglish	Wednesday ko 6 pm parcel bhej dena please.
+wed_clock	hinglish	Mujhe Wednesday 7 baje suit karega, delivery usi time rakhna.
+wed_clock	hinglish	Wednesday ko 5:30 pm ke aas paas aa sakte ho kya?
+wed_clock	hinglish	Wednesday 6 se 8 pm ke beech deliver kar dena, main available rahunga.
+wed_clock	hinglish	Wednesday ko 7:15 pm par parcel mil jayega, please note kar lo.
+wed_clock	hi	बुधवार शाम ६ बजे पार्सल भेज दीजिए, मैं मिल जाऊँगा।
+wed_clock	hi	बुधवार को शाम ५:३० बजे ठीक रहेगा।
+wed_clock	hi	जी, बुधवार शाम ७ बजे डिलीवरी करवा दीजिए।
+wed_clock	hi	बुधवार शाम ६ से ८ बजे के बीच आ जाएँ तो अच्छा रहेगा।
+wed_clock	hi	बुधवार शाम ५ बजे के बाद पार्सल दे दीजिएगा प्लीज़।
+wed_clock	ta	புதன்கிழமை மாலை 6 மணிக்கு பார்சல் கொண்டு வந்தா சரியா இருக்கும்.
+wed_clock	ta	புதன்கிழமை மாலை 7 மணிக்கு டெலிவரி பண்ணுங்க, நான் வாங்கிக்கிறேன்.
+wed_clock	ta	புதன்கிழமை மாலை 5 மணிக்கு மேல கொண்டு வர முடியுமா?
+wed_clock	ta	புதன்கிழமை மாலை 5 முதல் 8 மணிக்குள் வந்தா நல்லா இருக்கும்.
+wed_clock	ta	புதன்கிழமை மாலை 6 மணியளவில் பார்சல் வந்தா வசதியா இருக்கும்.
+wed_clock	tanglish	Wednesday 6 pm ku parcel kondu vandhudunga please.
+wed_clock	tanglish	Budhan kizhamai 7 mani ku delivery pannunga, naan iruppen.
+wed_clock	tanglish	Wednesday 5:30 pm ku veetla iruppen. Andha time try pannunga.
+wed_clock	tanglish	Wednesday 8 pm ku parcel venum, please arrange pannunga.
+wed_clock	tanglish	Budhan 6:30 pm ku deliver pannunga. Miss pannama vandhudunga.
+tue_clock	en	Please deliver tomorrow around 9 in the morning.
+tue_clock	en	Tomorrow at 10 am would be good, please make sure someone comes.
+tue_clock	en	Can you send it tomorrow before 11 am? I need the parcel urgently.
+tue_clock	en	Tomorrow morning at 8:30 works for me, please.
+tue_clock	en	Please try again tomorrow, around 10:30 am. I will be home.
+tue_clock	hinglish	Kal subah 9 baje parcel deliver kar dena please.
+tue_clock	hinglish	Kal around 10 AM ghar pe mil jaunga, parcel bhej dijiye.
+tue_clock	hinglish	Haan, kal subah 11 se pehle aa jana. Parcel zaroor chahiye.
+tue_clock	hinglish	Kal morning 9:30 baje delivery karwa do, main available rahunga.
+tue_clock	hinglish	Kal 10 baje ke aas-paas bhej dena please, parcel receive kar lunga.
+tue_clock	hi	कल सुबह 9 बजे डिलीवरी कर दीजिए, मैं घर पर रहूँगा।
+tue_clock	hi	मुझे पार्सल कल सुबह करीब 10 बजे चाहिए, कृपया उसी समय भेजें।
+tue_clock	hi	कल सुबह 11 बजे से पहले पहुँचा दीजिएगा, प्लीज़।
+tue_clock	hi	जी, कल सुबह 8:30 बजे दे दीजिए।
+tue_clock	hi	कल सुबह 10:30 बजे डिलीवर कर सकते हैं? पार्सल ज़रूरी है।
+tue_clock	ta	நாளைக்கு காலை 9 மணிக்கு பார்சல் கொண்டு வந்துடுங்க.
+tue_clock	ta	நாளைக்கு காலை சுமார் 10 மணிக்கு டெலிவரி பண்ண முடியுமா?
+tue_clock	ta	நாளைக்கு காலை 11 மணிக்கு முன்னாடி வந்தா நல்லா இருக்கும்.
+tue_clock	ta	நாளைக்கு காலை 8:30க்கு வீட்டில் இருப்பேன், பார்சலைக் கொண்டு வந்துடுங்க.
+tue_clock	ta	நாளைக்கு காலை 10:30 மணிக்கு டெலிவரி பண்ணுங்க ப்ளீஸ்.
+tue_clock	tanglish	Naalaiku kaalaila 9 manikku delivery pannunga please.
+tue_clock	tanglish	Naalaiku 10 mani pakkathula parcel vandha nalla irukkum.
+tue_clock	tanglish	Naalaiku morning 11 manikku munnaadi deliver panna mudiyuma?
+tue_clock	tanglish	Naalaiku kaalaila 8:30 ku veetla iruppen, parcel anuppunga.
+tue_clock	tanglish	Naalaiku 9:30 manikku delivery try pannunga. Parcel romba thevai, miss pannidatheenga please.
+not_tom	en	Please deliver it the day after tomorrow in the evening. I won’t be home tomorrow.
+not_tom	en	Day after tomorrow evening would be best, please. I have work tomorrow.
+not_tom	en	Can you bring my parcel the day after tomorrow evening? Tomorrow I’ll be out all day.
+not_tom	en	The day after tomorrow in the evening, please. Don’t send it tomorrow, I’m not available.
+not_tom	en	Please arrange delivery for the day after tomorrow evening. I have an appointment tomorrow.
+not_tom	hinglish	Parso, 23 December ko evening mein deliver kar dijiye please. Kal office mein rahunga, ghar par koi nahi hoga.
+not_tom	hinglish	Mujhe parcel parso 23 December ki shaam ko chahiye. Kal possible nahi hai, main travel kar raha hoon.
+not_tom	hinglish	Parso evening mein bhej dena please, 23 December. Kal ghar pe nahi mil paunga.
+not_tom	hinglish	Wednesday, 23 December ko shaam mein delivery karwa dijiye. Kal meri meeting hai aur ghar pe koi nahi hoga.
+not_tom	hinglish	Parso 23 December ko evening mein parcel mil sakta hai? Kal receive karna possible nahi, main kaam se bahar rahunga.
+not_tom	hi	परसों शाम को डिलीवरी कर दीजिए, आज नहीं हो पाएगा।
+not_tom	hi	कल मैं घर पर नहीं रहूँगा, कृपया परसों शाम को पार्सल भेजिए।
+not_tom	hi	परसों शाम ठीक रहेगा। घर पर मिल जाऊँगा।
+not_tom	hi	कल मेरी ड्यूटी है, इसलिए परसों शाम को डिलीवरी कर दीजिएगा।
+not_tom	hi	परसों शाम को ही भेजना, कृपया। दिन में घर पर कोई नहीं रहेगा।
+not_tom	ta	நாளை மறுநாள் மாலை பார்சலை கொண்டு வந்து கொடுக்க முடியுமா?
+not_tom	ta	நாளைக்கு வீட்டில் யாரும் இருக்க மாட்டாங்க. நாளை மறுநாள் மாலை டெலிவரி பண்ணுங்க.
+not_tom	ta	நாளை மறுநாள் மாலையில்தான் வீட்டில் இருப்பேன், அப்போ பார்சலை கொண்டு வந்துடுங்க.
+not_tom	ta	நாளைக்கு வெளியே போக வேண்டியிருக்கு. நாளை மறுநாள் மாலை பார்சல் வந்தா வாங்கிக்கிறேன்.
+not_tom	ta	நாளை மறுநாள் மாலை டெலிவரி பண்ணிடுங்க ப்ளீஸ். அப்போதான் நான் வீட்டில் இருப்பேன்.
+not_tom	tanglish	Wednesday evening delivery pannunga please. Naalaiku veetla yaarum irukka maatom.
+not_tom	tanglish	Naalaiku office-la iruppen, so parcel Wednesday evening kondu vandhu kudunga.
+not_tom	tanglish	Wednesday evening dhaan convenient, please delivery arrange pannunga.
+not_tom	tanglish	Wednesday evening parcel venum. Naalaiku possible illa, family function irukku.
+not_tom	tanglish	Wednesday evening-ku delivery pannidunga, andha time veetla iruppen. Thanks!
+day_only	en	Wednesday works for me.
+day_only	en	Please deliver it on Wednesday.
+day_only	en	Wednesday is fine, kindly send the courier then.
+day_only	en	Can you bring my parcel on Wednesday?
+day_only	en	I need the parcel on Wednesday, please make sure it reaches me.
+day_only	hinglish	Wednesday ko deliver kar dena please.
+day_only	hinglish	Mujhe parcel Wednesday chahiye, please arrange kar dijiye.
+day_only	hinglish	Wednesday theek rahega, us din delivery karwa do.
+day_only	hinglish	Please Wednesday ko hi bhejna, parcel receive kar lunga.
+day_only	hinglish	Wednesday ko delivery kar dena yaar, parcel kaafi zaroori hai.
+day_only	hi	बुधवार को डिलीवरी कर दीजिए, कृपया।
+day_only	hi	मुझे पार्सल बुधवार को चाहिए।
+day_only	hi	बुधवार को भेज देना, मैं पार्सल ले लूंगा।
+day_only	hi	कृपया मेरा पार्सल बुधवार को पहुंचा दें।
+day_only	hi	बुधवार ठीक रहेगा, उसी दिन डिलीवरी कर दीजिए।
+day_only	ta	புதன்கிழமை பார்சலை கொண்டு வந்துடுங்க.
+day_only	ta	எனக்கு புதன்கிழமைதான் வசதியா இருக்கும், அன்னிக்கு டெலிவரி பண்ணுங்க.
+day_only	ta	புதன்கிழமை அனுப்பி வச்சிடுங்க ப்ளீஸ்.
+day_only	ta	சரி, பார்சல் புதன்கிழமை வந்தா நல்லா இருக்கும்.
+day_only	ta	புதன்கிழமை டெலிவரி பண்ணுங்க. பார்சலுக்காக காத்திருக்கேன்.
+day_only	tanglish	Wednesday parcel anuppunga please
+day_only	tanglish	Enakku Wednesday delivery venum, thanks
+day_only	tanglish	Wednesday vandhu parcel kudunga
+day_only	tanglish	Wednesday veetla iruppen, parcel deliver pannidunga
+day_only	tanglish	Wednesday delivery arrange pannunga. Miss aagama paathukonga
+time_only	en	Only evening is suitable for delivery.
+time_only	en	I’ll be home in the evening, please come then.
+time_only	en	Evening only, I’m not available during the day.
+time_only	en	Please deliver in the evening. That’s the only time I can be at home.
+time_only	en	Can you send it in the evening? I’ll be home only then.
+time_only	hinglish	Main sirf shaam ko ghar par hota hoon, please evening mein delivery kar dena.
+time_only	hinglish	Evening hi suit karegi, usi time parcel bhej dijiye.
+time_only	hinglish	Shaam ko aa jaiye, main ghar par mil jaunga. Din mein available nahi hoon.
+time_only	hinglish	Please delivery evening mein karna, main sirf usi waqt ghar pe hoti hoon.
+time_only	hinglish	Bas shaam ka time possible hai mere liye, courier usi time bhej dena.
+time_only	hi	मैं शाम को ही घर पर रहता हूँ, कृपया शाम में ही डिलीवरी करें।
+time_only	hi	मेरे लिए सिर्फ शाम का समय ठीक रहेगा।
+time_only	hi	दिन की बात अभी नहीं कह सकती, लेकिन मैं घर पर सिर्फ शाम को मिलूँगी।
+time_only	hi	शाम में ही आना, मैं उसी समय घर पर रहूँगा।
+time_only	hi	जी, डिलीवरी शाम को ही कर दीजिएगा। दिन में घर पर कोई नहीं रहता।
+time_only	ta	நான் மாலைலதான் வீட்டில் இருப்பேன். மாலைல கொண்டு வந்து கொடுங்க.
+time_only	ta	எனக்கு மாலை நேரம்தான் சரியா இருக்கும், அப்போ டெலிவரி பண்ணுங்க.
+time_only	ta	மாலைல மட்டும் தான் வீட்டில் இருப்பேன். அதனால மாலைல அனுப்புங்க.
+time_only	ta	மாலை நேரத்துல கொடுத்தா வசதியா இருக்கும், அப்போதான் நான் இருப்பேன்.
+time_only	ta	மாலைலதான் எனக்கு டெலிவரி வாங்க முடியும். வேற நேரம் முடியாது.
+time_only	tanglish	Naan evening la dhaan veetla iruppen, appo delivery pannunga.
+time_only	tanglish	Evening is fine, please deliver then.
+time_only	tanglish	Evening la mattum dhaan iruppen. Please arrange pannunga.
+time_only	tanglish	Saayankaalam vandhu kudunga, naan veetla iruppen.
+time_only	tanglish	Evening slot enakku suit aagum. Thanks.
+tom_eve	en	Tomorrow evening works for me. Please deliver it then.
+tom_eve	en	Please send it tomorrow evening, I’ll be home.
+tom_eve	en	Tomorrow evening is fine. Kindly make sure the parcel reaches this time.
+tom_eve	en	I can receive it tomorrow evening. Please arrange delivery.
+tom_eve	en	Tomorrow evening please, the courier didn’t come today.
+tom_eve	hinglish	Kal shaam deliver kar dena please, main available rahunga.
+tom_eve	hinglish	Kal evening mein parcel bhej dijiye, ghar par mil jaunga.
+tom_eve	hinglish	Kal shaam ko delivery karwa do, aaj nahi aa paya toh koi baat nahi.
+tom_eve	hinglish	Kal evening suit karega, please parcel usi time le aana.
+tom_eve	hinglish	Kal shaam delivery chahiye. Please confirm kar dena.
+tom_eve	hi	कल शाम को दे दीजिएगा।
+tom_eve	hi	जी, पार्सल कल शाम पहुँचा दीजिए।
+tom_eve	hi	कल शाम घर पर मिल जाएगा, कृपया तब भेजें।
+tom_eve	hi	आज डिलीवरी नहीं हो पाई तो कल शाम कर दीजिए, धन्यवाद।
+tom_eve	hi	कल शाम ही चाहिए, कृपया उसी समय डिलीवरी कीजिए।
+tom_eve	ta	நாளைக்கு சாயங்காலம் வந்தா நல்லா இருக்கும்
+tom_eve	ta	நாளைக்கு ஈவ்னிங் டெலிவரி பண்ணுங்க
+tom_eve	ta	நாளை மாலை நேரத்துல பார்சல் கிடைக்குமா? அப்போ நான் வீட்டுல இருப்பேன்
+tom_eve	ta	நாளைக்கு சாயங்காலம் தான் வேணும், தயவு செஞ்சு அந்த நேரத்துக்கு அனுப்புங்க
+tom_eve	ta	நாளைக்கு மாலையில கொண்டு வந்து குடுங்க. பார்சல் இன்னும் வரல
+tom_eve	tanglish	Naalaikku evening parcel deliver pannunga please.
+tom_eve	tanglish	Naalaikku saayankaalam veetla iruppen, parcel kondu vandhu kudunga.
+tom_eve	tanglish	Parcel naalaikku evening delivery pannunga. Inniku vara mudiyala nu puriyudhu, naalaikku kandippa venum.
+tom_eve	tanglish	Naalaikku evening vandhu kudunga, naan receive pannikiren.
+tom_eve	tanglish	Naalaikku evening delivery pannunga please, parcel romba mukkiyam.
+dat_morn	en	Please deliver it day after tomorrow in the morning.
+dat_morn	en	Wednesday morning will be fine, please make sure it reaches me.
+dat_morn	en	Day after tomorrow morning works for me. Please try to deliver it then.
+dat_morn	en	Please arrange delivery for Wednesday morning. I have been waiting for this parcel.
+dat_morn	hinglish	Wednesday morning mere liye theek rahega, parcel bhej dijiye.
+dat_morn	hinglish	Parso morning ghar par mil jaunga, please delivery karwa dena.
+dat_morn	hinglish	Haan, parso subah kaafi sahi rahega. Please note kar lo.
+dat_morn	hinglish	Parcel parso subah hi chahiye, us time main available rahunga.
+dat_morn	hi	परसों सुबह घर पर मिल जाएगा, कृपया उसी समय डिलीवरी कर दीजिए।
+dat_morn	hi	जी, पार्सल परसों सुबह पहुंचा दीजिएगा।
+dat_morn	hi	परसों सुबह डिलीवरी हो सकती है? उस समय मैं घर पर रहूंगा।
+dat_morn	hi	मुझे पार्सल परसों सुबह चाहिए, कृपया डिलीवरी फिर से तय कर दें।
+dat_morn	hi	परसों सुबह भेज दीजिए ना, पिछली बार पार्सल नहीं आया था।
+dat_morn	ta	நாளை மறுநாள் காலை பார்சலை டெலிவரி பண்ண முடியுமா?
+dat_morn	ta	புதன்கிழமை காலை கொண்டு வந்து கொடுங்க, பார்சல் வேணும்.
+dat_morn	ta	நாளை மறுநாள் காலையில வீட்டில இருப்பேன். அப்போ டெலிவரி பண்ணுங்க.
+dat_morn	ta	புதன்கிழமை காலை பார்சல் கிடைச்சா நல்லா இருக்கும்.
+dat_morn	ta	நாளை மறுநாள் காலை டெலிவரி பண்ணிடுங்க ப்ளீஸ்.
+dat_morn	tanglish	Budhan kizhamai morning parcel deliver pannunga please.
+dat_morn	tanglish	Wednesday kaalaila veetla iruppen, parcel anuppunga.
+dat_morn	tanglish	Budhan kaalaila delivery try pannunga. Naan receive pannikiren.
+dat_morn	tanglish	Wednesday morning parcel venum, please arrange pannidunga.
+dat_morn	tanglish	Budhan kizhamai kaalaila deliver pannunga. Andha time naan veetla iruppen.
+thu_noon	en	Thursday afternoon works for me. Please deliver then.
+thu_noon	en	Can you please try again on Thursday afternoon? I’ll be available.
+thu_noon	en	Thursday afternoon please. Make sure the delivery person calls when nearby.
+thu_noon	en	I want the parcel delivered on Thursday in the afternoon. Please arrange it.
+thu_noon	en	Thursday afternoon is fine. The courier did not come, so kindly ensure it reaches me then.
+thu_noon	hinglish	Thursday afternoon theek rahega, please tab deliver kar dena.
+thu_noon	hinglish	Guruvaar afternoon mein ghar par rahunga, parcel bhej dijiye.
+thu_noon	hinglish	Thursday ko dopahar ke baad delivery kar dena please.
+thu_noon	hinglish	Haan, Thursday afternoon suit karta hai. Please parcel deliver karwa dijiye.
+thu_noon	hinglish	Thursday afternoon hi chahiye parcel, please is baar miss mat karna.
+thu_noon	hi	गुरुवार के दिन दोपहर में भेज देना।
+thu_noon	hi	मैं गुरुवार दोपहर उपलब्ध रहूँगा, पार्सल उसी समय पहुँचा दें।
+thu_noon	hi	गुरुवार दोपहर का समय ठीक रहेगा, कृपया डिलीवरी करवा दीजिए।
+thu_noon	hi	पार्सल गुरुवार की दोपहर में चाहिए, उस समय मैं घर पर रहूँगी।
+thu_noon	ta	வியாழக்கிழமை பிற்பகலில் பார்சலை கொண்டு வந்துடுங்க.
+thu_noon	ta	வியாழக்கிழமை மதியத்துக்குப் பிறகு டெலிவரி பண்ண முடியுமா?
+thu_noon	ta	எனக்கு வியாழக்கிழமை பிற்பகல் வசதியா இருக்கும். அன்னைக்கு அனுப்புங்க.
+thu_noon	ta	வியாழக்கிழமை பிற்பகலில் வீட்டில் இருப்பேன், பார்சலை அப்போ கொடுத்துடுங்க.
+thu_noon	ta	வியாழக்கிழமை பிற்பகல் டெலிவரி பண்ணுங்க ப்ளீஸ்.
+thu_noon	tanglish	Thursday afternoon veetla iruppen, appo parcel kondu vandhu kudunga please.
+thu_noon	tanglish	Enakku Thursday afternoon delivery convenient. Andha time-la parcel receive pannikiren.
+thu_noon	tanglish	Thursday afternoon deliver pannunga, naan address-la iruppen.
+thu_noon	tanglish	Thursday afternoon parcel anuppunga please, delivery miss aagama paathukonga.
+thu_noon	tanglish	Thursday afternoon dhaan suit aagum. Parcel-a appo deliver pannidunga.
+today_eve	en	Today evening works for me, please arrange the delivery.
+today_eve	en	I need it today in the evening. Please ask the delivery person to come.
+today_eve	en	Today evening only, please. I’ll be at home.
+today_eve	en	Can you deliver it today evening? The courier didn't reach me earlier.
+today_eve	en	Please send it today evening, I need the parcel urgently.
+today_eve	hinglish	Aaj shaam deliver kar dijiye please.
+today_eve	hinglish	Aaj evening mein parcel chahiye, ghar par mil jayega.
+today_eve	hinglish	Aaj shaam hi bhej dena, please. Kal tak wait nahi kar sakta.
+today_eve	hinglish	Ji, aaj shaam delivery karwa dijiye. Main available rahunga.
+today_eve	hinglish	Aaj shaam deliver kar do na, parcel zaroori hai.
+today_eve	hi	आज शाम को ही पार्सल पहुँचा दीजिए, कृपया।
+today_eve	hi	आज शाम घर पर रहूँगा, डिलीवरी आज ही करवा दें।
+today_eve	hi	आज शाम में भेज दीजिएगा, पार्सल जल्दी चाहिए।
+today_eve	hi	आज शाम को डिलीवरी चाहिए, कृपया इस बार पहुँचा दें।
+today_eve	hi	आज शाम ही दे जाना, पार्सल अभी तक नहीं आया है।
+today_eve	ta	இன்னைக்கு மாலை வீட்டில் இருப்பேன், அப்போ பார்சலை கொண்டு வந்து கொடுங்க.
+today_eve	ta	இன்று சாயங்காலம் டெலிவரி பண்ணுங்க. அப்பதான் வாங்கிக்க முடியும்.
+today_eve	ta	இன்னைக்கு ஈவ்னிங் வந்தா நல்லா இருக்கும், பார்சல் எனக்கு அவசரம்.
+today_eve	ta	இன்று மாலைதான் வசதியா இருக்கும். தயவுசெய்து பார்சலை கொண்டு வந்துடுங்க.
+today_eve	ta	இன்னைக்கு சாயங்காலம் பார்சலை டெலிவரி பண்ண முடியுமா? வீட்டிலேயே இருப்பேன்.
+today_eve	tanglish	Inniku evening parcel deliver pannunga please.
+today_eve	tanglish	Inniku evening dhaan naan iruppen, parcel anuppunga.
+today_eve	tanglish	Please inniku evening delivery arrange pannunga. Parcel romba urgent.
+today_eve	tanglish	Inniku evening veetla iruppen. Appo parcel kondu vandhu kudunga.
+today_eve	tanglish	Courier inniku evening vandha nalla irukkum, please deliver pannunga.
+wed_clock	en	Wednesday at 6 pm will be good, please deliver then.
+wed_clock	en	Can you send it on Wednesday around 7? I will be available.
+wed_clock	en	Wednesday, anytime between 5 and 8 pm works for me.
+wed_clock	en	Please try again on Wednesday after 5:30 pm. I’ll be home.
+wed_clock	en	Wednesday at 6:30 pm would suit me. Please make sure the courier comes then.
+wed_clock	hinglish	Wednesday 6 PM ke aas paas deliver kar dena please.
+wed_clock	hinglish	Mera parcel Wednesday ko 7 baje bhej dijiye, main available rahunga.
+wed_clock	hinglish	Wednesday 5:30 PM theek rahega, please is baar deliver kar dena.
+wed_clock	hinglish	Wednesday 6 se 8 PM ke beech aa sakte ho? Parcel receive kar lunga.
+wed_clock	hinglish	Wednesday ko 7:30 PM par delivery kar dena, thanks.
+wed_clock	hi	बुधवार शाम ६ बजे दे दीजिएगा।
+wed_clock	hi	बुधवार को शाम ७ बजे डिलीवरी करवा दें, कृपया।
+wed_clock	hi	बुधवार शाम ५ से ७ बजे के बीच आ जाइएगा।
+wed_clock	hi	बुधवार शाम करीब ६:३० बजे पार्सल मिल जाएगा।
+wed_clock	hi	बुधवार शाम ८ बजे तक पहुँचा देंगे क्या?
+wed_clock	ta	புதன்கிழமை 6 மணிக்கு பார்சல் கொண்டு வந்துடுங்க.
+wed_clock	ta	புதன்கிழமை 7 மணிக்கு வீட்டில் இருப்பேன், அப்போ டெலிவரி பண்ணுங்க.
+wed_clock	ta	புதன்கிழமை 5:30க்கு வர முடியுமா? பார்சல் வாங்கிக்கிறேன்.
+wed_at_8	ta	புதன்கிழமை 8 மணிக்கு டெலிவரி செய்யுங்க ப்ளீஸ்.
+wed_clock	ta	புதன்கிழமை 6:30க்கு அனுப்புங்க, அந்த நேரம் நான் இருப்பேன்.
+wed_clock	tanglish	Wednesday 6 PM ku parcel deliver pannunga, please.
+wed_clock	tanglish	Wednesday 7 mani ku naan iruppen. Andha time ku kondu vandhudunga.
+wed_clock	tanglish	Wednesday 5:30 PM ku delivery arrange panna mudiyuma?
+wed_clock	tanglish	Wednesday 6:30 PM ku parcel venum, address la iruppen.
+wed_clock	tanglish	Wednesday 8 PM ku deliver pannunga. Konjam late aanaalum parava illa.
+tue_clock	en	Tomorrow at 9 am please, I will be at home.
+tue_clock	en	Can you deliver tomorrow around 10 in the morning?
+tue_clock	en	Please send it tomorrow before 11 am. I need the parcel urgently.
+tue_clock	en	Tomorrow at 8:30 am would be good. Kindly make sure it reaches me.
+tue_clock	en	Yes, tomorrow at 10:30 am works for me.
+tue_clock	hinglish	Kal subah 9 baje deliver kar dena please, parcel chahiye.
+tue_clock	hinglish	Kal morning around 10 baje ghar par mil jaunga. Please try karna.
+tue_clock	hinglish	Parcel kal hi chahiye, subah 11 se pehle aa jana.
+tue_clock	hinglish	Kal subah 8:30 ke aas paas delivery kar sakte ho? Main available rahunga.
+tue_clock	hinglish	Kal morning 10:30 baje bhej dena please, aaj delivery nahi ho payi.
+tue_clock	hi	कल सुबह 9 बजे आ जाइए, पार्सल चाहिए।
+tue_clock	hi	मुझे कल सुबह करीब 10 बजे डिलीवरी चाहिए, कृपया उसी समय भेजें।
+tue_clock	hi	कल सुबह 11 बजे से पहले पहुँचा दीजिए, पार्सल जरूरी है।
+tue_clock	hi	कल सुबह 8 बजे दे देना, घर पर मिल जाऊँगी।
+tue_clock	hi	कृपया कल सुबह 10:30 बजे पार्सल लेकर आइए।
+tue_clock	ta	நாளைக்கு காலை 10 மணியளவில் டெலிவரி பண்ண முடியுமா? வீட்டில இருப்பேன்.
+tue_clock	ta	நாளைக்கு காலை 11 மணிக்கு முன்னாடி பார்சலைக் கொண்டு வந்து கொடுங்க ப்ளீஸ்.
+tue_clock	ta	நாளைக்கு காலை 8 மணிக்கு வந்தா நல்லா இருக்கும். பார்சலுக்காக வீட்டிலேயே இருப்பேன்.
+tue_clock	ta	நாளைக்கு காலை 10:30க்கு டெலிவரி பண்ணுங்க. இந்த முறை வந்துடுங்க ப்ளீஸ்.
+tue_clock	tanglish	Naalaiku kaalaila 9 manikku parcel kondu vandhudunga please.
+tue_clock	tanglish	Naalaiku morning 10 mani ku delivery pannunga, naan veetla iruppen.
+tue_clock	tanglish	Naalaiku kaalaila 8:30 ku vandha nalla irukkum.
+tue_clock	tanglish	Naalaiku 11 manikku munnaadi delivery pannunga please.
+tue_clock	tanglish	Naalaiku kaalaila around 10:30 ku parcel deliver pannunga.
+not_tom	en	Wednesday evening will be good for delivery. I won't be available tomorrow as I have to go to office.
+not_tom	en	Please deliver it the day after tomorrow in the evening. Tomorrow I’ll be out for work.
+not_tom	en	Could you arrange delivery for Wednesday evening, please? I won't be home tomorrow.
+not_tom	en	Tomorrow is not possible, I have a hospital appointment. Please bring the parcel on Wednesday evening.
+not_tom	en	Wednesday evening works for me. Kindly make sure the courier comes then, I have been waiting for this parcel.
+not_tom	hinglish	Wednesday 23 December ko evening mein deliver kar dijiye please, aaj ghar par nahi hoon.
+not_tom	hinglish	Kal possible nahi hai, office jaana hai. Wednesday 23 December shaam ko parcel bhej dena.
+not_tom	hinglish	Wednesday evening mein delivery ho sakti hai? 23 December ko main ghar par rahunga.
+not_tom	hinglish	Please Wednesday 23 December ko shaam mein hi deliver karna, uss time ghar pe mil jaunga.
+not_tom	hinglish	Kal main available nahi rahungi, isliye Wednesday 23 December evening mein parcel bhej dena. Thanks
+not_tom	hi	बुधवार शाम को भेज दीजिए, आज डिलीवरी नहीं हो पाई तो उस दिन मैं घर पर रहूँगा।
+not_tom	hi	कल मुमकिन नहीं है, ऑफिस जाना है। परसों शाम पार्सल दे दीजिएगा।
+not_tom	hi	परसों शाम ठीक रहेगा। कृपया उसी दिन डिलीवरी करवा दें।
+not_tom	hi	कल घर पर कोई नहीं होगा, इसलिए बुधवार शाम को ही डिलीवरी कर दीजिए।
+not_tom	hi	जी, बुधवार की शाम भेज दीजिए। उस समय मैं घर पर मिल जाऊँगा।
+not_tom	ta	நாளை வீட்டில் யாரும் இருக்க மாட்டாங்க. நாளை மறுநாள் மாலை பார்சலை கொண்டு வந்து தர முடியுமா?
+not_tom	ta	நாளை மறுநாள் மாலை டெலிவரி பண்ணுங்க ப்ளீஸ். நாளைக்கு எனக்கு வேலை இருக்கு.
+not_tom	ta	நாளை மறுநாள் மாலை சரியாக இருக்கும். அப்போ பார்சலை கொண்டு வந்துடுங்க.
+not_tom	ta	நாளைக்கு வெளியூர்ல இருப்பேன், அதனால வாங்க முடியாது. நாளை மறுநாள் மாலை டெலிவரி செய்யுங்க.
+not_tom	ta	இன்னும் பார்சல் வரலையே. நாளை மறுநாள் மாலை கண்டிப்பா கொண்டு வந்து கொடுங்க.
+not_tom	tanglish	Wednesday evening parcel deliver pannunga please. Naalaikku veetla yaarum irukka maatom.
+not_tom	tanglish	Tomorrow possible illa, office la iruppen. Wednesday evening kandippa deliver pannunga.
+not_tom	tanglish	Wednesday evening veetla iruppen, appo parcel kondu vaanga.
+not_tom	tanglish	Wednesday evening delivery arrange pannunga. Naalaikku function irukku, receive panna mudiyadhu.
+not_tom	tanglish	Wednesday evening dhaan convenient. Please andha time-ku delivery pannunga, thanks.
+day_only	en	Can you send it on Wednesday?
+day_only	en	Wednesday is fine, I need the parcel then.
+day_only	en	Wednesday please. The courier didn't reach me today, so kindly make sure it arrives then.
+day_only	hinglish	Mera parcel Wednesday ko chahiye.
+day_only	hinglish	Wednesday theek rahega, please delivery karwa dijiye.
+day_only	hinglish	Wednesday ko hi bhej dena, courier miss ho gaya tha.
+day_only	hinglish	Wednesday ko deliver kar dena yaar, parcel kaafi zaroori hai.
+day_only	hi	बुधवार को भेज दीजिए।
+day_only	hi	मुझे पार्सल बुधवार चाहिए।
+day_only	hi	बुधवार ठीक रहेगा, कृपया उसी दिन डिलीवर करवा दें।
+day_only	hi	मेरा पार्सल बुधवार को पहुँचा दीजिए, धन्यवाद।
+day_only	hi	बुधवार को डिलीवरी करवा देना प्लीज़, पिछली बार नहीं पहुँचा था।
+day_only	ta	புதன்கிழமை பார்சல் கொண்டு வந்து கொடுங்க.
+day_only	ta	புதன்கிழமை எனக்கு சரியாக இருக்கும், அன்னைக்கு டெலிவரி பண்ணுங்க.
+day_only	ta	புதன்கிழமை கொண்டு வந்தா வாங்கிக்கறேன்.
+day_only	ta	புதன்கிழமை பார்சல் கிடைக்குமா? அன்னைக்கு டெலிவரி பண்ணுங்க ப்ளீஸ்.
+day_only	ta	புதன்கிழமைதான் வேணும். அந்த நாள் பார்சலை டெலிவரி பண்ணிடுங்க.
+day_only	tanglish	Wednesday parcel deliver pannunga please.
+day_only	tanglish	Enakku Wednesday vandha parcel vaangikaren.
+day_only	tanglish	Wednesday delivery pannidunga, naan receive panren.
+day_only	tanglish	Seri, parcel Wednesday anuppunga. Andha naal naan iruppen.
+day_only	tanglish	Wednesday dhaan parcel venum, please arrange pannunga.
+time_only	en	Please deliver in the evening only, I will be at home then.
+time_only	en	Evening only will be suitable for me. Kindly send the courier then.
+time_only	en	I am at home only in the evening, please attempt delivery then.
+time_only	en	Can you please come in the evening? That is the only time I can receive it.
+time_only	en	Please make sure the delivery is in the evening, I won't be available otherwise.
+time_only	hinglish	Main sirf evening mein ghar par milunga, please tabhi delivery kar dena.
+time_only	hinglish	Evening hi suit karegi, din mein ghar pe koi nahi hota.
+time_only	hinglish	Please evening mein aana, main ghar par sirf tabhi hoti hoon.
+time_only	hinglish	Sirf shaam ko deliver kar paoge? Main evening mein hi available hun.
+time_only	hinglish	Evening mein hi ghar par rahungi. Please delivery usi time kar dena, thanks.
+time_only	hi	मैं शाम को ही घर पर मिलूँगा, कृपया शाम में डिलीवरी कर दीजिए।
+time_only	hi	शाम का समय ठीक रहेगा, दिन की बात मत रखिएगा।
+time_only	hi	मैं सिर्फ शाम को घर पर रहती हूँ, उसी समय भेज दीजिए।
+time_only	hi	कृपया शाम में ही आइएगा, सुबह घर पर कोई नहीं मिलेगा।
+time_only	hi	बस शाम को डिलीवरी कर दें, उस वक्त मैं घर पर रहूँगी।
+time_only	ta	நான் மாலையில்தான் வீட்டில் இருப்பேன், அப்போ டெலிவரி பண்ணுங்க.
+time_only	ta	மாலை நேரம் மட்டும் தான் எனக்கு வசதி. அந்த நேரத்துல கொண்டு வந்து கொடுங்க.
+time_only	ta	நான் வீட்டில் இருப்பது மாலையில்தான். தயவுசெய்து அப்போ டெலிவரி பண்ணுங்க.
+time_only	ta	மாலைல மட்டும் தான் வீட்டில் இருப்பேன். அதுக்கேத்த மாதிரி அனுப்புங்க.
+time_only	ta	எனக்கு மாலை நேரம்தான் சரியா இருக்கும், அப்போ பார்சலை கொண்டு வந்துடுங்க.
+time_only	tanglish	Evening la mattum dhaan veetla iruppen. Andha time la delivery pannunga please.
+time_only	tanglish	Enakku evening mattum suit aagum, courier evening la kondu vandhudunga.
+time_only	tanglish	Naan evening la dhaan home la iruppen. Please evening delivery arrange pannunga.
+time_only	tanglish	Evening time la mattum delivery panna mudiyuma? Appo dhaan naan veetla iruppen.
+time_only	tanglish	Evening la mattum vaanga, vera time la naan irukka maaten.
+tom_eve	en	Tomorrow evening works for me, please arrange delivery then.
+tom_eve	en	Please deliver the parcel tomorrow in the evening. I’ll be home.
+tom_eve	en	Tomorrow evening is fine. Kindly make sure it reaches this time.
+tom_eve	en	Could you send it tomorrow evening? The courier missed me today.
+tom_eve	en	Tomorrow evening please. I need the parcel, so do try to deliver it then.
+tom_eve	hinglish	Kal shaam parcel deliver kar dena please.
+tom_eve	hinglish	Mujhe parcel kal evening mein chahiye, please arrange kar dijiye.
+tom_eve	hinglish	Kal shaam ghar par mil jaunga, parcel bhej dijiye.
+tom_eve	hinglish	Please kal shaam delivery karwa do, parcel zaroor chahiye.
+tom_eve	hinglish	Kal shaam tak parcel pahucha dena, kaafi zaroori hai.
+tom_eve	hi	कल शाम को डिलीवरी कर दीजिए, कृपया।
+tom_eve	hi	मुझे पार्सल कल शाम चाहिए।
+tom_eve	hi	कल शाम घर पर रहूँगी, उसी समय भेज दीजिए।
+tom_eve	hi	जी, कल शाम पहुँचा दें तो अच्छा रहेगा।
+tom_eve	hi	कल शाम डिलीवरी कर दीजिएगा, आज नहीं आ पाया तो कोई बात नहीं।
+tom_eve	ta	நாளைக்கு சாயங்காலம் பார்சல் கொண்டு வந்துடுங்க.
+tom_eve	ta	நாளை மாலை நேரம் ஓகே, பார்சலை வீட்டுக்கு டெலிவரி பண்ணுங்க.
+tom_eve	ta	நாளைக்கு ஈவ்னிங் வாங்க, அப்போதான் வீட்டில் இருப்பேன்.
+tom_eve	ta	நாளை சாயங்காலம் டெலிவரி பண்ண முடியுமா? பார்சலுக்காக காத்திருப்பேன்.
+tom_eve	ta	நாளை மாலைல கொண்டு வந்து குடுங்க. பார்சல் இன்னைக்கு வரலையே.
+tom_eve	tanglish	Naalaikku evening naan iruppen, parcel anuppunga.
+tom_eve	tanglish	Naalaikku evening delivery try pannunga. Parcel kandippa venum.
+tom_eve	tanglish	Naalaikku evening veetla iruppen, appo parcel kuduthudunga.
+tom_eve	tanglish	Naalaikku evening delivery pannunga, please. Innaiku miss aayiduchu.
+dat_morn	en	Wednesday morning would be good, please.
+dat_morn	en	Can you deliver it the day after tomorrow in the morning?
+dat_morn	en	Please send the parcel on Wednesday morning. I’ll be home then.
+dat_morn	en	Day after tomorrow morning works for me. Kindly arrange delivery.
+dat_morn	en	Wednesday morning please, I need the parcel then.
+dat_morn	hinglish	Wednesday subah deliver kar dena please
+dat_morn	hinglish	Mujhe parcel Wednesday morning chahiye
+dat_morn	hinglish	Wednesday ko subah ghar par mil jayega, please bhej dijiye
+dat_morn	hinglish	Wednesday subah hi delivery karna, usi time available rahunga
+dat_morn	hinglish	Parcel Wednesday morning deliver ho sakta hai? Please confirm
+dat_morn	hi	परसों सुबह डिलीवरी कर दीजिए, कृपया।
+dat_morn	hi	जी, मुझे पार्सल परसों सुबह चाहिए।
+dat_morn	hi	परसों सुबह घर पर मिल जाएगा, भेज दीजिए।
+dat_morn	hi	प्लीज़ परसों सुबह ही पहुँचा देना, पार्सल जरूरी है।
+dat_morn	hi	बुधवार सुबह डिलीवरी करवा दें। धन्यवाद।
+dat_morn	ta	நாளை மறுநாள் காலை வந்தா சரி
+dat_morn	ta	புதன்கிழமை காலை டெலிவரி பண்ணுங்க
+dat_morn	ta	நாளை மறுநாள் காலையில பார்சல் வேணும்
+dat_morn	ta	புதன் காலை வீட்டில் இருப்பேன், அப்போ கொண்டு வாங்க
+dat_morn	ta	நாளை மறுநாள் காலையில் கொடுத்துடுங்க, தயவுசெய்து
+dat_morn	tanglish	Wednesday morning parcel deliver pannunga please.
+dat_morn	tanglish	Naalaikku adutha naal kaalaila delivery venum.
+dat_morn	tanglish	Parcel Wednesday morning vandha nalla irukkum.
+dat_morn	tanglish	Enakku naalaikku adutha naal kaalaila dhaan convenient, please arrange pannunga.
+thu_noon	en	Thursday afternoon will be good for delivery, please.
+thu_noon	en	Please deliver it on Thursday in the afternoon. I will be available.
+thu_noon	en	Thursday afternoon works for me. Kindly send the courier then.
+thu_noon	en	Can you please arrange delivery for Thursday afternoon?
+thu_noon	en	I need the parcel on Thursday afternoon. Please make sure it reaches me.
+thu_noon	hinglish	Thursday afternoon deliver kar dena please.
+thu_noon	hinglish	Ji, mujhe parcel Thursday ko afternoon mein chahiye.
+thu_noon	hinglish	Thursday afternoon ghar par mil jayega, please delivery karwa dijiye.
+thu_noon	hinglish	Parcel Thursday afternoon bhej dena, us waqt main available rahunga.
+thu_noon	hinglish	Thursday afternoon hi suit karega. Please usi time delivery arrange kar dein.
+thu_noon	hi	गुरुवार दोपहर में डिलीवरी कर दीजिए।
+thu_noon	hi	जी, पार्सल गुरुवार की दोपहर भेज दीजिएगा।
+thu_noon	hi	गुरुवार को दोपहर के समय घर पर रहूँगा, कृपया तब डिलीवर करें।
+thu_noon	hi	पार्सल गुरुवार दोपहर चाहिए, कृपया डिलीवरी उसी समय रखें।
+thu_noon	hi	गुरुवार की दोपहर ठीक रहेगी, कृपया पार्सल पहुँचा दीजिए।
+thu_noon	ta	வியாழக்கிழமை பிற்பகல்ல பார்சல் கொண்டு வந்துடுங்க.
+thu_noon	ta	எனக்கு வியாழக்கிழமை பிற்பகல் வசதியா இருக்கும், அப்போ டெலிவரி பண்ணுங்க.
+thu_noon	ta	வியாழக்கிழமை பிற்பகல் வீட்டில் இருப்பேன். பார்சலை அப்போ கொடுத்துடுங்க.
+thu_noon	ta	வியாழக்கிழமை பிற்பகல் டெலிவரி செய்ய முடியுமா? அந்த நேரம் எனக்கு சரியா இருக்கும்.
+thu_noon	ta	வியாழக்கிழமை பிற்பகல்ல அனுப்புங்க, பார்சல் வாங்கிக்கிறேன்.
+thu_noon	tanglish	Thursday afternoon veetla iruppen, parcel anuppunga please.
+thu_noon	tanglish	Viyazhan afternoon delivery pannunga. Andha time naan iruppen.
+thu_noon	tanglish	Thursday afternoon okay, please try pannunga. Parcel romba mukkiyam.
+thu_noon	tanglish	Viyazhan madhiyam kapparam delivery panna mudiyuma? Naan receive pannikiren.
+thu_noon	tanglish	Thursday afternoon dhaan convenient. Intha vaati kandippa deliver pannunga, please.
+today_eve	en	Please deliver it today evening, I will be available.
+today_eve	en	Today evening works for me. Kindly send the parcel then.
+today_eve	en	Need it today evening only, please make sure delivery happens.
+today_eve	en	Can you deliver my parcel today evening? I’ll be at home.
+today_eve	en	Today evening is fine. Please ask the delivery person to call when nearby.
+today_eve	hinglish	Mujhe parcel aaj shaam hi chahiye, please arrange kar do.
+today_eve	hinglish	Aaj evening mein delivery ho sakti hai? Parcel zaroor bhej dena.
+today_eve	hinglish	Aaj shaam ghar pe hoon, please delivery karwa dijiye.
+today_eve	hinglish	Please aaj hi evening mein deliver kar dena, parcel kaafi zaroori hai.
+today_eve	hi	आज शाम कितने बजे तक आ जाएगा? मुझे आज ही चाहिए।
+today_eve	hi	आज शाम डिलीवरी करवा देना, दिन में घर पर नहीं हूँ।
+today_eve	hi	जी, आज शाम ठीक रहेगा। पार्सल आज ही चाहिए।
+today_eve	hi	आज शाम भेज दीजिए। कल की जरूरत नहीं, आज ही पार्सल चाहिए।
+today_eve	ta	இன்னைக்கு மாலைதான் வேணும், வீட்டில் இருப்பேன்.
+today_eve	ta	இன்னைக்கே சாயங்காலம் பார்சல் கொண்டு வந்துடுங்க.
+today_eve	ta	இன்று மாலையில் டெலிவரி செய்ய முடியுமா? அப்போ வீட்டில் இருப்பேன்.
+today_eve	ta	இன்னைக்கு ஈவ்னிங் பார்சல் கிடைக்க ஏற்பாடு பண்ணுங்க ப்ளீஸ்.
+today_eve	ta	இன்னைக்கே மாலைல கொண்டு வந்து குடுங்க. பார்சலுக்காக காத்திருக்கேன்.
+today_eve	tanglish	Innaiku evening delivery pannunga please, parcel romba urgent.
+today_eve	tanglish	Innaiku evening naan iruppen. Please delivery attempt pannunga.
+today_eve	tanglish	Innaiku evening dhaan parcel venum, miss pannadheenga please.
+today_eve	tanglish	Innaiku evening veetukku kondu vandhu kudunga. Nandri.
+today_eve	tanglish	Innaiku evening deliver pannunga, courier varala nu romba wait pannitu irukken.
+wed_clock	en	Wednesday, please deliver it around 6 pm.
+wed_clock	en	Can you come on Wednesday at 7 in the evening?
+wed_clock	en	Wednesday after 5:30 pm will be convenient for me.
+wed_clock	en	Please try Wednesday, between 6 and 8 pm. I’ll be available then.
+wed_clock	en	Wednesday at 7:30 pm would be good, kindly make sure the parcel reaches me.
+wed_clock	hinglish	Wednesday shaam 6 baje please, us time parcel de dena.
+wed_clock	hinglish	Wednesday ko shaam 7 baje delivery ho payegi?
+wed_clock	hinglish	Wednesday shaam 5:30 ke aas paas aa jana, please.
+wed_clock	hinglish	Wednesday ko 5 se 8 ke beech deliver kar do, main available rahunga.
+wed_clock	hinglish	Wednesday shaam 6:30 baje ghar par mil jaunga, parcel bhej dijiyega.
+wed_clock	hi	बुधवार शाम ६ बजे डिलीवरी कर दीजिए।
+wed_clock	hi	जी, बुधवार को शाम ७ बजे पार्सल मिल जाएगा।
+wed_clock	hi	बुधवार शाम ५:३० बजे ठीक रहेगा, कृपया उसी समय भेजें।
+wed_clock	hi	बुधवार को शाम ६ से ८ बजे के बीच आ जाइए।
+wed_clock	hi	बुधवार शाम ७:३० बजे घर पर रहूँगा, पार्सल दे दीजिएगा।
+wed_clock	ta	புதன்கிழமை மாலை 6 மணிக்கு டெலிவரி பண்ணுங்க.
+wed_clock	ta	புதன்கிழமை மாலை 7 மணிக்கு வீட்டில் இருப்பேன், அப்போ கொண்டு வந்துடுங்க.
+wed_clock	ta	புதன்கிழமை மாலை 5:30க்கு பார்சல் கிடைக்குமா?
+wed_clock	ta	புதன்கிழமை மாலை 6 முதல் 8 மணிக்குள்ள கொண்டு வந்து கொடுங்க ப்ளீஸ்.
+wed_clock	ta	புதன்கிழமை மாலை 7:30 மணிக்கு டெலிவரி பண்ணுங்க. அந்த நேரம் சரியா இருக்கும்.
+wed_clock	tanglish	Wednesday 6 pm-ku parcel deliver pannunga please.
+wed_clock	tanglish	Budhan kizhamai 7 mani-ku veetla iruppen, andha time-ku kondu vandhudunga.
+wed_clock	tanglish	Wednesday 5:30 pm aana super, parcel miss aagama paathukonga.
+wed_clock	tanglish	Wednesday 8 pm-ku delivery pannunga. Andha time enakku convenient.
+wed_clock	tanglish	Budhan kizhamai 6:30 pm-ku anuppunga, parcel vaangikaren. നന്ദി
+tue_clock	en	Tomorrow at 9 am please, I’ll be home.
+tue_clock	en	Can you deliver it tomorrow around 10 in the morning?
+tue_clock	en	Please send the parcel tomorrow before 11 am. I’ll be available.
+tue_clock	en	Tomorrow at 8:30 am would be good, kindly make sure it reaches.
+tue_clock	en	Yes, tomorrow at 10:30 am please. Don’t miss me this time.
+tue_clock	hinglish	Kal subah 9 baje parcel bhej dena please.
+tue_clock	hinglish	Kal morning around 10 baje delivery kar dena, ghar pe mil jaunga.
+tue_clock	hinglish	Kal subah 11 se pehle parcel chahiye, please ensure karna.
+tom_at_8	hinglish	Kal 8:30 baje ke aas paas deliver kar sakte ho? Parcel zaroor chahiye.
+tue_clock	hinglish	Kal subah 10:30 baje ghar par rahungi, please parcel de dena.
+tue_clock	hi	कल सुबह ९ बजे घर पर मिल जाएगा, कृपया उसी समय भेज दीजिए।
+tue_clock	hi	कल सुबह करीब १० बजे डिलीवरी करवा दीजिएगा।
+tue_clock	hi	कल सुबह ११ बजे से पहले पहुँचा देना, मैं घर पर रहूँगा।
+tue_clock	hi	जी, कल सुबह ८ बजे पार्सल भेज दीजिए।
+tue_clock	hi	कल सुबह १०:३० बजे आ जाइएगा, पार्सल ले लूँगी।
+tue_clock	ta	நாளைக்கு காலை 10 மணிக்கு வீட்டுல இருப்பேன், அப்போ டெலிவரி பண்ணுங்க.
+tue_clock	ta	நாளைக்கு காலை 11 மணிக்குள்ள வந்தா நல்லா இருக்கும். பார்சல் வேணும்.
+tue_clock	ta	நாளைக்கு காலை 9:30க்கு டெலிவரி பண்ண முடியுமா?
+tue_clock	ta	நாளைக்கு காலை 10:30க்கு வந்துடுங்க ப்ளீஸ், பார்சல் ரொம்ப அவசரம்.
+tue_clock	tanglish	Naalaikku kaalaila 9 manikku parcel kondu vandhudunga please.
+tue_clock	tanglish	Naalaikku morning 10 mani pakkathula delivery panna mudiyuma?
+tue_clock	tanglish	Naalaikku kaalaila 11 manikku munnaadi vandha nalla irukkum.
+tue_clock	tanglish	Naalaikku 9:30 AM-ku parcel deliver pannunga, naan veetla iruppen.
+tue_clock	tanglish	Naalaikku kaalaila 10:30-ku kondu vandhudunga. Innaikku delivery miss aayiduchu.
+not_tom	en	The day after tomorrow evening works for me. Please make sure it reaches this time.
+not_tom	en	Please deliver it the day after tomorrow in the evening. I won't be available tomorrow due to work.
+not_tom	en	Can you send the parcel the day after tomorrow evening? Tomorrow I'm out for a medical appointment.
+not_tom	en	Day after tomorrow evening is fine. Kindly arrange delivery then, thank you.
+not_tom	en	Tomorrow is not possible as I'm travelling. Please deliver it the day after tomorrow in the evening.
+not_tom	hinglish	Wednesday evening deliver kar dijiye please, kal ghar pe koi nahi hoga.
+not_tom	hinglish	Parso evening theek rahega. Kal office jana hai, parcel receive nahi kar paunga.
+not_tom	hinglish	Wednesday ko shaam mein bhej dena, please. Aaj delivery miss ho gayi thi.
+not_tom	hinglish	Parso evening mein parcel chahiye. Kal possible nahi hai, ghar par nahi rahungi.
+not_tom	hinglish	Wednesday evening suit karega, us time ghar par mil jaunga. Thanks!
+not_tom	hi	परसों शाम डिलीवरी कर दीजिए, मैं घर पर मिल जाऊँगा।
+not_tom	hi	कल ऑफिस जाना है, इसलिए कल पार्सल नहीं ले पाऊँगी। परसों शाम भेज दीजिए।
+not_tom	hi	जी, परसों शाम का समय ठीक रहेगा। कृपया उसी समय डिलीवरी कीजिए।
+not_tom	hi	कल घर पर कोई नहीं रहेगा। पार्सल परसों शाम पहुँचा दीजिएगा, धन्यवाद।
+not_tom	hi	परसों शाम जरूर भेजना, आज डिलीवरी नहीं हुई तो अब उसी समय ले लूँगा।
+not_tom	ta	நாளை மறுநாள் மாலை டெலிவரி பண்ணுங்க, அப்போ வீட்டில இருப்பேன்.
+not_tom	ta	நாளைக்கு ஆபீஸ்ல இருக்கணும், அதனால முடியாது. நாளை மறுநாள் மாலை பார்சல் கொண்டு வந்தா சரியா இருக்கும்.
+not_tom	ta	நாளை மறுநாள் மாலைதான் வசதி. அந்த நேரத்துக்கு அனுப்பி வைக்க முடியுமா?
+not_tom	ta	நாளைக்கு வெளியூருக்குப் போறேன். நாளை மறுநாள் மாலை டெலிவரி பண்ணுங்க ப்ளீஸ்.
+not_tom	ta	சாரி, நாளைக்கு வாங்க முடியாது. நாளை மறுநாள் மாலை வந்தா நான் வாங்கிக்கிறேன்.
+not_tom	tanglish	Naalaikku office irukku, so mudiyadhu. Wednesday evening parcel deliver pannunga please.
+not_tom	tanglish	Wednesday evening veetla iruppen, appo parcel kondu vandhu kudunga.
+not_tom	tanglish	Innaikku delivery miss aayiduchu. Wednesday evening try pannunga, naan receive pannikiren.
+not_tom	tanglish	Naalaikku veetla yaarum irukka maataanga. Wednesday evening delivery arrange pannunga please.
+not_tom	tanglish	Wednesday evening dhaan enakku convenient. Andha time-la parcel-a kandippa kondu vandhu kudunga.
+day_only	en	Wednesday works for me, please deliver then.
+day_only	en	Can you bring the parcel on Wednesday?
+day_only	en	Please deliver it on Wednesday only. I will be available.
+day_only	en	Wednesday is fine, kindly send it then.
+day_only	en	I need the parcel on Wednesday. Please arrange delivery.
+day_only	hinglish	Wednesday ko deliver kar dena please, parcel chahiye.
+day_only	hinglish	Mujhe parcel Wednesday ko mil jaaye toh theek rahega.
+day_only	hinglish	Wednesday suit karega, us din delivery karwa dijiye.
+day_only	hinglish	Please Wednesday ko hi bhej dena, delivery miss ho gayi thi.
+day_only	hinglish	Wednesday ko ghar par parcel receive kar lunga, thanks.
+day_only	hi	बुधवार को पार्सल दे दीजिए।
+day_only	hi	जी, बुधवार ठीक रहेगा।
+day_only	hi	मेरा पार्सल बुधवार को पहुँचा दीजिए, कृपया।
+day_only	hi	बुधवार को ही डिलीवरी कर देना।
+day_only	hi	बुधवार को भेज दीजिए, धन्यवाद।
+day_only	ta	புதன்கிழமை வந்தா நல்லா இருக்கும்.
+day_only	ta	பார்சலை புதன்கிழமை கொடுத்துடுங்க.
+day_only	ta	புதன்கிழமை டெலிவரி பண்ணுங்க, அன்னைக்கு நான் வாங்கிக்கறேன்.
+day_only	ta	புதன்கிழமை அனுப்பி வைக்க முடியுமா?
+day_only	ta	சரி, எனக்கு புதன்கிழமைதான் வசதியா இருக்கும்.
+day_only	tanglish	Wednesday parcel kondu vandhu kudunga please.
+day_only	tanglish	Enakku Wednesday delivery venum, address same dhaan.
+day_only	tanglish	Wednesday delivery arrange pannunga. Parcel romba mukkiyam.
+day_only	tanglish	Wednesday parcel deliver pannunga, naan receive pannikiren.
+day_only	tanglish	Seri, Wednesday veetukku anuppunga please.
+time_only	en	I will be at home only in the evening, please deliver then.
+time_only	en	Evening is the only time that suits me. Kindly try again then.
+time_only	en	Please come in the evening only, I won't be home before that.
+time_only	en	I’m available at home only during evening hours. Please arrange delivery accordingly.
+time_only	en	Evening only please, that's when someone will be at home.
+time_only	hinglish	Main ghar par sirf evening mein hi milunga, please usi time delivery karwa dena.
+time_only	hinglish	Evening hi suit karegi, din ka naam abhi nahi bata paungi. Bas shaam mein aaiye.
+time_only	hinglish	Sirf shaam ko ghar pe hota hoon. Please evening delivery arrange kar dijiye.
+time_only	hinglish	Evening mein hi available rahungi, please note kar lijiye.
+time_only	hinglish	Aapka courier evening mein hi receive kar paunga, uske alawa ghar pe nahi milunga.
+time_only	hi	मैं शाम को ही घर पर मिलूंगा।
+time_only	hi	डिलीवरी शाम में कर दीजिए, मेरे लिए वही ठीक रहेगा।
+time_only	hi	शाम के अलावा मैं घर पर नहीं रहूंगी।
+time_only	hi	बस शाम को ही आना, उस वक्त मैं घर पर मिल जाऊँगा।
+time_only	hi	मेरे लिए शाम ही सही रहेगी, तभी घर पर रहूंगी।
+time_only	ta	மாலை நேரத்துலதான் வீட்டுல இருப்பேன், அப்போ டெலிவரி பண்ணுங்க.
+time_only	ta	எனக்கு மாலைதான் வசதியா இருக்கும். அப்போ அனுப்ப முடியுமா?
+time_only	ta	நான் மாலைலதான் வீட்டுக்கு வருவேன், மாலை நேரத்துல பார்சலை கொண்டு வாங்க.
+time_only	ta	மாலையில மட்டும் தான் வீட்டுல இருப்பேன். தயவுசெய்து அப்போ டெலிவரி பண்ணுங்க.
+time_only	ta	மாலை நேரம் மட்டும் தான் எனக்கு சரிப்படும், அந்த நேரத்துல அனுப்புங்க.
+time_only	tanglish	Evening la dhaan veetla iruppen, appo deliver pannunga.
+time_only	tanglish	Evening mattum than enakku suit aagum. Please arrange pannunga.
+time_only	tanglish	Naan evening la dhaan home la iruppen, courier evening la kondu vandhudunga.
+time_only	tanglish	Evening-la delivery panna mudiyuma? Adhu dhaan enakku convenient.
+time_only	tanglish	Veetla irukkuradhu evening time mattum dhaan, please evening la deliver pannunga.
+tom_eve	en	Please deliver it tomorrow evening. I’ll be home.
+tom_eve	en	Tomorrow in the evening is fine. Kindly make sure it reaches me this time.
+tom_eve	en	Can you send it tomorrow evening? I’ll be available, thanks.
+tom_eve	en	Tomorrow evening please. The courier didn’t come today, so do make sure it gets delivered.
+tom_eve	hinglish	Kal shaam deliver kar dena please, main ghar par rahunga.
+tom_eve	hinglish	Mujhe parcel kal evening chahiye, please is baar miss mat karna.
+tom_eve	hinglish	Kal shaam ko delivery kar dijiye. Ghar pe mil jaunga.
+tom_eve	hinglish	Kal shaam bhej dena na, parcel kaafi zaroori hai.
+tom_eve	hinglish	Please kal shaam hi deliver karna, us waqt main available rahungi.
+tom_eve	hi	जी, मुझे पार्सल कल शाम चाहिए।
+tom_eve	hi	कल शाम घर पर मिल जाएगा, भेज दीजिए।
+tom_eve	hi	कल शाम का समय ठीक रहेगा, कृपया उसी समय डिलीवरी करें।
+tom_eve	hi	कल शाम पहुँचा देना, पार्सल ज़रूरी है।
+tom_eve	ta	நாளைக்கு மாலை கொண்டு வந்து கொடுக்க முடியுமா?
+tom_eve	ta	நாளை சாயங்காலம் பார்சல் கிடைச்சா நல்லா இருக்கும்.
+tom_eve	ta	நாளைக்கு மாலை டெலிவரி பண்ணுங்க, நான் வாங்கிக்கிறேன்.
+tom_eve	ta	நாளை மாலைக்கு அனுப்பிடுங்க ப்ளீஸ். பார்சலுக்காக காத்திருக்கேன்.
+tom_eve	ta	நாளை சாயங்காலம் டெலிவரி செய்ய முடியுமா? அந்த நேரம் எனக்கு வசதியா இருக்கும்.
+tom_eve	tanglish	Naalaikku evening delivery pannunga please.
+tom_eve	tanglish	Naalaikku evening veetla iruppen, parcel kondu vaanga.
+tom_eve	tanglish	Please naalaikku evening deliver pannidunga. Innikki varala, naalaikku kandippa venum.
+tom_eve	tanglish	Naalaikku evening parcel reach aagura maari arrange pannunga, nandri.
+tom_eve	tanglish	Naalaikku evening dhaan convenient. Andha time-ku delivery pannunga please.
+dat_morn	en	Please deliver it Wednesday morning.
+dat_morn	en	Wednesday morning will be good for me, please.
+dat_morn	en	Can you send the parcel day after tomorrow in the morning?
+dat_morn	en	I need it on Wednesday morning. Please make sure it reaches.
+dat_morn	en	Wednesday morning works, kindly deliver then.
+dat_morn	hinglish	Wednesday morning theek rahega, parcel bhej dijiye.
+dat_morn	hinglish	Mujhe parcel parso subah chahiye, please delivery arrange kar do.
+dat_morn	hinglish	Wednesday subah ghar par mil jaunga. Please parcel usi time deliver karna.
+dat_morn	hinglish	Haan, parso morning convenient hai. Is baar delivery miss mat karna please
+dat_morn	hi	बुधवार सुबह पार्सल पहुँचा दीजिएगा।
+dat_morn	hi	जी, मुझे पार्सल बुधवार की सुबह चाहिए।
+dat_morn	hi	बुधवार सुबह घर पर मिल जाएगा, कृपया डिलीवरी कर दें।
+dat_morn	hi	बुधवार सुबह डिलीवरी कर दीजिए, उस समय मैं उपलब्ध रहूँगा।
+dat_morn	hi	बुधवार की सुबह भेज दीजिए प्लीज़, पार्सल का इंतज़ार है।
+dat_morn	ta	நாளை மறுநாள் காலை டெலிவரி பண்ணுங்க.
+dat_morn	ta	பார்சல் புதன்கிழமை காலை வந்தா சரி.
+dat_morn	ta	நாளை மறுநாள் காலை வீட்டுல இருப்பேன், அப்போ கொண்டு வந்துடுங்க.
+dat_morn	ta	புதன்கிழமை காலை டெலிவரி பண்ண முடியுமா?
+dat_morn	ta	நாளை மறுநாள் காலையிலேயே பார்சலை அனுப்பி வச்சிடுங்க, நன்றி.
+dat_morn	tanglish	Naalaikku adutha naal kaalaila vandhu kudunga.
+dat_morn	tanglish	Wednesday kaalaila parcel venum, please arrange pannunga.
+dat_morn	tanglish	Morning-la parcel receive panna mudiyum, Wednesday delivery pannunga.
+dat_morn	tanglish	Wednesday morning delivery try pannunga. Veetla iruppen, parcel vaangikaren.
+thu_noon	en	Thursday afternoon works for me, please.
+thu_noon	en	Can you deliver it on Thursday afternoon? I’ll be home then.
+thu_noon	en	Thursday in the afternoon would be best. Please make sure the courier comes.
+thu_noon	en	Please send the parcel on Thursday afternoon. I need it that day.
+thu_noon	en	Thursday afternoon, please. Hope the delivery person can reach this time.
+thu_noon	hinglish	Thursday afternoon ghar par mil jayega, please delivery kar dijiye.
+thu_noon	hinglish	Ji, Thursday ko afternoon mein parcel bhej dena.
+thu_noon	hinglish	Thursday afternoon ka time theek rahega. Is baar please deliver kar dena.
+thu_noon	hinglish	Thursday dopahar ke baad parcel chahiye, main available rahunga.
+thu_noon	hinglish	Thursday afternoon please. Pichli baar delivery nahi hui thi, is baar zaroor bhejna.
+thu_noon	hi	गुरुवार दोपहर में डिलीवरी कर दीजिए, कृपया।
+thu_noon	hi	गुरुवार की दोपहर ठीक रहेगी। पार्सल भेज दीजिए।
+thu_noon	hi	गुरुवार दोपहर को घर पर मिल जाएगा, उसी दिन डिलिवर कर देना।
+thu_noon	hi	जी, गुरुवार दोपहर में आ जाइए। पार्सल का इंतज़ार रहेगा।
+thu_noon	hi	गुरुवार दोपहर में ही डिलीवरी चाहिए, कृपया उसी हिसाब से भेजें।
+thu_noon	ta	வியாழக்கிழமை மதியம் வந்தா சரியா இருக்கும்.
+thu_noon	ta	பார்சலை வியாழக்கிழமை பிற்பகல் கொண்டு வந்து குடுங்க.
+thu_noon	ta	வியாழக்கிழமை மதியத்துக்கு அப்புறம் டெலிவரி பண்ணுங்க ப்ளீஸ்.
+thu_noon	ta	எனக்கு வியாழக்கிழமை பிற்பகல் வசதியா இருக்கும். அப்போ அனுப்பிடுங்க.
+thu_noon	ta	வியாழக்கிழமை மதியம் வீட்டில் இருப்பேன், அப்போ பார்சலை கொண்டு வந்துடுங்க.
+thu_noon	tanglish	Thursday afternoon parcel deliver pannunga please.
+thu_noon	tanglish	Enakku Thursday afternoon convenient, andha time la delivery try pannunga.
+thu_noon	tanglish	Thursday afternoon veetla iruppen. Parcel anuppunga.
+thu_noon	tanglish	Thursday afternoon dhaan parcel receive panna mudiyum, please arrange pannunga.
+thu_noon	tanglish	Thursday afternoon delivery pannidunga. Indha thadava miss aagama paathukonga.
+today_eve	en	Today evening works for me, please deliver then.
+today_eve	en	Please bring it today in the evening. I’ll be home.
+today_eve	en	Today evening only, kindly arrange the delivery.
+today_eve	en	Can you deliver today evening? The courier didn’t reach me earlier.
+today_eve	en	I need the parcel today in the evening please.
+today_eve	hinglish	Aaj evening mein deliver kar dena please
+today_eve	hinglish	Aaj shaam ko ghar par mil jaunga, parcel bhej dijiye
+today_eve	hinglish	Please aaj evening delivery arrange karo, urgent hai
+today_eve	hinglish	Aaj hi shaam ko chahiye parcel. Address pe deliver kar dena
+today_eve	hinglish	Aaj evening mein aa sakte ho? Parcel receive kar lunga
+today_eve	hi	आज शाम 6 बजे तक पहुँचा दीजिए, कृपया।
+today_eve	hi	आज ही शाम को चाहिए, 5 से 7 के बीच आ जाइए।
+today_eve	hi	आज शाम 7 बजे के बाद दे सकते हैं क्या? घर पर मिल जाऊँगा।
+today_eve	hi	आज शाम में ही पार्सल चाहिए, प्लीज़ डिलीवरी करवा दें।
+today_eve	hi	आज शाम 6:30 बजे आ जाना, पार्सल ज़रूरी है।
+today_eve	ta	இன்னைக்கு மாலை வந்தா நல்லா இருக்கும்
+today_eve	ta	இன்னிக்கே சாயங்காலம் பார்சல் கிடைக்குமா?
+today_eve	ta	இன்று மாலை டெலிவரி பண்ணுங்க, வீட்டில் இருப்பேன்
+today_eve	ta	இன்னைக்கு ஈவ்னிங் கொடுத்துடுங்க ப்ளீஸ்
+today_eve	ta	பார்சல் இன்னிக்கே மாலை வேணும். முடியுமா?
+today_eve	tanglish	Inniku evening veetla iruppen, parcel deliver pannunga please
+today_eve	tanglish	Today evening delivery venum. Naan home la iruppen.
+today_eve	tanglish	Inniku saayangaalam parcel kondu vaanga, missed aagiduchu already
+today_eve	tanglish	Please inniku evening deliver pannunga, parcel romba urgent
+today_eve	tanglish	Inniku evening dhaan parcel venum. Address la iruppen, call pannitu vaanga
+wed_clock	en	Can you come on Wednesday around 7 pm? I will be available.
+wed_clock	en	Please reschedule it for Wednesday, between 5 pm and 8 pm.
+wed_clock	en	Wednesday 6:30 pm suits me. Kindly make sure the delivery person calls when nearby.
+wed_clock	en	Wednesday at 8 pm is fine, please send the parcel then.
+wed_clock	hinglish	Wednesday ko 6 baje deliver kar dena please.
+wed_clock	hinglish	Mera parcel Wednesday ko 5:30 pm ke aas paas bhej dijiye.
+wed_clock	hinglish	Wednesday 7 baje tak aa sakte ho kya?
+wed_clock	hinglish	Haan, Wednesday ko 5 se 8 ke beech delivery kar dena.
+wed_clock	hinglish	Wednesday ko 6:30 pm theek rahega, please usi time bhejna.
+wed_clock	hi	बुधवार को शाम ६ बजे पार्सल दे दीजिए।
+wed_clock	hi	जी, बुधवार शाम ७:३० बजे घर पर मिल जाएगा।
+wed_clock	hi	बुधवार को ५ से ८ बजे के बीच डिलीवरी कर देना प्लीज़।
+wed_clock	hi	बुधवार शाम ६:३० बजे ठीक रहेगा, उसी समय भेज दीजिए।
+wed_clock	hi	बुधवार को शाम ८ बजे तक आ जाए तो अच्छा रहेगा।
+wed_clock	ta	புதன்கிழமை மாலை 7 மணிக்கு வந்தா சரியா இருக்கும்.
+wed_clock	ta	புதன்கிழமை மாலை 5:30 மணிக்கு பார்சலை கொண்டு வந்து தர முடியுமா?
+wed_clock	ta	புதன்கிழமை மாலை 5 மணிக்கு மேல அனுப்புங்க, வீட்டில வாங்கிக்கிறேன்.
+wed_clock	ta	புதன்கிழமை மாலை 6:30 மணிக்கு டெலிவரி பண்ணிடுங்க ப்ளீஸ்.
+wed_clock	tanglish	Wednesday 6 mani ku parcel deliver pannunga please.
+wed_clock	tanglish	Budhan kizhamai 7 mani ku naan iruppen, parcel kondu vaanga.
+wed_clock	tanglish	Wednesday 5:30 ku delivery try pannunga. Naan receive pannikiren.
+wed_clock	tanglish	Budhan 6 mani ku vandha nalla irukkum, please miss pannadheenga.
+wed_clock	tanglish	Wednesday 5 mani lendhu 8 mani varaikkum deliver pannalaam, naan veetla iruppen.
+tue_clock	en	Tomorrow morning at 9, please. I need the parcel then.
+tue_clock	en	Please send it tomorrow before 11 am. I will be home.
+tue_clock	en	Tomorrow at 8:30 in the morning would be good, thank you.
+tue_clock	en	I want the parcel tomorrow morning, preferably at 10:30. Please make sure it reaches.
+tue_clock	hinglish	Kal subah 9 baje please deliver kar dena.
+tue_clock	hinglish	Kal subah 11 se pehle aa jana please, parcel urgently chahiye.
+tom_at_8	hinglish	Kal 8:30 ke aas paas delivery kar sakte ho? Main available rahunga.
+tue_clock	hinglish	Kal morning 10 baje deliver kar dena, aaj delivery nahi hui thi.
+tue_clock	hi	कल सुबह 9 बजे पार्सल भेज दीजिए, मैं घर पर रहूँगा।
+tue_clock	hi	जी, कल सुबह करीब 10 बजे डिलीवरी करवा दें।
+tue_clock	hi	कल सुबह 11 बजे से पहले पहुँचा देना, प्लीज़।
+tue_clock	hi	कल सुबह 8 बजे दे दीजिएगा, पार्सल ज़रूरी है।
+tue_clock	hi	कल सुबह 9:30 बजे आ जाइए, मैं रिसीव कर लूँगी।
+tue_clock	ta	நாளைக்கு காலை 10 மணிக்கு வீட்டில இருப்பேன், அப்போ டெலிவரி பண்ணுங்க.
+tue_clock	ta	நாளைக்கு காலை 11 மணிக்கு முன்னாடி பார்சலை கொடுத்துட முடியுமா?
+tue_clock	ta	நாளைக்கு காலை 9:30க்கு வந்தா வாங்கிக்கிறேன், தயவுசெய்து.
+tue_clock	ta	நாளைக்கு காலை 10 மணிக்குள்ள வந்துடுங்க. பார்சல் ரொம்ப அவசரம்.
+tue_clock	tanglish	Naalaikku kaalaila 9 manikku parcel deliver pannunga please.
+tue_clock	tanglish	Naalaikku morning around 10 ku veetla iruppen, parcel kondu vaanga.
+tue_clock	tanglish	Parcel naalaikku kaalaila 11 manikku munnadi vandha nalla irukkum.
+tom_at_8	tanglish	Naalaikku 8:30 ku delivery try pannunga, naan address la iruppen.
+tue_clock	tanglish	Naalaikku kaalaila 10:30 ku anuppunga please. Innaiku miss aayiduchu.
+not_tom	en	Please deliver it the day after tomorrow in the evening. I won't be home tomorrow.
+not_tom	en	Day after tomorrow evening would be good, please. The parcel didn't reach me today.
+not_tom	en	Please send it day after tomorrow evening. Tomorrow I'm out for work.
+not_tom	en	I can receive the parcel only the day after tomorrow evening. Kindly arrange delivery then.
+not_tom	en	Day after tomorrow in the evening please, I have a family commitment tomorrow.
+not_tom	hinglish	Parson, Wednesday 23 December ko evening mein deliver kar dijiye please. Kal ghar par nahi rahunga.
+not_tom	hinglish	Kal possible nahi hai, office mein rahungi. Parson evening parcel bhej dijiye.
+not_tom	hinglish	Wednesday 23 December ki evening suit karegi, please usi time deliver karna.
+not_tom	hinglish	Parson shaam ko parcel de dena, kal meri appointment hai. Thanks.
+not_tom	hinglish	Kal nahi ho payega, ghar pe koi nahi hoga. Parson evening delivery rakh dijiye pls.
+not_tom	hi	कृपया पार्सल परसों शाम को पहुँचा दीजिए।
+not_tom	hi	कल मैं घर पर नहीं रहूँगा, परसों शाम डिलीवरी करवा दीजिएगा।
+not_tom	hi	परसों, २३ दिसंबर की शाम ठीक रहेगी। आज डिलीवरी नहीं हो पाई तो उसी समय भेज दीजिए।
+not_tom	hi	कल मुमकिन नहीं है, काम से बाहर रहूँगी। परसों शाम पार्सल मिल जाएगा।
+not_tom	hi	जी, परसों शाम को भेज दीजिए। उस समय घर पर कोई रहेगा, धन्यवाद।
+not_tom	ta	நாளை மறுநாள் மாலை கொண்டு வந்து குடுங்க.
+not_tom	ta	பார்சல் இன்னும் வரலையே. நாளை மறுநாள் மாலை வந்தா வாங்கிக்கிறேன்.
+not_tom	ta	நாளை வர முடியாது, வெளியே போக வேண்டியிருக்கு. நாளை மறுநாள் மாலை டெலிவரி பண்ண முடியுமா?
+not_tom	ta	நாளை மறுநாள் மாலைக்கு அனுப்புங்க ப்ளீஸ், அப்போ நான் வீட்டுல இருப்பேன்.
+not_tom	tanglish	Budhan kizhamai evening parcel deliver pannunga please. Innaiku delivery miss aayiduchu.
+not_tom	tanglish	Naalaiku veetla yaarum irukka maatom, so mudiyadhu. Budhan kizhamai evening kondu vandhu kudunga.
+not_tom	tanglish	Budhan kizhamai evening delivery panna mudiyuma? Andha nerathula naan veetla iruppen.
+not_tom	tanglish	Naalaiku possible illa, office la iruppen. Budhan kizhamai evening parcel vandha vaangikaren.
+not_tom	tanglish	Please budhan kizhamai evening deliver pannunga. Romba nerama wait panren, miss pannama vandhudunga.
+day_only	en	Kindly deliver it on Wednesday.
+day_only	en	I want the parcel on Wednesday. Please make sure it reaches me.
+day_only	en	Wednesday is fine, I’ll be available.
+day_only	en	Please send it on Wednesday, thank you.
+day_only	hinglish	Wednesday ko parcel deliver kar dijiye please.
+day_only	hinglish	Mujhe Wednesday suit karega, usi din bhej dena.
+day_only	hinglish	Wednesday ko ghar par parcel receive kar lunga.
+day_only	hinglish	Haan, Wednesday theek rahega. Please delivery arrange kar do.
+day_only	hinglish	Wednesday ko hi chahiye parcel, courier wale ko bol dena.
+day_only	hi	बुधवार को डिलीवरी कर दीजिए।
+day_only	hi	मुझे पार्सल बुधवार को चाहिए, कृपया।
+day_only	hi	बुधवार ठीक रहेगा, उसी दिन भेज दीजिए।
+day_only	hi	बुधवार को घर पर पार्सल पहुँचा देना।
+day_only	hi	जी, बुधवार को दे दीजिएगा।
+day_only	ta	புதன்கிழமை வந்தா சரியா இருக்கும்.
+day_only	ta	பார்சலை புதன்கிழமை கொண்டு வந்து கொடுங்க.
+day_only	ta	எனக்கு புதன்கிழமைதான் வசதி, அன்னைக்கு அனுப்புங்க.
+day_only	ta	புதன்கிழமை டெலிவரி பண்ணிடுங்க ப்ளீஸ்.
+day_only	ta	புதன்கிழமை வீட்டுக்கு வந்தா வாங்கிக்கிறேன்.
+day_only	tanglish	Wednesday parcel vandha nalla irukkum, please arrange pannunga.
+day_only	tanglish	Budhan kizhamai delivery pannunga. Parcel romba mukkiyam.
+day_only	tanglish	Wednesday enakku okay, andha naal parcel anuppunga please.
+day_only	tanglish	Budhan kizhamai veetla iruppen, delivery try pannunga.
+day_only	tanglish	Wednesday deliver pannunga. Innum miss aagama paathukonga please.
+time_only	en	I’ll be at home only in the evening. Please deliver then.
+time_only	en	Evening only works for me, please.
+time_only	en	I am available at home in the evening only. Kindly arrange delivery then.
+time_only	en	Please come in the evening, that’s the only time I’ll be home.
+time_only	en	Only evening is convenient for delivery. Thanks.
+time_only	hinglish	Main sirf evening mein ghar par milunga, please evening mein hi deliver karna.
+time_only	hinglish	Evening hi suit karega, din mein ghar pe nahi hoti.
+time_only	hinglish	Bas shaam ko ghar pe rahungi. Please usi time delivery kar dena.
+time_only	hinglish	Mere liye only evening possible hai, courier evening mein bhej dijiye.
+time_only	hinglish	Sirf shaam mein available hoon, please evening delivery arrange kar do.
+time_only	hi	मैं घर पर सिर्फ शाम को ही रहता हूँ, कृपया शाम में डिलीवरी कर दीजिए।
+time_only	hi	मेरे लिए शाम ही ठीक रहेगी, मैं तभी घर पर मिलूँगा।
+time_only	hi	कृपया शाम को ही भेजें, दिन में घर पर कोई नहीं रहता।
+time_only	hi	सिर्फ शाम में डिलीवरी हो पाएगी, उसी हिसाब से भेज दीजिए।
+time_only	hi	शाम का समय रखिए प्लीज़, मैं घर पर तभी available हूँ।
+time_only	ta	நான் ஈவ்னிங்ல தான் வீட்டில் இருப்பேன், அப்போ டெலிவரி பண்ணுங்க.
+time_only	ta	மாலை நேரம் மட்டும் தான் எனக்கு சரியாக இருக்கும்.
+time_only	ta	நான் சாயங்காலம் தான் வீட்டுக்கு வருவேன். அப்போ கொண்டு வந்து கொடுங்க.
+time_only	ta	ஈவ்னிங் மட்டும் தான் முடியும், வேற நேரத்துல வீட்டுல இருக்க மாட்டேன்.
+time_only	ta	சாயங்காலத்துல டெலிவரி பண்ண முடியுமா? அந்த நேரம் தான் நான் வீட்டில் இருப்பேன்.
+time_only	tanglish	Evening la mattum veetla iruppen, appo deliver pannunga.
+time_only	tanglish	Enakku evening time dhaan suit aagum. Please evening la try pannunga.
+time_only	tanglish	Naan evening mattum dhaan home la iruppen, delivery evening la pannunga.
+time_only	tanglish	Evening okay, vera time la naan veetla irukka maaten.
+time_only	tanglish	Parcel ah evening la kondu vaanga please, evening mattum dhaan available.
+tom_eve	en	Tomorrow evening works for me.
+tom_eve	en	Please deliver it tomorrow evening, I’ll be home then.
+tom_eve	en	Tomorrow in the evening is fine. Kindly make sure it reaches me.
+tom_eve	en	Tomorrow evening please. The courier didn’t reach me today, so I’d appreciate delivery then.
+tom_eve	en	Can you send it tomorrow evening? That would be convenient for me.
+tom_eve	hinglish	Kal shaam parcel deliver kar dijiye please.
+tom_eve	hinglish	Mujhe parcel kal evening mein chahiye, ghar par mil jayega.
+tom_eve	hinglish	Kal shaam delivery kar dena, please. Aaj nahi pahunch paya toh koi baat nahi.
+tom_eve	hinglish	Kal evening suit karega. Please delivery attempt kar dijiyega.
+tom_eve	hinglish	Kal shaam hi parcel bhej dena, us waqt main available rahunga.
+tom_eve	hi	कृपया कल शाम डिलीवरी कर दीजिए।
+tom_eve	hi	मुझे पार्सल कल शाम चाहिए, धन्यवाद।
+tom_eve	hi	कल शाम घर पर मिल जाएगा, उसी समय भेज दीजिए।
+tom_eve	hi	कल शाम पहुँचा देना प्लीज़, आज नहीं मिल पाया।
+tom_eve	hi	जी, कल शाम डिलीवरी मेरे लिए ठीक रहेगी।
+tom_eve	ta	நாளை மாலை நேரத்துல டெலிவரி பண்ண முடியுமா?
+tom_eve	ta	நாளைக்கு ஈவ்னிங் தான் எனக்கு வசதி, அப்போ அனுப்புங்க.
+tom_eve	ta	நாளை சாயங்காலம் வீட்டில் இருப்பேன். பார்சலை கொண்டு வந்துடுங்க.
+tom_eve	ta	நாளைக்கு மாலைல டெலிவரி பண்ணுங்க ப்ளீஸ், பார்சல் வேணும்.
+tom_eve	tanglish	Naalaiku evening parcel deliver pannunga please.
+tom_eve	tanglish	Naalaiku evening veetla iruppen, parcel anuppunga.
+tom_eve	tanglish	Naalaiku evening dhaan convenient. Please deliver pannidunga.
+tom_eve	tanglish	Naalaiku evening delivery arrange pannunga, parcel romba urgent.
+tom_eve	tanglish	Naalaiku evening kondu vandhu kudunga. Inniku delivery miss aayiduchu.
+dat_morn	en	I need the parcel day after tomorrow in the morning. Kindly arrange.
+dat_morn	en	Could you send it on Wednesday morning? I’ll be available.
+dat_morn	en	Please make sure it reaches me Wednesday morning, the courier didn’t come earlier.
+dat_morn	hinglish	Wednesday morning ghar par mil jaunga, parcel bhej dijiye.
+dat_morn	hinglish	Haan, parso morning suitable hai. Please delivery arrange kar do.
+dat_morn	hinglish	Mujhe parcel Wednesday subah chahiye, usi time aa jana.
+dat_morn	hinglish	Parso subah delivery karwa dijiye na, main receive kar lunga.
+dat_morn	hi	परसों सुबह दे दीजिएगा, कृपया।
+dat_morn	hi	बुधवार सुबह घर पर मिल जाएगा, भेज दीजिए।
+dat_morn	hi	मुझे परसों सुबह पार्सल चाहिए। पिछली बार डिलीवरी नहीं हुई थी।
+dat_morn	hi	जी, परसों सुबह डिलिवरी करवा दीजिए।
+dat_morn	hi	बुधवार सुबह ठीक रहेगा, कृपया इस बार जरूर भेजें।
+dat_morn	ta	புதன்கிழமை காலை வீட்டில் இருப்பேன், அப்போ பார்சல் கொண்டு வந்துடுங்க.
+dat_morn	ta	நாளை மறுநாள் காலையிலேயே பார்சல் வேணும். தயவுசெய்து டெலிவரி பண்ணுங்க.
+dat_morn	ta	புதன்கிழமை காலை டெலிவரி செய்ய முடியுமா? அப்போ வாங்கிக்கிறேன்.
+dat_morn	ta	நாளை மறுநாள் காலை அனுப்புங்க ப்ளீஸ், பார்சல் வாங்கிக்கிறேன்.
+dat_morn	tanglish	Wednesday morning veetla iruppen, parcel kondu vandhudunga.
+dat_morn	tanglish	Parcel Wednesday kaalaila venum. Inime miss pannadheenga please.
+dat_morn	tanglish	Day after tomorrow morning delivery pannunga, naan receive pannikiren.
+dat_morn	tanglish	Wednesday morning dhaan convenient. Parcel-a andha time-la anuppunga.
+thu_noon	en	Please deliver it on Thursday afternoon. I’ll be home then.
+thu_noon	en	Thursday in the afternoon would be convenient. Kindly send it then.
+thu_noon	en	Thurday afternoon is fine, please make sure the parcel reaches me.
+thu_noon	en	Yes, Thursday afternoon. I’ve been waiting for this parcel, so please do deliver it.
+thu_noon	hinglish	Thursday afternoon deliver kar dena please, main ghar par rahunga.
+thu_noon	hinglish	Mujhe parcel Thursday ko afternoon mein chahiye. Please delivery arrange kar dijiye.
+thu_noon	hinglish	Thursday afternoon theek rahega, uss time parcel bhej dena.
+thu_noon	hinglish	Thursday dopahar ke baad deliver karna please, parcel receive kar lunga.
+thu_noon	hinglish	Thursday afternoon hi karwa dijiye delivery, abhi parcel ka wait hai.
+thu_noon	hi	गुरुवार दोपहर को डिलीवरी कर दीजिए।
+thu_noon	hi	जी, गुरुवार की दोपहर मेरे लिए ठीक रहेगी।
+thu_noon	hi	पार्सल गुरुवार दोपहर में भेज दीजिए, कृपया।
+thu_noon	hi	गुरुवार दोपहर घर पर मिल जाएगा, उसी समय डिलीवर कर दीजिए।
+thu_noon	hi	मुझे पार्सल गुरुवार को दोपहर में चाहिए।
+thu_noon	ta	வியாழக்கிழமை மதியம் பார்சல் கிடைக்குமா?
+thu_noon	ta	வியாழன் பிற்பகல் வீட்டில் இருப்பேன், அப்போ டெலிவரி பண்ணுங்க.
+thu_noon	ta	வியாழக்கிழமை பிற்பகல் அனுப்பி வையுங்க, அப்போதான் வாங்கிக்க முடியும்.
+thu_noon	ta	வியாழன் மதியம் டெலிவரி பண்ணுங்க. பார்சலுக்காக காத்திருக்கிறேன்.
+thu_noon	ta	வியாழக்கிழமை பிற்பகலில் கொடுத்தா நல்லா இருக்கும்.
+thu_noon	tanglish	Thursday afternoon veetla iruppen, andha time delivery pannunga please.
+thu_noon	tanglish	Parcel Thursday afternoon kondu vandhu kudunga. Miss aagama paathukonga.
+thu_noon	tanglish	Thursday afternoon delivery pannina nalla irukkum, naan receive pannikiren.
+thu_noon	tanglish	Thursday afternoon dhaan enakku convenient. Please arrange pannunga.
+thu_noon	tanglish	Thursday afternoon parcel venum. Address la iruppen, delivery person call pannunga.
+today_eve	en	Today evening is fine, please send it then.
+today_eve	en	Can you deliver it today evening? I’ll be available.
+today_eve	en	Need the parcel today in the evening please. Don’t miss it this time.
+today_eve	en	Today evening works for me. Please ask the delivery person to call when nearby.
+today_eve	en	Please arrange delivery today evening, I really need this parcel. Thanks.
+today_eve	hinglish	Aaj evening mein de dijiye please
+today_eve	hinglish	Aaj shaam ko hi chahiye, ghar pe rahunga
+today_eve	hinglish	Today evening delivery karwa do pls
+today_eve	hinglish	Aaj evening convenient hai, parcel mil jayega
+today_eve	hinglish	Aaj shaam ko bhej dena, parcel ka wait kar raha hoon
+today_eve	hi	आज शाम को भेज दीजिए, मैं घर पर रहूँगा।
+today_eve	hi	आज ही शाम में डिलीवरी करवा दीजिए प्लीज।
+today_eve	hi	आज शाम पार्सल मिल जाए तो अच्छा रहेगा, घर पर हूँ।
+today_eve	hi	आज शाम को ही चाहिए। कृपया डिलीवरी करवा दें।
+today_eve	hi	आज शाम डिलिवरी कर देना, पार्सल जरूरी है।
+today_eve	ta	இன்னைக்கே மாலைல பார்சல் கொண்டு வந்து கொடுங்க.
+today_eve	ta	தயவுசெய்து இன்னைக்கு மாலை பார்சலை டெலிவரி பண்ணிடுங்க.
+today_eve	ta	இன்னைக்கு மாலைல கண்டிப்பா கொண்டு வந்துடுங்க, பார்சலுக்காக காத்திருக்கேன்.
+today_eve	ta	இன்னைக்கே மாலை டெலிவரி பண்ணுங்க. ஏற்கனவே ரொம்ப தாமதமாயிடுச்சு.
+today_eve	ta	இன்னைக்கு மாலைல கொடுத்துடுங்க ப்ளீஸ், பார்சல் அவசரமா தேவை.
+today_eve	tanglish	Inniku evening naan veetla iruppen, parcel kondu vandhudunga.
+today_eve	tanglish	Parcel inniku evening kandippa venum, please arrange pannunga.
+today_eve	tanglish	Inniku evening delivery pannunga. Naan receive pannikiren.
+today_eve	tanglish	Inniku evening kondu vandhudunga, romba naala wait panren.
+wed_clock	en	Wednesday at 6 pm would be good, please.
+wed_clock	en	Can you deliver it Wednesday between 5 and 7 pm?
+wed_clock	en	Please try again on Wednesday, around 6:30 pm. I will be available.
+wed_clock	en	Wednesday after 5 pm works for me. Kindly make sure the parcel reaches.
+wed_clock	en	Wednesday at 7 pm please, I’ll be home to receive it.
+wed_clock	hinglish	Wednesday ko 6 baje parcel deliver kar dena, please.
+wed_clock	hinglish	Mujhe Wednesday ko 7 ke aas-paas chahiye, ghar par mil jayega.
+wed_clock	hinglish	Wednesday ko 5 se 8 ke beech aa sakte ho kya?
+wed_clock	hinglish	Wednesday 6:30 baje theek rahega, please delivery usi time karna.
+wed_clock	hinglish	Wednesday ko 7 baje bhej dena, parcel receive kar lunga.
+wed_clock	hi	मेरे लिए बुधवार को शाम ७ बजे ठीक रहेगा।
+wed_clock	hi	बुधवार शाम ५:३० बजे पार्सल भेज दीजिएगा, कृपया।
+wed_clock	hi	बुधवार को शाम ६ से ८ बजे के बीच आ सकते हैं।
+wed_clock	hi	बुधवार शाम ७:३० बजे घर पर मिल जाएगा।
+wed_clock	ta	புதன்கிழமை 6:30ல இருந்து 8 மணிக்குள்ள வந்தா சரியா இருக்கும்.
+wed_clock	ta	புதன்கிழமை 7:30க்கு டெலிவரி பண்ணுங்க ப்ளீஸ்.
+wed_clock	tanglish	Wednesday 6 mani ku parcel deliver pannunga please
+wed_clock	tanglish	Wednesday 7:30 ku veetla iruppen, anuppunga
+wed_clock	tanglish	Wednesday 5 mani ku mela kudukka mudiyuma?
+wed_clock	tanglish	Wednesday 6:30 ku delivery try pannunga, naan receive pannikiren
+wed_at_8	tanglish	Wednesday 8 mani ku parcel venum, please miss pannadheenga
+tue_clock	en	Tomorrow at 9 am would be good, please deliver then.
+tue_clock	en	Can you please send it tomorrow around 10 in the morning?
+tue_clock	en	Tomorrow before 11 am works for me. Please make sure the courier reaches.
+tue_clock	en	Please deliver my parcel tomorrow at 10:30 am. I’ll be available.
+tue_clock	en	Tomorrow morning at 8:30 would suit me, kindly arrange delivery.
+tue_clock	hinglish	Kal subah 9 baje deliver kar dena please.
+tue_clock	hinglish	Parcel kal subah around 10 baje chahiye, ghar pe rahunga.
+tue_clock	hinglish	Kal subah 11 se pehle aa sakte ho? Parcel zaroor dena.
+tue_clock	hinglish	Kal subah 8:30 baje delivery karwa dijiye, main available hoon.
+tue_clock	hinglish	Kal subah 10:30 baje bhej dena please, parcel kaafi zaroori hai.
+tue_clock	hi	कल सुबह 9 बजे पहुँचा दीजिएगा, घर पर मिल जाऊँगा।
+tue_clock	hi	जी, कल सुबह करीब 10 बजे डिलीवरी करवा दीजिए।
+tue_clock	hi	कल सुबह 11 बजे से पहले भेज देना प्लीज़।
+tue_clock	hi	कल सुबह 8 बजे आ जाइए, पार्सल ले लूँगा।
+tue_clock	hi	कल सुबह 10:30 बजे ठीक रहेगा, कृपया उसी समय डिलीवर कर दें।
+tue_clock	ta	நாளைக்கு காலை 9 மணிக்கு வந்துடுங்க, பார்சல் வேணும்.
+tue_clock	ta	நாளைக்கு காலை 10 மணிக்கு டெலிவரி பண்ண முடியுமா?
+tue_clock	ta	நாளைக்கு காலை 11 மணிக்குள்ள பார்சலை கொண்டு வந்துடுங்க ப்ளீஸ்.
+tue_clock	ta	நாளைக்கு காலை 8 மணிக்கு வீட்டில் இருப்பேன், அந்த நேரத்துக்கு அனுப்புங்க.
+tue_clock	ta	நாளைக்கு காலை சுமார் 10 மணிக்கு வந்தா ரொம்ப உதவியா இருக்கும்.
+tue_clock	tanglish	Naalaikku kaalaila 9 மணிக்கு? Tamil script prohibited.
+not_tom	en	Please deliver it on Wednesday evening. I won't be available tomorrow.
+not_tom	en	Wednesday evening will be good for me. Tomorrow I have to go out for work.
+not_tom	en	Could you please attempt delivery on Wednesday evening? Tomorrow is not possible as nobody will be at home.
+not_tom	en	Wednesday evening please, I have been waiting for the parcel. Tomorrow won't work for me.
+not_tom	en	Please send it on Wednesday evening only, thank you.
+not_tom	hinglish	Wednesday evening deliver kar dena please, kal ghar par koi nahi hoga.
+not_tom	hinglish	Kal office mein rahunga, isliye parcel Wednesday evening bhej dijiye.
+not_tom	hinglish	Wednesday ko evening mein delivery ho sakti hai? Kal possible nahi hai, ghar pe nahi rahungi.
+not_tom	hinglish	Haan, Wednesday evening mere liye theek rahega. Kal main available nahi hoon.
+not_tom	hinglish	Please Wednesday evening hi deliver karna, kal kaam ki wajah se ghar par nahi mil paunga.
+not_tom	hi	बुधवार शाम को पार्सल पहुँचा दीजिएगा, कृपया।
+not_tom	hi	कल घर पर कोई नहीं रहेगा, इसलिए बुधवार शाम को डिलीवरी करवा दें।
+not_tom	hi	कल मैं बाहर रहूँगा। पार्सल बुधवार की शाम को ही चाहिए।
+not_tom	hi	जी, बुधवार शाम ठीक रहेगी। कृपया उस समय डिलीवरी की कोशिश कीजिए।
+not_tom	hi	कल मुमकिन नहीं है, बुधवार शाम को भेज दीजिएगा। धन्यवाद।
+not_tom	ta	புதன்கிழமை மாலை டெலிவரி பண்ணுங்க, அப்போ வீட்டில் இருப்பேன்.
+not_tom	ta	நாளைக்கு ஆபீஸ் போகணும், முடியாது. புதன்கிழமை மாலை பார்சலை கொண்டு வந்துடுங்க.
+not_tom	ta	புதன்கிழமை மாலை எனக்கு வசதியா இருக்கும். அந்த நேரத்துக்கு டெலிவரி பண்ண முடியுமா?
+not_tom	ta	நாளைக்கு வெளியூருக்குப் போறேன், அதனால வாங்க முடியாது. புதன்கிழமை மாலை அனுப்புங்க.
+not_tom	ta	புதன்கிழமை மாலை வீட்டில் இருப்பேன், அப்போ பார்சலை கொடுத்துடுங்க.
+not_tom	tanglish	Naalaikku office-la iruppen, delivery vaanga mudiyadhu. Naalaikku adutha naal evening parcel deliver pannunga please.
+not_tom	tanglish	Indha vaaram konjam busy, naalaikku veetla yaarum irukka maatom. Adutha naal evening courier anuppunga.
+not_tom	tanglish	Please parcel-a naalaikku adutha naal evening deliver pannunga, appo naan veetla iruppen.
+not_tom	tanglish	Naalaikku possible illa, family function irukku. Adutha naal evening delivery arrange pannunga.
+not_tom	tanglish	Seri, enakku naalaikku adutha naal evening dhaan convenient. Andha nerathula deliver pannidunga.
+day_only	en	Wednesday will be good for me, please arrange delivery then.
+day_only	en	Can you send the parcel on Wednesday?
+day_only	en	I need this parcel on Wednesday, kindly make sure it reaches me.
+day_only	en	Wednesday is fine. Please attempt delivery then, I was waiting for it.
+day_only	hinglish	Wednesday ko bhej dijiye please.
+day_only	hinglish	Mujhe parcel Wednesday ko chahiye, thank you.
+day_only	hinglish	Wednesday delivery karwa dena, please.
+day_only	hinglish	Budhwar ko deliver kar dijiye. Main parcel receive kar lunga.
+day_only	hinglish	Wednesday hi suit karega, parcel bhej dijiye.
+day_only	hi	बुधवार को दे दीजिए।
+day_only	hi	पार्सल बुधवार को चाहिए।
+day_only	hi	मेरा पार्सल बुधवार को डिलीवर कर दीजिए, कृपया।
+day_only	hi	बुधवार को भेज देना, मैं पार्सल ले लूँगा।
+day_only	hi	कृपया मेरा ऑर्डर बुधवार को पहुँचा दें।
+day_only	ta	புதன்கிழமை பார்சலை கொண்டு வந்து கொடுங்க.
+day_only	ta	எனக்கு புதன்கிழமை சரியா இருக்கும், அன்னிக்கு டெலிவரி பண்ணுங்க.
+day_only	ta	புதன்கிழமை வீட்டில் இருப்பேன். பார்சலை அன்னிக்கு கொடுத்துடுங்க.
+day_only	ta	புதன்கிழமை வரச் சொல்லுங்க, பார்சல் வாங்கிக்கிறேன்.
+day_only	ta	புதன்கிழமை டெலிவரி பண்ண முடியுமா? அன்னிக்கே பார்சல் வேணும்.
+day_only	tanglish	Enakku Wednesday venum, andha naal delivery arrange pannunga.
+day_only	tanglish	Wednesday vandhu kudunga. Parcel romba mukkiyam.
+day_only	tanglish	Wednesday delivery pannidunga, naan receive pannikiren.
+day_only	tanglish	Wednesday dhaan suitable. Andha naal parcel kondu vandhu kudunga please.
+time_only	en	Evening only please, I’ll be at home then.
+time_only	en	Please deliver in the evening. I won’t be available before that.
+time_only	en	Only evening will suit me, kindly arrange the delivery then.
+time_only	en	I am at home only in the evening. Please send the courier then.
+time_only	en	Evening is the only time I can receive it, please.
+time_only	hinglish	Main sirf evening mein ghar par milunga, please evening mein hi delivery karna.
+time_only	hinglish	Evening hi suit karega, usi time aa jana please.
+time_only	hinglish	Main ghar pe bas shaam ko hoti hoon. Evening delivery kar dena.
+time_only	hinglish	Please evening mein deliver karna, din mein ghar par nahi rehta.
+time_only	hinglish	Shaam ko hi available rahungi, courier evening mein bhej dijiye.
+time_only	hi	मैं घर पर सिर्फ़ शाम को ही मिलूंगा, कृपया शाम में डिलीवरी कर दीजिए।
+time_only	hi	शाम का समय ही मेरे लिए ठीक रहेगा, उसी समय भेज दीजिएगा।
+time_only	hi	मैं दिन में घर पर नहीं रहता, सिर्फ शाम को घर मिलूंगा।
+time_only	hi	कृपया शाम में ही डिलीवरी करें, मेरे लिए बस वही समय संभव है।
+time_only	hi	शाम को आ जाइए, मैं घर पर रहूंगी।
+time_only	ta	நான் மாலையில்தான் வீட்டில் இருப்பேன், மாலையில் டெலிவரி பண்ணுங்க.
+time_only	ta	சாயங்காலம் மட்டும் தான் எனக்கு வசதி. அப்போ அனுப்புங்க.
+time_only	ta	மாலை நேரத்துலதான் வீட்டில் இருப்பேன். அந்த நேரத்துக்கு வரச் சொல்லுங்க.
+time_only	ta	எனக்கு ஈவினிங்க்தான் செட்டாகும், மாலையில டெலிவரி பண்ண முடியுமா?
+time_only	ta	மாலையில மட்டும் வாங்க, அப்போதான் வீட்டில் இருப்பேன்.
+time_only	tanglish	Evening la veetla iruppen, evening delivery pannunga.
+time_only	tanglish	Naan evening mattum dhaan veetla iruppen. Andha time la deliver pannunga please.
+time_only	tanglish	Evening dhaan enakku convenient, courier ah appo anuppunga.
+time_only	tanglish	Sorry, morning la veetla irukka mudiyadhu. Evening la mattum iruppen.
+time_only	tanglish	Evening la vandha nalla irukkum, naan veetla iruppen.

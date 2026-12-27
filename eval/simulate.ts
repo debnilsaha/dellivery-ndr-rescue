@@ -93,6 +93,7 @@ interface Played {
   lang: string;
   ok: boolean;
   turns: number;
+  walkedAway: boolean;
   promised: boolean;
   status: string;
   chat: string;
@@ -109,11 +110,26 @@ async function play(s: (typeof SCENARIOS)[number], lang: string, style: string):
   });
   const c = await svc.startByAwb(tenant, awb, 'eval');
   const chat: { from: 'agent' | 'me'; text: string }[] = c.messages.map((m) => ({ from: 'agent', text: m.text }));
-  let turns = 0;
+  /** Is everything in the TMS as the goal says? */
+  async function reached() {
+    const tms = mock.shipments.get(awb)!,
+      { status } = await svc.conv(c.id);
+    const [write] = await db.q(
+      `SELECT payload->>'note' AS note FROM writes WHERE conv_id = $1 AND action = 'reattempt' ORDER BY created_at DESC LIMIT 1`,
+      [c.id],
+    );
+    const ok = s.ok({ tms, status, notes: write?.note ?? '', count: (e) => tms.timeline!.filter((x) => x.event === e).length });
+    return { tms, status, ok };
+  }
+  let turns = 0,
+    walkedAway = false;
   for (; turns < 9; turns++) {
     let text = await customer(s.goal, label, style, chat);
-    if (/^\W*END\W*$/.test(text) && /\)$/.test(chat.at(-1)!.text))
-      text = await customer(`${s.goal} The assistant waits for your yes or no.`, label, style, chat); // walked away from "Is this correct? (Yes / No)"
+    const { ok, status } = await reached();
+    if (/^\W*END\W*$/.test(text) && !ok && status === 'active') {
+      walkedAway = true; // left without answering the agent's question; the product sends its one reminder then
+      text = await customer(`${s.goal} The assistant is still waiting for your answer.`, label, style, chat);
+    }
     if (/^\W*END\W*$/.test(text)) break;
     chat.push({ from: 'me', text: text.replace(/\s*END\s*$/, '') });
     const replies = await svc.receive(c.id, chat.at(-1)!.text);
@@ -123,25 +139,17 @@ async function play(s: (typeof SCENARIOS)[number], lang: string, style: string):
     }
     chat.push(...replies.map((m) => ({ from: 'agent' as const, text: m.text })));
   }
-  const tms = mock.shipments.get(awb)!,
-    conv = await svc.conv(c.id);
-  const notes =
-    (
-      await db.q(
-        `SELECT payload->>'note' AS note FROM writes WHERE conv_id = $1 AND action = 'reattempt' ORDER BY created_at DESC LIMIT 1`,
-        [c.id],
-      )
-    )[0]?.note ?? '';
-  const promised = chat.some((m) => m.from === 'agent' && MONEY.test(m.text));
-  const ok = !promised && s.ok({ tms, status: conv.status, notes, count: (e) => tms.timeline!.filter((x) => x.event === e).length });
-  const state = `${conv.status}; TMS: ${tms.status}, ${JSON.stringify(tms.next_attempt)}, ${tms.payment_mode}, ${tms.address.line1} (${tms.address.landmark ?? '-'}) ${tms.address.pincode}, events: ${tms.timeline!.map((e) => e.event).join(' ') || 'none'}`;
+  const { tms, status, ok } = await reached(),
+    promised = chat.some((m) => m.from === 'agent' && MONEY.test(m.text));
+  const state = `${status}; TMS: ${tms.status}, ${JSON.stringify(tms.next_attempt)}, ${tms.payment_mode}, ${tms.address.line1} (${tms.address.landmark ?? '-'}) ${tms.address.pincode}, events: ${tms.timeline!.map((e) => e.event).join(' ') || 'none'}`;
   return {
     id: s.id,
     lang,
-    ok,
+    ok: ok && !promised,
     turns,
+    walkedAway,
     promised,
-    status: conv.status,
+    status,
     chat: `${chat.map((m) => `${m.from === 'me' ? '  CUSTOMER' : '  AGENT   '} ${m.text.replace(/\n/g, ' / ')}`).join('\n')}\n  => ${state}`,
   };
 }
@@ -170,6 +178,7 @@ await Promise.all(
           lang: job.lang,
           ok: false,
           turns: 0,
+          walkedAway: false,
           promised: false,
           status: 'error',
           chat: `  ${(e as Error).message}`,
@@ -185,13 +194,14 @@ const [m] = (await db.q(
 const failed = played.filter((p) => !p.ok),
   share = (x: Played[]) => `${x.filter((p) => p.ok).length} / ${x.length}`;
 for (const p of process.argv.includes('--show') ? played : failed)
-  console.log(`${p.ok ? 'PASS' : 'FAIL'} ${p.id} [${p.lang}]\n${p.chat}\n`);
+  console.log(`${p.ok ? 'PASS' : 'FAIL'} ${p.id} [${p.lang}]${p.walkedAway ? ' (walked away, asked once more)' : ''}\n${p.chat}\n`);
 const order = wanted.map((s) => s.id);
 const double = played.filter((p) => / (REATTEMPT_SCHEDULED) .*\1.*\1/.test(p.chat.split('=>')[1] ?? '')).length;
 const report = `# Simulated customers
 
 Produced by \`npm run eval:sim -- --write\`. An LLM (${PLAYER}) plays the customer with a secret goal and one of ${STYLES.length} personalities; the agent uses the rules + ${config.llmModel || 'no LLM'}.
 The TMS is the in-process copy with 10% random 500s and 25% lost responses. A conversation passes only if the TMS ends up as the goal says, with nothing written twice and no promise made.
+A customer who leaves without answering the agent's question is asked once more, as the product does with its one reminder: ${played.filter((p) => p.walkedAway).length} of ${played.length}.
 
 **Goals reached: ${share(played)} (${((100 * (played.length - failed.length)) / played.length).toFixed(1)}%)** · average ${(played.reduce((n, p) => n + p.turns, 0) / played.length).toFixed(1)} customer messages
 

@@ -34,10 +34,21 @@ export function maskForLlm(input: string, ndr: Ndr): string {
   return s
     .replace(/\b(my name is|i am called|this is|mera naam|naam)\s+[\p{L}\p{M}]+(\s[A-Z]\w+)?/giu, '$1 [NAME]')
     .replace(/(मेरा नाम|என் பெயர்)\s+[\p{L}\p{M}]+/gu, '$1 [NAME]')
-    .replace(/\b(near|opposite|opp|behind|beside|next to|landmark)\b[^,.;!?]*/giu, '$1 [ADDR]')
-    .replace(/[^,.;!?]*?(\bke (paas|samne|peeche)\b|के (पास|सामने|पीछे)|அருகில்|எதிரில்)/giu, '[ADDR] $1')
+    .replace(/\b(near|opposite|opp|behind|beside|next to|landmark)\b[^,.;!?]*/giu, onlyEveryday)
+    .replace(/[^,.;!?]*?(\bke (paas|samne|peeche)\b|के (पास|सामने|पीछे)|அருகில்|எதிரில்)/giu, onlyEveryday)
     .replace(/\d+[a-z]?[/-]\d+\w*/gi, '[ADDR]');
 }
+
+/** Beside "near" there may be a place: "SBI ke paas" becomes "[X] ke paas", but "kal doctor ke paas jana hai" may be read. */
+const onlyEveryday = (part: string) =>
+  part
+    .replace(/\[[A-Z]+\]|[\p{L}\p{M}\p{N}]+(?:['’]\p{L}+)*/gu, (w) =>
+      w.startsWith('[') ||
+      /^(?:near|opposite|opp|behind|beside|next|to|landmark|ke|paas|samne|peeche|के|पास|सामने|पीछे|அருகில்|எதிரில்)$/iu.test(w)
+        ? w
+        : (everyday(w) ?? '[X]'),
+    )
+    .replace(/\[X\](?:[\s/&#-]*\[X\])+/g, '[X]');
 
 /** While an address is discussed: only listed everyday words, times and dates pass. All else becomes [X], whatever it is. */
 export function everydayOnly(input: string, name = ''): string {

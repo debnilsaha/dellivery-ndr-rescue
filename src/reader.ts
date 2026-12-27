@@ -22,12 +22,24 @@ export async function read(
 ): Promise<Heard> {
   const addressOpen = Boolean(state.awaiting || state.draft.address || (ndr.reason_code === 'ADDRESS_ISSUE' && !state.addressDone));
   const line1 = state.draft.address?.line1 ?? (state.address ?? ndr.address).line1;
-  const u = understand(raw, lang, ndr.brand, now, state.awaiting, addressOpen, line1);
+  const u = understand(withoutName(raw, ndr.customer.name), lang, ndr.brand, now, state.awaiting, addressOpen, line1);
   const simple = isUnderstood(u, raw) && (raw.trim().split(/\s+/).length <= SHORT || u.address?.bare);
   if (!llmEnabled() || u.stopSure || simple || !(await affordable())) return { u };
   const prompt = addressOpen || u.address || u.addressTopic ? everydayOnly(raw, ndr.customer.name) : maskForLlm(raw, ndr);
   const llm = { prompt, ...(await readWithLlm(prompt, lastQuestion(state, ndr, now), now)) };
   return { u: llm.reading ? combine(u, llm.reading, raw, now, addressOpen) : u, llm }; // no answer from the LLM: the rules alone
+}
+
+/** "Kavya Iyer, House 47, Tilak Nagar": people write their name above their address. It is no part of it. */
+function withoutName(raw: string, name: string): string {
+  const [first = '', ...rest] = name
+    .split(/\s+/)
+    .map((w) => w.replace(/[^\p{L}\p{M}]/gu, ''))
+    .filter(Boolean);
+  if (first.length < 3) return raw;
+  const before = String.raw`^\s*(?:name\s*[:=-]?\s*)?(?:(?:mr|mrs|ms|smt|shri)\.?\s+)?`,
+    after = String.raw`\s*(?:[,;:\n-]\s*|\s(?=(?:flat|house|h\.?\s?no|door|plot|room|no|#)?[\s.:#]*\d))`; // "Kavya Flat 302", but not "Kavya Apartments"
+  return raw.replace(new RegExp(`${before}${first}(?:\\s+(?:${rest.join('|') || first}))*${after}`, 'iu'), '') || raw;
 }
 
 /** What we asked last, in English and without the address. The LLM needs it to understand "yes", "no" or "that one". */
@@ -37,6 +49,7 @@ export function lastQuestion(state: AgentState, ndr: Ndr, now: number): string {
     const parts = [
       d.rto && 'the parcel goes back to the shop',
       d.address && 'delivery to a corrected address',
+      d.sameAddress && 'delivery to the address in the order',
       d.prepaid && 'payment online instead of cash',
       d.date && d.slot && `delivery ${showDate(d.date, 'en', now)}, ${d.slot}`,
     ];
@@ -45,7 +58,7 @@ export function lastQuestion(state: AgentState, ndr: Ndr, now: number): string {
   if (state.stage === 'done') return 'none, everything was settled';
   if (state.awaiting)
     return {
-      address: 'what is your full address?',
+      address: 'what is your full address, or is the one in the order right?',
       house: 'what is the house number?',
       landmark: 'is there a landmark nearby?',
       pincode: 'what is the pincode?',
@@ -89,12 +102,23 @@ export function combine(u: Understanding, r: Reading, raw: string, now: number, 
     otherDate = dateOf(r.second_day, null, raw, now);
   const slot = r.slot === 'none' || r.slot === 'any' ? (r.from_hour === null ? null : slotAt(r.from_hour)) : r.slot;
   const received = says('already_received') && (r.request !== 'return' || u.delivered); // "don't need it, got one already" is no delivery
-  const stranger = says('wrong_number') && (u.wrongNumber || !(says('never_ordered') || r.request === 'return')); // "not mine, send it back" is a return
+  // "Not mine, send it back" is a return. "Wrong number, I ordered nothing" is a stranger, who cannot return someone else's parcel.
+  const silent = !r.facts.length && r.answer === 'none' && r.request === 'none' && r.question === 'none' && r.day === 'none';
+  const stranger = says('wrong_number')
+    ? u.wrongNumber || !(says('never_ordered') || r.request === 'return')
+    : u.wrongNumber && (says('never_ordered') || silent);
   const elsewhere = stranger || received;
   const promise = says('wants_discount_or_refund') || u.promise;
   // With money in play a return needs the words for it. "Confirm my refund" is none, "20% off, or else take it back" is one.
-  const wantsBack = promise ? !date && (u.returnIt || (r.request === 'return' && u.rto === 'refused')) : r.request === 'return';
-  const notOrdered = says('never_ordered') && r.request !== 'deliver';
+  const undecided = says('undecided') && r.answer !== 'yes';
+  const wantsBack =
+    undecided || (r.question === 'return_cost' && r.request !== 'return')
+      ? false
+      : promise
+        ? !date && (u.returnIt || (r.request === 'return' && u.rto === 'refused'))
+        : r.request === 'return';
+  const whatIsThis = (r.question === 'who_are_you' || r.question === 'what_is_inside') && !u.rto; // "who is this, what order?" asks, it denies nothing
+  const notOrdered = says('never_ordered') && r.request !== 'deliver' && !whatIsThis;
   const rto = elsewhere || says('relative_ordered') ? null : notOrdered ? 'not_ordered' : wantsBack ? 'refused' : null;
   const wantsOther = r.request === 'deliver' || r.request === 'return' || r.request === 'person' || Boolean(date);
   // "Don't bother me" from an angry customer ends the chat politely; opting out needs a word about messages or calls.
@@ -104,6 +128,7 @@ export function combine(u: Understanding, r: Reading, raw: string, now: number, 
     lang: u.langSure ? u.lang : (LANG[r.language] ?? u.lang),
     stop,
     yes: r.answer === 'yes' && !u.hold, // both must agree that they are ready
+    hold: u.hold || undecided,
     no: r.answer === 'no',
     but: u.but && r.question !== 'none', // "okay, but who are you?"
     abuse: says('insult'),
@@ -132,7 +157,8 @@ export function combine(u: Understanding, r: Reading, raw: string, now: number, 
     later: u.later && !date,
     noAttempt: says('nobody_came'),
     offtopic: says('off_topic') && !wantsOther,
-    question: r.question === 'other' && says('off_topic') ? null : QUESTION[r.question],
+    question:
+      r.question === 'other' && says('off_topic') ? null : r.question === 'other' && u.question === 'why' ? 'why' : QUESTION[r.question],
     note:
       [
         (says('call_before_coming') || u.note?.includes(NOTES.call)) && NOTES.call,

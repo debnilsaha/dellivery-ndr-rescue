@@ -15,6 +15,7 @@
     "test": "node --test --test-concurrency=4 --test-timeout=60000 'test/*.test.ts'",
     "test:browser": "node --test --test-timeout=120000 test/browser.e2e.ts",
     "eval": "node --env-file-if-exists=.env eval/run.ts",
+    "eval:messages": "node eval/message-check.ts",
     "eval:reading": "node --env-file-if-exists=.env eval/reading-check.ts",
     "eval:sim": "node --env-file-if-exists=.env eval/simulate.ts",
     "smoke": "node eval/live-smoke.ts"

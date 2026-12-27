@@ -18,3 +18,14 @@ test('masks the name and address of this customer before an LLM sees them', () =
 test('keeps the words that carry the meaning', () => {
   assert.equal(maskForLlm('maybe thursday if possible', ndr), 'maybe thursday if possible');
 });
+
+test('places are hidden from the LLM, everyday words beside them are not', () => {
+  const ndr = { awb: 'DLV1', customer: { name: 'Kavya Sharma' }, address: { line1: '108, Civil Lines' } } as never;
+  assert.equal(
+    maskForLlm('arey kal doctor ke paas jana hai, Wednesday dopahar kar do', ndr),
+    'arey kal doctor ke paas jana hai, Wednesday dopahar kar do',
+  );
+  assert.equal(maskForLlm('I am near Rose Villa now, come on Wednesday', ndr), 'I am near [X] now, come on Wednesday');
+  assert.equal(maskForLlm('Ganesh Mandir ke paas aana kal', ndr), '[X] ke paas aana kal');
+  assert.equal(maskForLlm('Civil Lines ke paas', ndr), '[ADDR] [ADDR] ke paas');
+});

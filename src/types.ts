@@ -43,6 +43,7 @@ export interface Draft {
   hours?: Hours; // "between 5 and 7 pm": passed on to the courier as a wish
   note?: string;
   address?: AddressDraft;
+  sameAddress?: boolean; // we talked about another address, but it stays the one in the order
   prepaid?: boolean;
   rto?: string;
   noDiscount?: boolean; // "20% off or send it back": the return is their second choice
@@ -66,7 +67,9 @@ export interface AgentState {
   flag?: string;
   disputed?: boolean; // the customer says nobody came
   link?: string; // payment link
-  shown?: { text: string; times: number }; // the last read-back: after two identical ones a person takes over
+  shown?: { text: string; times: number }; // the question we asked last, and how often in a row
+  refusedMoney?: number; // how often we said that we cannot give a discount or refund
+  readBacks?: number; // how often we asked "is this correct?" since the last yes
   booked?: { date: string; slot: Slot } | null;
   bookings: number;
   addressDone?: boolean;

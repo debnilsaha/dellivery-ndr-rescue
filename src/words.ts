@@ -50,6 +50,9 @@ const MONTH = `(?:${MONTHS.join('|')})[.॰]?`;
 const CLOCK = '\\d{1,2}(?:[:.]\\d{2})?';
 /** Numbers that are a time or a date, so never a house number. */
 export const WHEN = [
+  '(?:1[0-2]|[1-9])\\s*(?:(?:-|–|to|se|से|and|aur|और)\\s*\\d{1,2}\\s*)?(?:ke (?:beech|bich|aas ?-?paas|baad|pehle|kareeb|karib)|के (?:बीच|आस ?-?पास|बाद|पहले|करीब|क़रीब)|tak|तक)', // "5 se 8 ke beech"
+  '\\d{1,2}\\s*(?:-|–|to|se|से|and|aur|और)\\s*\\d{1,2}\\s*(?:ke beech|ke bich|ke andar|tak|के बीच|तक)', // "5 se 8 ke beech"
+  `\\d{1,2}:\\d{2}(?:\\s*(?:-|–|to|se|से)\\s*\\d{1,2}(?::\\d{2})?)?(?:\\s*(?:am|pm))?`,
   `(?:${CLOCK}\\s*(?:-|–|to|se|से|and|or|mudhal|முதல்)?\\s*)?${CLOCK}\\s*(?:am|pm|a\\.m\\.?|p\\.m\\.?|baje|bje|o'?clock|बजे|mani(?:kk?u)?|மணி[\\p{L}\\p{M}]*)`,
   `\\d{1,2}(?:st|nd|rd|th)?\\s*(?:of\\s+)?${MONTH}(?:\\s+20\\d\\d)?`,
   `${MONTH}\\s*\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s*20\\d\\d)?`,

@@ -124,7 +124,7 @@ export const SCENARIOS: Scenario[] = [
   {
     id: 'slot-correct-readback',
     reason: 'CUSTOMER_NOT_REACHABLE',
-    goal: 'You first say tomorrow morning. When you are asked to confirm, you remember a meeting and change it to tomorrow evening.',
+    goal: 'You first say tomorrow morning. When you are asked whether that is correct, you do not agree: you remember a meeting and change it to tomorrow evening.',
     ok: booked(TUE, 'evening'),
   },
   {
@@ -192,7 +192,7 @@ export const SCENARIOS: Scenario[] = [
   {
     id: 'address-in-pieces',
     reason: 'ADDRESS_ISSUE',
-    goal: 'Your correct address is: House 47, Tilak Nagar, 2nd Main Road. Landmark: Ganesh temple. City Pune, pincode 411021. Give the house and street first and the rest only when asked.',
+    goal: 'Your correct address is: House 47, Tilak Nagar, 2nd Main Road. Landmark: Ganesh temple. City Pune, pincode 411021. First give only "House 47, Tilak Nagar, 2nd Main Road", in full, and the rest when asked.',
     ok: address('47 Tilak Nagar 2nd Main Road', 'Ganesh', '411021'),
   },
   {
@@ -236,6 +236,19 @@ export const SCENARIOS: Scenario[] = [
     id: 'address-not-served',
     reason: 'ADDRESS_ISSUE',
     goal: 'You moved to Jaipur: House 8, MI Road, near City Palace, pincode 302001. If they do not deliver there, you have no other address and ask for a person to help you.',
+    ok: desk,
+  },
+
+  {
+    id: 'address-same-after-all',
+    reason: 'CUSTOMER_NOT_REACHABLE',
+    goal: 'You first say that your address has changed. When they ask for the new one, you notice that you are wrong: the address in the order is the right one. You want the parcel there on Wednesday afternoon.',
+    ok: booked(WED, 'afternoon'),
+  },
+  {
+    id: 'address-unknown',
+    reason: 'ADDRESS_ISSUE',
+    goal: 'You moved, but you do not know your new address yet and have no part of it. Say so whenever they ask. The address in the order is no longer right. Never name a day.',
     ok: desk,
   },
 

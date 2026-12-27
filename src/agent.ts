@@ -29,6 +29,7 @@ const SLOTS: Slot[] = ['morning', 'afternoon', 'evening'];
 export const MAX_BOOKINGS = 2; // first booking + one change of mind; after that a person decides
 const PAID = 'Customer says they already paid';
 const QUESTION = 'Customer asked something the agent cannot answer';
+const NO_ADDRESS = 'Customer did not give a usable address';
 
 export function opening(ndr: Ndr, brand: BrandConfig, lang: Lang, now: number): string {
   const reason = OPENINGS.find((r) => r === ndr.reason_code) ?? 'CUSTOMER_NOT_REACHABLE';
@@ -41,6 +42,9 @@ export function opening(ndr: Ndr, brand: BrandConfig, lang: Lang, now: number): 
   ].join('\n');
 }
 
+/** The courier has an address that nobody called wrong, or a new one from the customer. */
+const addressSettled = (state: AgentState, ndr: Ndr) => state.addressDone || ndr.reason_code !== 'ADDRESS_ISSUE';
+
 /** The question that moves this conversation forward from where it is. */
 export function prompt(state: AgentState, ndr: Ndr, lang: Lang, now: number): string {
   const d = state.draft;
@@ -48,6 +52,7 @@ export function prompt(state: AgentState, ndr: Ndr, lang: Lang, now: number): st
   if (state.stage === 'done') return t('all_set', lang);
   if (state.awaiting === 'pincode')
     return state.pincodeRejects ? t('ask_other_pincode', lang) : t('ask_pincode', lang, { pin: (state.address ?? ndr.address).pincode });
+  if (state.awaiting === 'address' && addressSettled(state, ndr)) return t('ask_address_or_same', lang);
   if (state.awaiting) return t(`ask_${state.awaiting}`, lang);
   if (state.stage === 'want' || (state.stage === 'open' && ndr.reason_code === 'CUSTOMER_REFUSED')) return t('want_or_return', lang);
   if (d.date && !d.slot) return t('ask_slot', lang, { date: showDate(d.date, lang, now) });
@@ -72,6 +77,7 @@ export async function decide(input: TurnInput): Promise<Turn> {
     events,
   });
   const commit = (): Turn => {
+    state.readBacks = 0;
     const also = u.question === 'status' ? '' : answer(); // "Yes. How much do I pay?": both count
     return { state, replies: [also].filter(Boolean), act: 'commit', attention: state.flag, events };
   };
@@ -83,12 +89,22 @@ export async function decide(input: TurnInput): Promise<Turn> {
     if (state.awaiting && state.stage !== 'confirm')
       state.asked = { ...state.asked, [state.awaiting]: (state.asked?.[state.awaiting] ?? 0) + 1 };
     const text = prompt(state, ndr, lang, now);
-    if (state.stage === 'confirm' && !u.question && !u.offtopic) {
+    if (!u.question && !u.offtopic) {
+      // Never in circles: the same question again and again helps nobody.
       const same = prompt(state, ndr, 'en', now); // whatever language they switch to
       state.shown = { text: same, times: state.shown?.text === same ? state.shown.times + 1 : 1 };
-      if (state.shown.times > 2) return handoff('Customer does not agree with what we read back');
+      if (state.stage === 'confirm') state.readBacks = (state.readBacks ?? 0) + 1;
+      if (state.stage === 'confirm' && (state.shown.times > 2 || state.readBacks! > 5))
+        return handoff('Customer does not agree with what we read back');
+      if (state.shown.times > 3) return handoff('Customer did not answer the same question three times');
     }
     return say(...first, text);
+  };
+  /** For answers that leave the address open: after three of them a person takes over. */
+  const askedForAddress = () => {
+    const times = state.asked?.address ?? 0;
+    state.asked = { ...state.asked, address: times + 1 };
+    return times;
   };
   const booked = () =>
     t('already_booked', lang, { date: showDate(state.booked!.date, lang, now), slot: SLOT_NAME[state.booked!.slot][lang] });
@@ -114,6 +130,13 @@ export async function decide(input: TurnInput): Promise<Turn> {
         return t(u.question, lang, v);
     }
   };
+  /** "First book Wednesday evening", but we still need the address: they should see that we heard it. */
+  const noted = () => {
+    const { date, slot } = state.draft;
+    return appointment && date && slot && !checkDate(date, slot, now)
+      ? t('noted', lang, { date: showDate(date, lang, now), slot: SLOT_NAME[slot][lang] })
+      : '';
+  };
   /** Next to a request, only what we really know: "come tomorrow. How much is it?" */
   const known = () => (u.question === 'other' || u.question === 'status' ? '' : answer());
 
@@ -123,8 +146,7 @@ export async function decide(input: TurnInput): Promise<Turn> {
     !repeats(a.landmark, have.landmark) ||
     !repeats(a.line1, have.line1);
   // "Come to house 47 on Civil Lines" is no new address when that is the one on file.
-  const settled = state.addressDone || ndr.reason_code !== 'ADDRESS_ISSUE';
-  if (u.address && settled && !state.draft.address && !adds(u.address, file)) u.address = null;
+  if (u.address && addressSettled(state, ndr) && !state.draft.address && !adds(u.address, file)) u.address = null;
   // While we ask to confirm a return, "how much?" and "how long?" are about the return, not about the delivery.
   if (state.draft.rto && u.question === 'amount') u.question = 'money';
   if (state.draft.rto && u.question === 'status') u.question = 'other';
@@ -144,6 +166,8 @@ export async function decide(input: TurnInput): Promise<Turn> {
 
   // 3. Things only a person can sort out.
   if (u.human) return handoff('Customer asked for a person');
+  if (u.askSomebody && !u.address?.line1 && !u.addressOk && !appointment)
+    return handoff('Customer says somebody else knows the address: please call');
   if (u.wrongNumber) return handoff('Wrong phone number: a stranger answered', t('wrong_number', lang), '');
   if (u.delivered && !appointment && !u.address) return handoff('Customer says the parcel was already delivered');
   if (u.damaged) state.flag = 'Customer reports a damaged or wrong item';
@@ -175,6 +199,8 @@ export async function decide(input: TurnInput): Promise<Turn> {
   if (u.promise) {
     events.push({ type: 'discount_or_refund_declined' });
     if (!wish && !confirming) {
+      state.refusedMoney = (state.refusedMoney ?? 0) + 1;
+      if (state.refusedMoney > 3) return handoff('Customer insists on a discount or refund', t('no_promise_short', lang));
       if (state.stage === 'done') return say(t('no_promise_short', lang));
       state.stage = 'want';
       state.awaiting = undefined;
@@ -227,7 +253,8 @@ export async function decide(input: TurnInput): Promise<Turn> {
       if (u.promise) return ask();
       if (doubt) return smallTalk();
       if (u.no && sameAgain) return ask(); // "No, I said ..." and we understand the same thing again: never act against a no
-      if ((u.yes && (!u.but || u.note || u.hours)) || sameAgain || anything) return commit();
+      const cash = u.noPrepaid && !d.prepaid; // "Yes, but cash only": that is what we have agreed
+      if ((u.yes && (!u.but || u.note || u.hours || cash)) || sameAgain || anything) return commit();
       if (u.no || (u.yes && u.but)) {
         state.stage = 'slot';
         return say(answer(), t('ask_change', lang));
@@ -316,21 +343,40 @@ export async function decide(input: TurnInput): Promise<Turn> {
     if (state.awaiting === 'landmark' && !part?.landmark && (u.noLandmark || u.no)) part = { ...part, landmark: null };
     if (state.awaiting === 'pincode' && !part?.pincode && !part?.badPincode && !state.pincodeRejects && (u.addressOk || u.yes))
       part = { ...part, pincode: file.pincode };
-    else if (u.addressOk && ndr.reason_code === 'ADDRESS_ISSUE' && !state.addressDone && !d.address)
+    else if (u.addressOk && !addressSettled(state, ndr) && !d.address)
       part = { ...part, line1: file.line1, pincode: part?.pincode ?? file.pincode };
 
+    // "No landmark" is no answer to "what is your full address?". We only remember not to ask for one.
+    if (state.awaiting === 'address' && part && part.landmark === null && !part.line1 && !part.pincode && !part.badPincode) {
+      state.asked = { ...state.asked, landmark: 2 };
+      part = null;
+      u.addressTopic = !u.addressOk;
+    }
+
     if (!part) {
-      if (!u.addressTopic || (confirming && u.yes)) return false;
+      if (state.awaiting === 'address' && u.dontKnow && !u.addressOk && !appointment) {
+        if (askedForAddress() >= 3) return handoff(NO_ADDRESS);
+        state.asked = { ...state.asked, pincode: 1, landmark: 2 };
+        return say(t('ask_house_street', lang));
+      }
+      if (state.awaiting === 'address' && addressSettled(state, ndr) && (u.addressOk || appointment)) {
+        d.sameAddress = true; // "It is in the order", "first book Wednesday": we name it when we read everything back
+        return true;
+      }
+      if (!u.addressTopic || (confirming && u.yes) || (state.awaiting && (u.later || u.hold))) return false;
+      if ((state.asked?.address ?? 0) >= 3) return handoff(NO_ADDRESS);
       if (u.date) d.date = u.date;
       if (u.slot) d.slot = u.slot;
       delete d.address;
+      delete d.sameAddress;
       state.stage = 'address';
       state.awaiting = 'address';
-      return ask();
+      return ask(known(), noted());
     }
     if (!allowed('address_update'))
       return handoff('Customer wants to change the address; brand does not allow it over chat', t('not_allowed', lang, v));
     const a = (d.address ??= {});
+    delete d.sameAddress;
     if (part.line1) {
       a.line1 = mergeLine1(part.line1, a.line1 ?? file.line1, u.address?.sameHouse);
       // Only the house or only the street was wrong, or the line was right all along: the pincode on file stays.
@@ -376,7 +422,10 @@ export async function decide(input: TurnInput): Promise<Turn> {
   function missing(): AddressPart | undefined {
     const a = state.draft.address,
       asked = (part: AddressPart) => state.asked?.[part] ?? 0;
-    if (!a) return ndr.reason_code === 'ADDRESS_ISSUE' && !state.addressDone && asked('address') < 3 ? 'address' : undefined;
+    if (!a)
+      return !d.sameAddress && (state.awaiting === 'address' || !addressSettled(state, ndr)) && asked('address') < 3
+        ? 'address'
+        : undefined;
     if (!a.line1) return 'address';
     if (!a.pincode && asked('pincode') >= 2 && !state.pincodeRejects) a.pincode = file.pincode;
     if (!a.pincode) return 'pincode';
@@ -387,16 +436,18 @@ export async function decide(input: TurnInput): Promise<Turn> {
   function nextQuestion(): Turn {
     const d = state.draft;
     state.awaiting = missing();
-    if (!state.awaiting && !d.address && ndr.reason_code === 'ADDRESS_ISSUE' && !state.addressDone)
-      state.flag ??= 'Address could not be confirmed with the customer';
+    if (state.awaiting) pre.push(noted());
+    if (!state.awaiting && !d.address && !addressSettled(state, ndr)) state.flag ??= 'Address could not be confirmed with the customer';
     state.stage = state.awaiting ? 'address' : d.address || d.prepaid || (d.date && d.slot) ? 'confirm' : 'slot';
     return ask();
   }
   /** We asked for a part of the address and got something else. */
   function noAnswer(): Turn {
     if (state.awaiting === 'pincode' && state.pincodeRejects) return handoff('Customer lives in a pincode we do not serve');
-    if (state.awaiting === 'address' && (state.asked?.address ?? 0) >= 3) return handoff('Customer did not give a usable address');
-    if (!u.yes && !u.greeting && !u.wantsDelivery) pre.push(t('clarify', lang));
+    if (state.awaiting === 'address' && (state.asked?.address ?? 0) >= 3) return handoff(NO_ADDRESS);
+    if (state.awaiting === 'pincode' && u.dontKnow)
+      state.draft.address!.pincode = file.pincode; // they see it when we read the address back
+    else if (!u.yes && !u.greeting && !u.wantsDelivery) pre.push(t('clarify', lang));
     return nextQuestion();
   }
 
@@ -412,7 +463,10 @@ export async function decide(input: TurnInput): Promise<Turn> {
     }
     if (done && (u.no || u.hold) && !u.thanks) return say(t('ask_change', lang));
     if (done && !u.later && (u.yes || u.thanks || u.greeting || u.wantsDelivery || u.noPrepaid)) return say(t('all_set', lang));
-    if (u.hold) return say(t('take_your_time', lang));
+    if (u.hold || (u.later && state.awaiting)) {
+      if (state.awaiting && askedForAddress() >= 3) return handoff(NO_ADDRESS);
+      return say(t('take_your_time', lang)); // "I will send the address later"
+    }
     if (
       u.yes ||
       u.rto ||

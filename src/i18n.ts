@@ -101,6 +101,32 @@ const M = {
     hi: 'कृपया पूरा पता भेजिए: मकान नंबर, गली, एक लैंडमार्क और 6 अंकों का पिनकोड।',
     ta: 'முழு முகவரியை அனுப்புங்கள்: வீட்டு எண், தெரு, ஒரு லேண்ட்மார்க், 6 இலக்க பின்கோடு.',
   },
+  noted: {
+    en: 'Noted: {date}, {slot}. Before I book it:',
+    hinglish: 'Note kar liya: {date}, {slot}. Book karne se pehle:',
+    hi: 'नोट कर लिया: {date}, {slot}। बुक करने से पहले:',
+    ta: 'குறித்துக்கொண்டேன்: {date}, {slot}. பதிவு செய்யும் முன்:',
+  },
+  ask_house_street: {
+    en: 'No problem, the house number and the street are enough for now. What are they?',
+    hinglish: 'Koi baat nahi, abhi ghar ka number aur gali kaafi hai. Wo kya hai?',
+    hi: 'कोई बात नहीं, अभी मकान नंबर और गली काफ़ी है। वह क्या है?',
+    ta: 'பரவாயில்லை, இப்போதைக்கு வீட்டு எண்ணும் தெருவும் போதும். அவை என்ன?',
+  },
+  why: {
+    en: 'The courier needs the exact address to find you.',
+    hinglish: 'Courier ko aap tak pahunchne ke liye sahi address chahiye.',
+    hi: 'कूरियर को आप तक पहुँचने के लिए सही पता चाहिए।',
+    ta: 'கூரியர் உங்களிடம் வந்து சேர சரியான முகவரி தேவை.',
+  },
+  // Nobody had a problem with the address before: there is a way back to the one in the order.
+  ask_address_or_same: {
+    en: 'Please send the full address: house number, street, a landmark and the 6-digit pincode. If the address in the order is right, reply "same".',
+    hinglish:
+      'Please poora address bhejiye: ghar ka number, gali, ek landmark aur 6 digit ka pincode. Agar order wala address sahi hai toh "same" likhiye.',
+    hi: 'कृपया पूरा पता भेजिए: मकान नंबर, गली, एक लैंडमार्क और 6 अंकों का पिनकोड। अगर ऑर्डर वाला पता सही है तो "वही" लिखिए।',
+    ta: 'முழு முகவரியை அனுப்புங்கள்: வீட்டு எண், தெரு, ஒரு லேண்ட்மார்க், 6 இலக்க பின்கோடு. ஆர்டரில் உள்ள முகவரி சரி என்றால் "அதே" என்று எழுதுங்கள்.',
+  },
   ask_house: {
     en: 'Thanks. What is the house or flat number?',
     hinglish: 'Thanks. Ghar ya flat ka number kya hai?',
@@ -163,6 +189,12 @@ const M = {
     hinglish: '📅 Delivery {date}, {slot}',
     hi: '📅 डिलीवरी {date}, {slot}',
     ta: '📅 டெலிவரி {date}, {slot}',
+  },
+  part_same_address: {
+    en: '📍 Address: the one in your order',
+    hinglish: '📍 Address: wahi jo order mein hai',
+    hi: '📍 पता: वही जो ऑर्डर में है',
+    ta: '📍 முகவரி: ஆர்டரில் உள்ளதே',
   },
   part_address: { en: '📍 Address: {line1}', hinglish: '📍 Address: {line1}', hi: '📍 पता: {line1}', ta: '📍 முகவரி: {line1}' },
   part_landmark: {
@@ -519,6 +551,7 @@ export function confirmText(draft: Draft, ndr: Ndr, lang: Lang, now: number): st
     else if (landmark) parts.push(t('part_landmark', lang, { landmark }));
     parts.push(t('part_pincode', lang, { pincode: draft.address.pincode ?? '', city: draft.address.city ?? '' }));
   }
+  if (draft.sameAddress) parts.push(t('part_same_address', lang));
   if (draft.prepaid) parts.push(t('part_prepaid', lang, v));
   if (draft.date && draft.slot)
     parts.push(t('part_slot', lang, { date: showDate(draft.date, lang, now), slot: SLOT_NAME[draft.slot][lang] }));

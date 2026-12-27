@@ -103,6 +103,7 @@ export function describe(u: Understanding, now: number): string[] {
         item: 'what is it?',
         amount: 'how much?',
         money: 'what does a return cost?',
+        why: 'why do you need my address?',
         other: 'another question',
       }[u.question ?? 'other'],
     ],

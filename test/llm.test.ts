@@ -152,6 +152,33 @@ test('"not mine, send it back" is a return, not a wrong number, unless they say 
   await d.say('wrong number, I am not Kavya, I did not order this parcel');
   assert.match((await d.row()).attention!, /Wrong phone number/);
 });
+test('a stranger who ordered nothing either: the parcel stays where it is, a person checks the number', async () => {
+  answer = { ...EMPTY, request: 'return', facts: ['never_ordered'] };
+  const c = await w.chat();
+  await c.say("this is not the customer's number, I have not ordered any earbuds, do not come here");
+  assert.match((await c.row()).attention!, /Wrong phone number/);
+  answer = { ...EMPTY, facts: ['nobody_came'] }; // the words alone are not enough if the LLM understood something else
+  const d = await w.chat();
+  await d.say('your courier probably rang the wrong number, nobody has called me today');
+  assert.equal((await d.row()).attention, null);
+});
+test('"who is this, which order?" and "what would a return cost?" are questions, not a return', async () => {
+  answer = { ...EMPTY, facts: ['never_ordered'], question: 'who_are_you' };
+  const c = await w.chat();
+  assert.doesNotMatch(await c.say('who is messaging me here, and which order is this about?'), /return the parcel/);
+  answer = { ...EMPTY, request: 'none', question: 'return_cost' };
+  const d = await w.chat();
+  assert.match(await d.say('if I do send it back to you, would there be anything to pay?'), /pay only if you take the parcel/);
+  assert.doesNotMatch(await d.say('if I do send it back to you, would there be anything to pay?'), /Is this correct/);
+});
+test('"I have to discuss it at home first" gets time, whatever words are used', async () => {
+  answer = { ...EMPTY, facts: ['undecided'] };
+  const c = await w.chat();
+  assert.match(await c.say('that is something the whole family has to agree on first'), /take your time/);
+  answer = { ...EMPTY, request: 'return', facts: ['undecided'] }; // they think about a return: that is none yet
+  const d = await w.chat();
+  assert.doesNotMatch(await d.say('perhaps it goes back, the whole family has to agree on that first'), /Is this correct/);
+});
 test('an angry customer is not opted out unless they talk about messages', async () => {
   answer = { ...EMPTY, request: 'stop_messages', facts: ['insult'] };
   const c = await w.chat();
