@@ -56,7 +56,7 @@ export async function insights(db: Db, source?: string, brand?: string): Promise
       `SELECT ${column} AS name, count(*)::int AS contacted, count(first_reply_at)::int AS replied, count(*) FILTER (WHERE ${RESCUED})::int AS rescued FROM conversations c ${WHERE} GROUP BY 1 ORDER BY 2 DESC, 1`,
       args,
     );
-  const [m, reasons, languages, brands, days, [t], [calls], audit] = await Promise.all([
+  const [m, reasons, languages, brands, days, [first], [t], [calls], audit] = await Promise.all([
     metrics(db, source, brand),
     group('c.reason'),
     group('c.lang'),
@@ -67,15 +67,21 @@ export async function insights(db: Db, source?: string, brand?: string): Promise
       LEFT JOIN (SELECT * FROM conversations c ${WHERE}) c ON (c.started_at AT TIME ZONE 'Asia/Kolkata')::date = d::date GROUP BY d ORDER BY d`,
       args,
     ),
-    // First contact: only failures of the last day. Older ones wait in the backlog on purpose.
+    // First contact: every failure since we were connected, also one that nobody was contacted for. Not counted, because they are not
+    // contacted on purpose: older failures (they wait in the backlog) and customers who said STOP before.
     db.q(
-      `SELECT count(*) FILTER (WHERE fresh)::int AS fresh, count(*) FILTER (WHERE fresh AND contact_s <= 1800)::int AS in_30_min, percentile_cont(0.5) WITHIN GROUP (ORDER BY contact_s) FILTER (WHERE fresh) AS median_contact_s,
-        percentile_cont(0.9) WITHIN GROUP (ORDER BY extract(epoch FROM resolved_at - started_at)) FILTER (WHERE resolved_at IS NOT NULL) AS p90_resolve_s,
+      `SELECT count(*)::int AS fresh, count(*) FILTER (WHERE contact_s <= 1800)::int AS in_30_min, percentile_cont(0.5) WITHIN GROUP (ORDER BY contact_s) AS median_contact_s
+      FROM (SELECT extract(epoch FROM min(c.started_at) - s.attempted_at) AS contact_s FROM shipments s JOIN tenants t ON t.id = s.tenant_id
+        LEFT JOIN conversations c ON c.tenant_id = s.tenant_id AND c.awb = s.awb AND c.started_at >= s.attempted_at - interval '5 minutes' AND c.last_out_at IS NOT NULL
+        WHERE s.attempted_at >= t.created_at AND (c.id IS NOT NULL OR (NOT s.opted_out AND s.attempted_at < now() - interval '30 minutes'))
+          AND ($1::text IS NULL OR c.source = $1) AND ($2::text IS NULL OR s.brand = $2) GROUP BY s.tenant_id, s.awb) x`,
+      args,
+    ),
+    db.q(
+      `SELECT percentile_cont(0.9) WITHIN GROUP (ORDER BY extract(epoch FROM resolved_at - started_at)) FILTER (WHERE resolved_at IS NOT NULL) AS p90_resolve_s,
         count(reminded_at)::int AS reminded, count(*) FILTER (WHERE last_in_at > reminded_at)::int AS replied_after_reminder,
         count(*) FILTER (WHERE resolved_at IS NOT NULL AND NOT helped)::int AS resolved_alone
-      FROM (SELECT c.*, extract(epoch FROM c.started_at - s.attempted_at) AS contact_s, c.started_at - s.attempted_at BETWEEN interval '-5 minutes' AND interval '1 day' AS fresh,
-        EXISTS (SELECT 1 FROM events e WHERE e.conv_id = c.id AND e.type = 'human_takeover') AS helped
-        FROM conversations c JOIN shipments s USING (tenant_id, awb) ${WHERE}) x`,
+      FROM (SELECT c.*, EXISTS (SELECT 1 FROM events e WHERE e.conv_id = c.id AND e.type = 'human_takeover') AS helped FROM conversations c ${WHERE}) x`,
       args,
     ),
     db.q(
@@ -86,8 +92,9 @@ export async function insights(db: Db, source?: string, brand?: string): Promise
   ]);
   return {
     ...m,
+    ...first,
     ...t,
-    in_30_min_pct: pct(t!.in_30_min, t!.fresh),
+    in_30_min_pct: pct(first!.in_30_min, first!.fresh),
     alone_pct: pct(t!.resolved_alone, m.resolved),
     calls_made: calls!.made,
     calls_answered: calls!.answered,

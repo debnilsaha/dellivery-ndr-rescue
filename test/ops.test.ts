@@ -164,6 +164,30 @@ test('safety audit: clean after real conversations, and it notices every broken 
   assert.ok(all.days.length === 14 && all.reasons.length >= 1 && all.contacted >= 2);
 });
 
+test('contacted within 30 minutes: every failure since we are connected counts, also one that nobody was contacted for', async (t) => {
+  const { insights } = await import('../src/insights.ts');
+  const own = await world();
+  t.after(() => own.close());
+  const c = await own.chat(),
+    [conv] = await own.db.q(`SELECT tenant_id FROM conversations WHERE id = $1`, [c.id]);
+  await own.db.q(`UPDATE tenants SET created_at = now() - interval '1 day'`);
+  const failed = (awb: string, ago: string) =>
+    own.db.q(
+      `INSERT INTO shipments (tenant_id, awb, ndr_id, ndr, brand, reason, attempted_at, optout_key) SELECT tenant_id, $2, $2, ndr, brand, reason, now() - $3::interval, $2 FROM shipments WHERE tenant_id = $1 AND awb = $4`,
+      [conv!.tenant_id, awb, ago, c.awb],
+    );
+  await own.db.q(`UPDATE conversations SET started_at = now()`);
+  await own.db.q(`UPDATE shipments SET attempted_at = now() - interval '5 minutes'`);
+  await failed('BEFORE', '3 days'); // the backlog from before we came
+  await failed('MISSED', '2 hours');
+  await failed('JUSTNOW', '1 minute'); // still in time
+  await failed('STOPPED', '2 hours'); // has said STOP: must not be contacted
+  await own.db.q(`UPDATE shipments SET opted_out = true WHERE awb = 'STOPPED'`);
+  const all = await insights(own.db);
+  assert.deepEqual([all.fresh, all.in_30_min, all.in_30_min_pct], [2, 1, 50]);
+  assert.equal(Math.round((all.median_contact_s as number) / 60), 5);
+});
+
 test('the AI has a daily limit; after it the rules carry on alone', async () => {
   const { config } = await import('../src/config.ts');
   const spent = config.llmDailyInr;
