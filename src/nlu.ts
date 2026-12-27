@@ -703,7 +703,7 @@ const NO_LANDMARK = rx(
 );
 
 const Q_WHO = rx(
-  "who (are|is) (you|this|u)|who('s| is)( this)? (messaging|texting|calling|writing|contacting)|who's this|(which|kis|enna|endha) (company|courier)|yaar kitt?a irundh\\w*|sender( ka)? (naam|name)|kahan? se (bol|message|call)\\w*|(courier )?company lendha|yaar(u|unu|nu)? (message|msg|call|pesu)\\w*|(aap|tum|ye|yeh) kaun|kaun (ho|hai|bol|hain)|scam|fraud|otp|(are|r) (you|u) (a |an )?(bot|robot|human|real|ai)|is this (real|genuine|legit|a bot|spam)|yaaru( neenga)?|how did you get my number",
+  "who (are|is) (you|this|u)|who('s| is)( this)? (messaging|texting|calling|writing|contacting)|who (has |had )?(messaged|texted|contacted|called me|written|sent (me )?this)|who's this|(which|kis|enna|endha) (company|courier)|yaar kitt?a irundh\\w*|sender( ka)? (naam|name)|kahan? se (bol|message|call)\\w*|(courier )?company lendha|yaar(u|unu|nu)? (message|msg|call|pesu)\\w*|(aap|tum|ye|yeh) kaun|kaun (ho|hai|bol|hain)|scam|fraud|otp|(are|r) (you|u) (a |an )?(bot|robot|human|real|ai)|is this (real|genuine|legit|a bot|spam)|yaaru( neenga)?|how did you get my number",
   '(आप|तुम|यह|ये) कौन|कह(ाँ|ां) से (बोल|मैसेज)|किस कंपनी|कौन (हो|हैं|है|बोल)|फ्रॉड|धोखा',
   '(நீங்கள்|நீங்க) யார்|யார[்ு]? ?(நீங்க|இது|பேசு|மெசேஜ்)|யார்ன?்?னு தெரிய|எங்க(ே|ி)? ?இருந்து|மோசடி',
 );

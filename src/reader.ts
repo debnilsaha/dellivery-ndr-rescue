@@ -158,7 +158,13 @@ export function combine(u: Understanding, r: Reading, raw: string, now: number, 
     noAttempt: says('nobody_came'),
     offtopic: says('off_topic') && !wantsOther,
     question:
-      r.question === 'other' && says('off_topic') ? null : r.question === 'other' && u.question === 'why' ? 'why' : QUESTION[r.question],
+      r.question === 'other' && says('off_topic')
+        ? null
+        : r.question === 'other' && u.question === 'why'
+          ? 'why'
+          : silent && u.question === 'who' // "I don't know who has messaged me"
+            ? 'who'
+            : QUESTION[r.question],
     note:
       [
         (says('call_before_coming') || u.note?.includes(NOTES.call)) && NOTES.call,

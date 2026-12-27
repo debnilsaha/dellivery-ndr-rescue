@@ -171,6 +171,12 @@ test('"who is this, which order?" and "what would a return cost?" are questions,
   assert.match(await d.say('if I do send it back to you, would there be anything to pay?'), /pay only if you take the parcel/);
   assert.doesNotMatch(await d.say('if I do send it back to you, would there be anything to pay?'), /Is this correct/);
 });
+test('"I do not know who has messaged me" is a question, even if the LLM sees none', async () => {
+  answer = EMPTY;
+  const c = await w.chat();
+  assert.match(await c.say('sorry, but I really do not know who has messaged me'), /automated assistant|automated Dellivery assistant/);
+  assert.equal(c.tms().opted_out, false);
+});
 test('"I have to discuss it at home first" gets time, whatever words are used', async () => {
   answer = { ...EMPTY, facts: ['undecided'] };
   const c = await w.chat();
